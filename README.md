@@ -1,45 +1,38 @@
-# Renta Autos - Flutter + OpenStreetMap
+﻿# Renta Autos
 
-Aplicacion Flutter nativa para alquiler de autos y motos. Incluye inicio y filtros, detalle y cotizacion referencial, mapa de empresas cercanas, solicitudes e historial, favoritos, perfil y tema visual. No incluye notificaciones ni necesita claves de Google.
+Aplicacion Flutter nativa para alquilar autos y motos. Incluye catalogo, filtros, detalle, fechas, solicitud local, favoritos, perfil, tarifas de demostracion, mapa de Google y busqueda de locales de OpenStreetMap. No incluye cuentas, pagos ni notificaciones.
 
-## Mapa y empresas cercanas
+## Datos en el telefono
 
-El mapa se muestra con `flutter_map` y teselas de OpenStreetMap. La busqueda por zona se realiza desde el backend de la PC mediante Overpass, usando etiquetas de OpenStreetMap: `amenity=car_rental` para autos y las etiquetas `amenity=motorcycle_rental` o `rental=motorcycle/moped` para motos.
+La app guarda catalogo, favoritos, solicitudes, perfil (solo si el usuario elige recordarlo), tema, cargos de demostracion y ultimas busquedas de locales en una base SQLite privada de Android. No escribe archivos en la carpeta publica del telefono ni sincroniza datos con la PC u otros dispositivos. Android tiene desactivadas las copias automaticas de los datos de esta app.
 
-Los resultados dependen de lo que la comunidad haya registrado en cada zona. Algunos puntos no tienen nombre o direccion completa; la aplicacion muestra los negocios que tienen nombre registrado y conserva distancia calculada desde el centro del mapa. Cada vista muestra la atribucion a OpenStreetMap y enlaza a sus terminos de copyright.
+Los datos sobreviven al cierre y reinicio de la app. Desinstalarla o borrar su almacenamiento elimina la base local. Exporta o respalda manualmente los datos antes de desinstalar si necesitas conservarlos. Las solicitudes son registros de demostracion guardados localmente: no se envian a las empresas, no confirman disponibilidad y no procesan pagos.
 
-La app limita las consultas a un radio elegido por la persona y guarda resultados solo temporalmente en memoria del servicio (2 minutos). Las teselas del mapa usan el cache temporal del sistema Flutter en el dispositivo, limitado a 120 MB, para evitar volver a descargar las mismas imagenes. Favoritos, solicitudes, preferencias y datos de clientes no se guardan en el telefono.
+El archivo anterior backend/data/renta_autos_data.json permanece en la PC y no se borra ni se importa automaticamente a esta version local. Los datos guardados ahi siguen separados de los nuevos datos del telefono.
 
-Las instancias publicas de Overpass y las teselas OSM pueden limitar solicitudes o tener interrupciones; son adecuadas para esta exposicion y pruebas de bajo trafico, no son un SLA comercial.
+## Google Maps y empresas cercanas
 
-## Datos fuera del telefono
+El mapa base requiere Internet y una clave restringida de Android con Maps SDK for Android habilitado. Agrega MAPS_API_KEY=TU_CLAVE al archivo ignorado android/local.properties y recompila.
 
-Favoritos, solicitudes pendientes y tema se persisten en `backend/data/renta_autos_data.json`, dentro del proyecto en la PC. Las reservas no se confirman, no comprueban disponibilidad comercial y no cobran.
+Cuando el telefono tiene Internet, la busqueda de empresas consulta Overpass/OpenStreetMap directamente desde el telefono. La app guarda las ultimas busquedas en SQLite y puede mostrarlas sin Internet si la ubicacion actual esta cerca del area consultada. La cobertura depende de los datos colaborativos de OpenStreetMap. El mapa base de Google puede quedar vacio sin Internet aunque la lista cacheada siga disponible.
 
-Para ejecutar solo el backend desde la carpeta del proyecto:
+## Ejecutar en el Xiaomi por USB
 
-```powershell
-$env:RENTAL_BIND_HOST = '0.0.0.0'
-dart run backend/server.dart
-```
+Conecta el telefono, activa Depuracion USB y acepta la autorizacion que muestra Android. Desde PowerShell, en D:\Exposicion\alquiler_vehiculos ejecuta flutter devices y luego .\run_phone.cmd.
 
-## Ejecutar en un telefono Android
+El lanzador no inicia un backend en la PC. Para iniciar el backend antiguo por separado, ejecuta dart run backend/server.dart. Esa API y su JSON no forman parte del almacenamiento de la app local.
 
-Conecta la PC y el telefono a la misma Wi-Fi, habilita Depuracion USB y ejecuta desde PowerShell:
+## Pruebas y APK de uso personal
 
-```powershell
-.\run_phone.ps1
-```
+Desde la carpeta del proyecto ejecuta, en orden:
+- flutter pub get
+- flutter analyze
+- flutter test
+- flutter build apk --release
+- adb install -r .\build\app\outputs\flutter-apk\app-release.apk
 
-El script encuentra la IPv4 de la PC, inicia el backend si esta detenido y lanza Flutter con esa URL. Si Windows Firewall pregunta, permite Dart en redes privadas. Si no se detecta el dispositivo, revisa `adb devices` y vuelve a conectar el cable USB. Al ejecutar desde el IDE, el valor inicial apunta a `http://192.168.1.9:8787` para la red actual. Si cambia la IP de la PC, usa `run_phone.ps1` o actualiza `API_BASE_URL`. Para emulador, ejecuta `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8787`.
+El proyecto firma el APK release con la clave debug para pruebas personales. No uses esa firma para publicar en Google Play. Si mas adelante cambias a una clave release, agrega su SHA-1 a las restricciones de la clave de Maps. No subas android/local.properties a Git.
 
-El backend de demostracion no tiene autenticacion: mantenlo en una red privada de prueba, no lo publiques en Internet ni guardes datos personales reales.
+## Probar el modo sin conexion
 
-## Ejecucion de escritorio
-
-Para iniciar manualmente desde la carpeta del proyecto:
-
-```powershell
-dart run backend/server.dart
-flutter run
-```
+Busca locales una vez con Internet para llenar la cache. Despues activa modo avion y reabre la app. El catalogo, favoritos, reservas, perfil y tema deben estar disponibles. Las busquedas muestran resultados cacheados de ubicaciones cercanas si existen. No se puede hacer una busqueda nueva ni cargar teselas de Google Maps sin Internet.

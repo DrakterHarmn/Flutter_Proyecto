@@ -5,7 +5,7 @@ import 'dart:math' as math;
 
 final _port =
     int.tryParse(Platform.environment['RENTAL_API_PORT'] ?? '8787') ?? 8787;
-final _bindHost = Platform.environment['RENTAL_BIND_HOST'] ?? '127.0.0.1';
+final _bindHost = Platform.environment['RENTAL_BIND_HOST'] ?? '0.0.0.0';
 final _nearbyCache = <String, _NearbyCacheEntry>{};
 const _storeFile = 'backend/data/renta_autos_data.json';
 
@@ -101,9 +101,10 @@ const _vehicles = <Map<String, Object>>[
     'category': 'Scooter',
     'kind': 'motorcycle',
     'dailyRate': 65,
-    'image': '',
+    'image': 'assets/motos/scooter-urbana-150.png',
     'transmission': 'Automatic',
     'seats': 2,
+    'engineCc': 150,
     'fuel': 'Gasoline',
   },
   {
@@ -113,9 +114,10 @@ const _vehicles = <Map<String, Object>>[
     'category': 'Street',
     'kind': 'motorcycle',
     'dailyRate': 85,
-    'image': '',
+    'image': 'assets/motos/moto-street-200.png',
     'transmission': 'Manual',
     'seats': 2,
+    'engineCc': 200,
     'fuel': 'Gasoline',
   },
   {
@@ -125,9 +127,10 @@ const _vehicles = <Map<String, Object>>[
     'category': 'Adventure',
     'kind': 'motorcycle',
     'dailyRate': 125,
-    'image': '',
+    'image': 'assets/motos/moto-adventure-300.png',
     'transmission': 'Manual',
     'seats': 2,
+    'engineCc': 300,
     'fuel': 'Gasoline',
   },
 ];
@@ -217,6 +220,16 @@ Future<void> _handle(HttpRequest request, _JsonStore store) async {
       final companyAddress = body['companyAddress'] as String?;
       final companyLat = (body['companyLat'] as num?)?.toDouble();
       final companyLng = (body['companyLng'] as num?)?.toDouble();
+      final customerName = (body['customerName'] as String? ?? '').trim();
+      final country = (body['country'] as String? ?? '').trim();
+      if (customerName.length < 2 ||
+          customerName.length > 100 ||
+          country.isEmpty ||
+          country.length > 60) {
+        return _send(request, 400, {
+          'error': 'Indica el nombre del cliente y el pais para la factura.',
+        });
+      }
       final validOsmId =
           companyId != null &&
           RegExp(r'^(node|way|relation)/\d+$').hasMatch(companyId);
@@ -248,8 +261,12 @@ Future<void> _handle(HttpRequest request, _JsonStore store) async {
         return _send(request, 400, {
           'error': 'Rental length must be between 1 and 90 days.',
         });
+      final reservationId = DateTime.now().microsecondsSinceEpoch.toString();
       final reservation = <String, Object>{
-        'id': DateTime.now().microsecondsSinceEpoch.toString(),
+        'id': reservationId,
+        'invoiceId': 'FAC-$reservationId',
+        'customerName': customerName,
+        'country': country,
         'vehicleId': vehicleId!,
         'vehicleName': vehicle['name']!,
         'kind': vehicle['kind']!,
