@@ -1,9 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val mapsProperties = Properties().apply {
+    rootProject.file("local.properties" ).takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+val mapsApiKey = mapsProperties.getProperty("MAPS_API_KEY", "" ).trim()
 
 android {
     namespace = "com.example.alquiler_vehiculos"
@@ -28,6 +35,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
     buildTypes {
