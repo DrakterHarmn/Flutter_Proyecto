@@ -33,13 +33,22 @@ class _ReservasScreenState extends State<ReservasScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.all(16),
-          child: SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'active', label: Text('Activas')),
-              ButtonSegment(value: 'history', label: Text('Historial')),
-            ],
-            selected: {_tab},
-            onSelectionChanged: (s) => setState(() => _tab = s.first),
+          child: SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(
+                  value: 'active',
+                  label: Text('Activas', maxLines: 1),
+                ),
+                ButtonSegment(
+                  value: 'history',
+                  label: Text('Historial', maxLines: 1),
+                ),
+              ],
+              selected: {_tab},
+              onSelectionChanged: (s) => setState(() => _tab = s.first),
+            ),
           ),
         ),
         Padding(
@@ -55,7 +64,31 @@ class _ReservasScreenState extends State<ReservasScreen> {
           ),
         ),
         Expanded(
-          child: list.isEmpty
+          child: app.reservasCargando && app.reservas.isEmpty
+              ? const Center(child: CircularProgressIndicator())
+              : app.errorReservas != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.storage_outlined, size: 40),
+                        const SizedBox(height: 16),
+                        Text(app.errorReservas!, textAlign: TextAlign.center),
+                        const SizedBox(height: 8),
+                        TextButton.icon(
+                          onPressed: app.reservasCargando
+                              ? null
+                              : app.refreshReservations,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Volver a cargar reservas'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : list.isEmpty
               ? const _EmptyState(
                   icon: Icons.calendar_month,
                   message: 'Aun no hay solicitudes para mostrar.',
@@ -133,7 +166,7 @@ class _ReservationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final pending = reservation.estado == 'request_pending';
     final statusLabel = pending
-        ? 'Pendiente: solo guardada en este telefono'
+        ? 'Pendiente'
         : reservation.estado == 'cancelled'
         ? 'Cancelada'
         : 'Finalizada (demostracion)';
@@ -155,15 +188,19 @@ class _ReservationCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     reservation.vehiculoNombre,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
                   ),
                 ),
-                Chip(label: Text(statusLabel)),
               ],
             ),
+            const SizedBox(height: 8),
+            Chip(label: Text(statusLabel)),
+            const SizedBox(height: 8),
             Text(
               '${_date(reservation.inicio)} - ${_date(reservation.fin)} · ${reservation.dias} día(s)',
             ),

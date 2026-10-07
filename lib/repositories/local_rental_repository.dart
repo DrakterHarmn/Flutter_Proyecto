@@ -676,7 +676,7 @@ class LocalRentalRepository implements RentalRepository {
         companies: companies,
       );
       return CompanySearchResult(companies: companies, fromCache: false);
-    } on Exception {
+    } on Exception catch (error) {
       final cached = await _nearbyCachedCompanies(
         latitude: latitude,
         longitude: longitude,
@@ -687,7 +687,9 @@ class LocalRentalRepository implements RentalRepository {
         companies: cached,
         fromCache: true,
         notice: cached.isEmpty
-            ? 'No se pudo buscar locales y todavía no hay resultados guardados. Conecta Internet e inténtalo de nuevo.'
+            ? error is OsmSearchException
+                  ? error.message
+                  : 'No se pudo buscar locales. Inténtalo nuevamente; no hay resultados guardados para esta zona.'
             : 'No se pudo actualizar la búsqueda. Mostramos los locales guardados anteriormente.',
       );
     }

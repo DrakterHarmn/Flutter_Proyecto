@@ -24,9 +24,13 @@ class AppController extends ChangeNotifier {
   RentalProfile? perfil;
   RentalPricing tarifas = const RentalPricing();
   String tipoBusqueda = 'car';
+  int radioBusqueda = 3000;
   String themeMode = 'system';
   String? error;
   String? avisoBusqueda;
+  String? errorReservas;
+  bool reservasCargando = false;
+  Future<void>? _reservationRead;
   bool cargando = true, buscandoEmpresas = false;
   double? latitude, longitude;
 
@@ -195,8 +199,8 @@ class AppController extends ChangeNotifier {
     try {
       await _repository.initialize(catalogoDemo);
       vehiculos = await _repository.vehicles();
+      await refreshReservations();
       favoritos = await _repository.favorites();
-      reservas = await _repository.reservations();
       themeMode = await _repository.theme();
       perfil = await _repository.profile();
       tarifas = await _repository.pricing();
@@ -226,12 +230,25 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> refreshReservations() async {
+  Future<void> refreshReservations() => _reservationRead ??= _readReservations()
+      .whenComplete(() => _reservationRead = null);
+
+  Future<void> _readReservations() async {
+    if (reservasCargando) return;
+    reservasCargando = true;
+    errorReservas = null;
+    notifyListeners();
     try {
       reservas = await _repository.reservations();
+      if (kDebugMode) {
+        debugPrint('Reservas locales recuperadas: ${reservas.length}');
+      }
       error = null;
     } catch (exception) {
-      error = 'No se pudieron leer las reservas guardadas: $exception';
+      errorReservas = 'No se pudieron leer las reservas del almacenamiento de este teléfono. Vuelve a intentarlo.';
+      error = errorReservas;
+    } finally {
+      reservasCargando = false;
     }
     notifyListeners();
   }
@@ -244,6 +261,8 @@ class AppController extends ChangeNotifier {
     required String customerName,
     required String country,
   }) async {
+    final reading = _reservationRead;
+    if (reading != null) await reading;
     final saved = await _repository.createReservation(
       vehicle: vehicle,
       start: start,
@@ -253,12 +272,15 @@ class AppController extends ChangeNotifier {
       country: country,
     );
     reservas = [saved, ...reservas.where((item) => item.id != saved.id)];
+    errorReservas = null;
     error = null;
     notifyListeners();
     return saved;
   }
 
   Future<void> cancelReservation(String id) async {
+    final reading = _reservationRead;
+    if (reading != null) await reading;
     final changed = await _repository.cancelReservation(id);
     reservas = reservas.map((item) => item.id == id ? changed : item).toList();
     notifyListeners();
@@ -307,6 +329,8 @@ class AppController extends ChangeNotifier {
     latitude = lat;
     longitude = lng;
     tipoBusqueda = kind;
+    radioBusqueda = radius;
+    empresas = [];
     buscandoEmpresas = true;
     avisoBusqueda = null;
     error = null;

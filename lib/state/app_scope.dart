@@ -23,7 +23,7 @@ class AppGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    if (app.cargando && app.vehiculos.isEmpty) {
+    if (app.cargando) {
       return const Scaffold(body: _StartupSkeleton());
     }
     if (app.vehiculos.isEmpty) {

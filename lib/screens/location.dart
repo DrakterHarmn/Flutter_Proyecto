@@ -7,16 +7,22 @@ class CompanyMapScreen extends StatelessWidget {
 }
 
 class CompanyPickerScreen extends StatelessWidget {
-  const CompanyPickerScreen({super.key});
+  const CompanyPickerScreen({super.key, this.kind = 'car'});
+  final String kind;
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Empresa de recojo')),
-    body: const CompanySearchMap(selectOnTap: true),
+    body: CompanySearchMap(selectOnTap: true, initialKind: kind),
   );
 }
 
 class CompanySearchMap extends StatefulWidget {
-  const CompanySearchMap({super.key, this.selectOnTap = false});
+  const CompanySearchMap({
+    super.key,
+    this.selectOnTap = false,
+    this.initialKind,
+  });
+  final String? initialKind;
   final bool selectOnTap;
   @override
   State<CompanySearchMap> createState() => _CompanySearchMapState();
@@ -27,13 +33,36 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
   GoogleMapController? _map;
   LatLng _center = _initialLima;
   String _kind = 'car';
-  int _radius = 8000;
+  int _radius = 3000;
   bool _gettingLocation = false;
   bool _mapsConfigured = false;
+  bool _hasSearched = false;
+  bool _restoredSearch = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_restoredSearch) return;
+    _restoredSearch = true;
+    final app = AppScope.of(context);
+    if (app.latitude != null && app.longitude != null) {
+      _center = LatLng(app.latitude!, app.longitude!);
+      _kind = widget.initialKind ?? app.tipoBusqueda;
+      _radius = app.radioBusqueda;
+      _hasSearched = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    _map?.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
+    _kind = widget.initialKind ?? 'car';
     _loadMapsConfiguration();
   }
 
@@ -122,11 +151,12 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
     return point;
   }
 
-  Future<void> _setSearchLocation() async {
+  Future<void> _setSearchLocation(AppController app) async {
     final point = await _editSearchLocation();
     if (point == null || !mounted) return;
     setState(() => _center = point);
     await _map?.animateCamera(CameraUpdate.newLatLngZoom(point, 14));
+    if (mounted) await _search(app);
   }
 
   Future<void> _useCurrentLocation(AppController app) async {
@@ -167,6 +197,8 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
   }
 
   Future<void> _search(AppController app) async {
+    if (app.buscandoEmpresas) return;
+    setState(() => _hasSearched = true);
     await app.searchCompanies(
       lat: _center.latitude,
       lng: _center.longitude,
@@ -190,24 +222,34 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
     _map?.animateCamera(CameraUpdate.newLatLngZoom(point, 15));
   }
 
-  Set<Marker> _markers(AppController app) => app.empresas.map((company) {
-    return Marker(
-      markerId: MarkerId(company.id),
-      position: LatLng(company.latitude, company.longitude),
-      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueViolet),
-      infoWindow: InfoWindow(
-        title: company.name,
-        snippet: company.address,
-        onTap: () => _selectCompany(app, company),
-      ),
-      onTap: () => _selectCompany(app, company),
-      consumeTapEvents: true,
-    );
-  }).toSet();
+  Set<Marker> _markers(AppController app) =>
+      (app.buscandoEmpresas || app.tipoBusqueda != _kind
+              ? <RentalCompany>[]
+              : app.empresas)
+          .map((company) {
+            return Marker(
+              markerId: MarkerId(company.id),
+              position: LatLng(company.latitude, company.longitude),
+              icon: BitmapDescriptor.defaultMarkerWithHue(
+                BitmapDescriptor.hueViolet,
+              ),
+              infoWindow: InfoWindow(
+                title: company.name,
+                snippet: company.address,
+                onTap: () => _selectCompany(app, company),
+              ),
+              onTap: () => _selectCompany(app, company),
+              consumeTapEvents: true,
+            );
+          })
+          .toSet();
 
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    final companies = app.tipoBusqueda == _kind
+        ? app.empresas
+        : <RentalCompany>[];
     return Column(
       children: [
         Padding(
@@ -231,13 +273,18 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
                         ),
                       ],
                       selected: {_kind},
-                      onSelectionChanged: (value) =>
-                          setState(() => _kind = value.first),
+                      onSelectionChanged:
+                          app.buscandoEmpresas || widget.selectOnTap
+                          ? null
+                          : (value) async {
+                              setState(() => _kind = value.first);
+                              if (_hasSearched) await _search(app);
+                            },
                     ),
                   ),
                   IconButton(
                     tooltip: 'Usar mi ubicación',
-                    onPressed: _gettingLocation
+                    onPressed: _gettingLocation || app.buscandoEmpresas
                         ? null
                         : () => _useCurrentLocation(app),
                     icon: _gettingLocation
@@ -263,7 +310,9 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
                     ),
                   ),
                   TextButton.icon(
-                    onPressed: _setSearchLocation,
+                    onPressed: app.buscandoEmpresas
+                        ? null
+                        : () => _setSearchLocation(app),
                     icon: const Icon(
                       Icons.edit_location_alt_outlined,
                       size: 17,
@@ -272,7 +321,10 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
                   ),
                 ],
               ),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text('Radio'),
                   const SizedBox(width: 8),
@@ -282,10 +334,14 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
                       child: ChoiceChip(
                         label: Text('${radius ~/ 1000} km'),
                         selected: _radius == radius,
-                        onSelected: (_) => setState(() => _radius = radius),
+                        onSelected: app.buscandoEmpresas
+                            ? null
+                            : (_) async {
+                                setState(() => _radius = radius);
+                                if (_hasSearched) await _search(app);
+                              },
                       ),
                     ),
-                  const Spacer(),
                   FilledButton.tonalIcon(
                     onPressed: app.buscandoEmpresas ? null : () => _search(app),
                     icon: const Icon(Icons.search),
@@ -300,7 +356,7 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
           child: _mapsConfigured
               ? GoogleMap(
                   initialCameraPosition: CameraPosition(
-                    target: _initialLima,
+                    target: _center,
                     zoom: 12,
                   ),
                   onMapCreated: (controller) => _map = controller,
@@ -318,26 +374,32 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
               : _MapsConfigurationNotice(onRetry: _loadMapsConfiguration),
         ),
         Container(
-          height: app.empresas.isEmpty ? 100 : 196,
+          height: companies.isEmpty ? 128 : 196,
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
           child: app.buscandoEmpresas
               ? const Center(child: CircularProgressIndicator())
-              : app.empresas.isEmpty
-              ? const _NoCompaniesPanel()
+              : companies.isEmpty
+              ? _NoCompaniesPanel(
+                  message:
+                      app.avisoBusqueda ??
+                      (_hasSearched
+                          ? 'No hay empresas registradas en OpenStreetMap para esta zona y tipo de vehículo. Amplía el radio o cambia de ubicación.'
+                          : 'Usa tu ubicación GPS o mueve el mapa y toca Buscar aquí para encontrar locales.'),
+                )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${app.empresas.length} locales encontrados',
+                      '${companies.length} locales encontrados',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     Expanded(
                       child: ListView.separated(
-                        itemCount: app.empresas.length,
+                        itemCount: companies.length,
                         separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (context, index) {
-                          final company = app.empresas[index];
+                          final company = companies[index];
                           final distance = company.distanceMeters >= 1000
                               ? '${(company.distanceMeters / 1000).toStringAsFixed(1)} km'
                               : '${company.distanceMeters.round()} m';
@@ -438,15 +500,13 @@ class _MapsConfigurationNotice extends StatelessWidget {
 }
 
 class _NoCompaniesPanel extends StatelessWidget {
-  const _NoCompaniesPanel();
+  const _NoCompaniesPanel({required this.message});
+  final String message;
   @override
-  Widget build(BuildContext context) => const Center(
-    child: Padding(
-      padding: EdgeInsets.all(12),
-      child: Text(
-        'Mueve el mapa a tu zona o usa tu ubicación y toca Buscar aquí. Si no aparecen empresas, amplía el radio o prueba otra ubicación.',
-        textAlign: TextAlign.center,
-      ),
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(12),
+      child: Text(message, textAlign: TextAlign.center),
     ),
   );
 }

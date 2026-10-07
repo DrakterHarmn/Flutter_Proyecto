@@ -16,28 +16,42 @@ class OsmCompanySearch {
     required String kind,
     required int radiusMeters,
   }) async {
-    final query = kind == 'car'
-        ? '[out:json][timeout:18];(nwr(around:$radiusMeters,$latitude,$longitude)["amenity"="car_rental"];nwr(around:$radiusMeters,$latitude,$longitude)["rental"~"(^|;)car(;|\$)",i];);out center tags;'
-        : '[out:json][timeout:18];(nwr(around:$radiusMeters,$latitude,$longitude)["amenity"="motorcycle_rental"];nwr(around:$radiusMeters,$latitude,$longitude)["rental"~"(^|;)(motorcycle|moped)(;|\$)",i];);out center tags;';
-    final response = await _client
-        .post(
-          Uri.https('overpass-api.de', '/api/interpreter'),
-          headers: const {
-            'content-type': 'application/x-www-form-urlencoded; charset=utf-8',
-            'user-agent': 'RentaAutosDemo/1.0',
-          },
-          body: 'data=${Uri.encodeQueryComponent(query)}',
-        )
-        .timeout(const Duration(seconds: 24));
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw OsmSearchException(
-        response.statusCode == 429
-            ? 'La búsqueda de OpenStreetMap está ocupada. Inténtalo en un momento.'
-            : 'No se pudo actualizar la búsqueda de locales. Inténtalo de nuevo.',
+    if (!latitude.isFinite ||
+        !longitude.isFinite ||
+        latitude.abs() > 90 ||
+        longitude.abs() > 180 ||
+        radiusMeters <= 0 ||
+        (kind != 'car' && kind != 'motorcycle')) {
+      throw const OsmSearchException(
+        'Elige una ubicación y un tipo de vehículo válidos.',
       );
     }
-
-    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    // Restrict the server scan to a small bounding box before tag matching.
+    // Filter the returned points by exact distance below.
+    final latDelta = radiusMeters / 111195.0;
+    final cosLat = math.cos(latitude * math.pi / 180).abs();
+    final lngDelta = radiusMeters / (111195.0 * math.max(cosLat, .001));
+    final west = longitude - lngDelta;
+    final east = longitude + lngDelta;
+    final south = math.max(-90.0, latitude - latDelta);
+    final north = math.min(90.0, latitude + latDelta);
+    final area = west >= -180 && east <= 180 && cosLat > .001
+        ? '($south,$west,$north,$east)'
+        : '(around:$radiusMeters,$latitude,$longitude)';
+    final tags = kind == 'car'
+        ? [
+            '["amenity"="car_rental"]',
+            '["rental"~"(^|;)car(;|\$)",i]',
+            '["car:rental"]["car:rental"!="no"]',
+          ]
+        : [
+            '["amenity"="motorcycle_rental"]',
+            '["rental"~"(^|;)(motorcycle|moped)(;|\$)",i]',
+            '["motorcycle:rental"]["motorcycle:rental"!="no"]',
+          ];
+    final query =
+        '[out:json][timeout:12];(${tags.map((tag) => 'nwr$area$tag;').join()});out center tags;';
+    final decoded = await _fetch(query);
     final elements = decoded['elements'] as List<dynamic>? ?? const [];
     final companies = <RentalCompany>[];
     final seen = <String>{};
@@ -53,6 +67,10 @@ class OsmCompanySearch {
       final placeLat = (point['lat'] as num?)?.toDouble();
       final placeLng = (point['lon'] as num?)?.toDouble();
       if (placeLat == null || placeLng == null) continue;
+      if (_distanceMeters(latitude, longitude, placeLat, placeLng) >
+          radiusMeters) {
+        continue;
+      }
       final name =
           (tags['name'] ?? tags['operator'] ?? tags['brand']) as String?;
       if (name == null || name.trim().isEmpty) continue;
@@ -88,6 +106,55 @@ class OsmCompanySearch {
     }
     companies.sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
     return companies;
+  }
+
+  // Public instances listed at wiki.openstreetmap.org/wiki/Overpass_API.
+  // At most one sequential fallback per search; no background polling.
+  Future<Map<String, dynamic>> _fetch(String query) async {
+    var message =
+        'El servicio de locales no está disponible. Inténtalo nuevamente.';
+    for (final host in ['overpass-api.de', 'overpass.private.coffee']) {
+      try {
+        final response = await _client
+            .post(
+              Uri.https(host, '/api/interpreter'),
+              headers: const {
+                'content-type':
+                    'application/x-www-form-urlencoded; charset=utf-8',
+                'accept': 'application/json',
+                'user-agent': 'RentaAutosDemo/1.0',
+              },
+              body: 'data=${Uri.encodeQueryComponent(query)}',
+            )
+            .timeout(const Duration(seconds: 24));
+        if (response.statusCode == 429) {
+          // Respect rate limiting; the user can retry later.
+          throw const OsmSearchException(
+            'El servicio de locales está ocupado. Espera un momento y vuelve a buscar.',
+          );
+        }
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map<String, dynamic> &&
+              decoded['elements'] is List &&
+              decoded['remark'] == null) {
+            return decoded;
+          }
+          message = 'El servicio no pudo completar la búsqueda. Prueba un radio menor.';
+        } else {
+          message =
+              'El servicio de locales respondió con error ${response.statusCode}. Inténtalo nuevamente.';
+          if (response.statusCode == 400) throw OsmSearchException(message);
+        }
+      } on TimeoutException {
+        message = 'El servicio de locales tardó demasiado. Vuelve a buscar o reduce el radio.';
+      } on http.ClientException {
+        message = 'No se pudo conectar al servicio de locales. Revisa Wi-Fi o datos móviles y vuelve a buscar.';
+      } on FormatException {
+        message = 'El servicio de locales envió una respuesta inválida. Inténtalo nuevamente.';
+      }
+    }
+    throw OsmSearchException(message);
   }
 
   void close() => _client.close();

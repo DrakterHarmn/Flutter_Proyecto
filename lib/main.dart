@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'theme/app_theme.dart';
 import 'widgets/custom_appbar.dart';
@@ -38,18 +39,27 @@ class RentaApp extends StatefulWidget {
   State<RentaApp> createState() => _RentaAppState();
 }
 
-class _RentaAppState extends State<RentaApp> {
+class _RentaAppState extends State<RentaApp> with WidgetsBindingObserver {
   late final AppController _controller;
   @override
   void initState() {
     super.initState();
     _controller = AppController()..inicializar();
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_controller.cargando) {
+      _controller.refreshReservations();
+    }
   }
 
   @override
@@ -59,6 +69,9 @@ class _RentaAppState extends State<RentaApp> {
       controller: _controller,
       child: MaterialApp(
         title: 'Renta Autos',
+        locale: const Locale('es', 'PE'),
+        supportedLocales: const [Locale('es', 'PE')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         debugShowCheckedModeBanner: false,
         themeMode: switch (_controller.themeMode) {
           'dark' => ThemeMode.dark,
@@ -85,7 +98,7 @@ class _InicioScreenState extends State<InicioScreen> {
   int _historyRequest = 0;
   static const _titles = [
     'Inicio',
-    'Cerca de ti',
+    'Mapa',
     'Reservas',
     'Favoritos',
     'Perfil',

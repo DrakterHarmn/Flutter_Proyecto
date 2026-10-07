@@ -49,8 +49,13 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                   final chosen = await showDateRangePicker(
                     context: context,
                     firstDate: now,
+                    saveText: 'Guardar fechas',
+                    helpText: 'Selecciona salida y entrega',
                     lastDate: now.add(const Duration(days: 365)),
-                    initialDateRange: _dates,
+                    initialDateRange:
+                        _dates != null && !_dates!.start.isBefore(now)
+                        ? _dates
+                        : null,
                   );
                   if (chosen != null) {
                     setState(() => _dates = chosen);
@@ -257,9 +262,14 @@ class DetalleScreen extends StatelessWidget {
     final range = await showDateRangePicker(
       context: context,
       firstDate: today,
+      saveText: 'Guardar fechas',
+      helpText: 'Selecciona salida y entrega',
       lastDate: today.add(const Duration(days: 365)),
       initialDateRange:
-          initialRange != null && initialRange!.duration.inDays > 0
+          initialRange != null &&
+              initialRange!.duration.inDays > 0 &&
+              !initialRange!.start.isBefore(today) &&
+              !initialRange!.end.isAfter(today.add(const Duration(days: 365)))
           ? initialRange
           : DateTimeRange(
               start: today.add(const Duration(days: 1)),
@@ -280,7 +290,9 @@ class DetalleScreen extends StatelessWidget {
     if (customer == null || !context.mounted) return;
     final company = await Navigator.push<RentalCompany>(
       context,
-      MaterialPageRoute(builder: (_) => const CompanyPickerScreen()),
+      MaterialPageRoute(
+        builder: (_) => CompanyPickerScreen(kind: vehicle.tipo),
+      ),
     );
     if (company == null || !context.mounted) return;
     final quote =

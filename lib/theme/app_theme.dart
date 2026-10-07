@@ -84,7 +84,9 @@ class AppTheme {
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
         side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .45)),
-        labelStyle: GoogleFonts.poppins(fontSize: 13),
+        backgroundColor: scheme.surfaceContainerLow,
+        labelStyle: GoogleFonts.poppins(fontSize: 13, color: scheme.onSurface),
+        iconTheme: IconThemeData(color: scheme.onSurfaceVariant),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.surface,
