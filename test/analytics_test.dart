@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:alquiler_vehiculos/models/reservation_approval.dart';
+
 import 'package:alquiler_vehiculos/database/database.dart';
 import 'package:alquiler_vehiculos/services/app_analytics.dart';
 import 'package:alquiler_vehiculos/state/app_controller.dart';
@@ -67,6 +69,10 @@ void main() {
         await controller.alternarFavorito('car-corolla');
         final booking = await controller.createReservation(
           vehicle: AppController.catalogoDemo.first,
+          approval: ReservationApproval(
+            acceptedAt: DateTime.now().toUtc(),
+            totalCents: 28000,
+          ),
           start: day(1),
           end: day(3),
           company: company,
@@ -133,6 +139,10 @@ void main() {
       await controller.saveLicense(document());
       await controller.createReservation(
         vehicle: AppController.catalogoDemo.first,
+        approval: ReservationApproval(
+          acceptedAt: DateTime.now().toUtc(),
+          totalCents: 28000,
+        ),
         start: day(1),
         end: day(3),
         company: company,

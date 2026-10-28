@@ -175,7 +175,7 @@ void main() {
   });
 
   test(
-    'schema 1 upgrades to 3 without losing existing profile preferences',
+    'schema 1 upgrades to 4 without losing existing profile preferences',
     () async {
       final database = AppDatabase(
         NativeDatabase.memory(
@@ -197,7 +197,7 @@ void main() {
         expect(
           (await database.customSelect('PRAGMA user_version').getSingle())
               .read<int>('user_version'),
-          3,
+          4,
         );
       } finally {
         await database.close();
@@ -274,7 +274,7 @@ void main() {
           .getSingle();
       expect(restored.totalCents, 28575);
       expect(restored.invoiceId, 'FAC-original');
-      expect(persistent.schemaVersion, 3);
+      expect(persistent.schemaVersion, 4);
     } finally {
       await persistent.close();
       for (final entry in await directory.list().toList()) {

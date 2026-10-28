@@ -1201,6 +1201,17 @@ class $ReservationsTable extends Reservations
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $ReservationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _approvalDataMeta = const VerificationMeta(
+    'approvalData',
+  );
+  @override
+  late final GeneratedColumn<String> approvalData = GeneratedColumn<String>(
+    'approval_data',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _licenseIdMeta = const VerificationMeta(
     'licenseId',
   );
@@ -1462,6 +1473,7 @@ class $ReservationsTable extends Reservations
   );
   @override
   List<GeneratedColumn> get $columns => [
+    approvalData,
     licenseId,
     licenseSnapshot,
     ownerId,
@@ -1498,6 +1510,15 @@ class $ReservationsTable extends Reservations
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('approval_data')) {
+      context.handle(
+        _approvalDataMeta,
+        approvalData.isAcceptableOrUnknown(
+          data['approval_data']!,
+          _approvalDataMeta,
+        ),
+      );
+    }
     if (data.containsKey('license_id')) {
       context.handle(
         _licenseIdMeta,
@@ -1701,6 +1722,10 @@ class $ReservationsTable extends Reservations
   DbReservation map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DbReservation(
+      approvalData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}approval_data'],
+      ),
       licenseId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}license_id'],
@@ -1803,6 +1828,9 @@ class $ReservationsTable extends Reservations
 }
 
 class DbReservation extends DataClass implements Insertable<DbReservation> {
+  /// Encrypted acceptance record; null for historical requests.
+  final String? approvalData;
+
   /// Historical encrypted snapshot. Deleting a license must not delete history.
   final String? licenseId;
   final String? licenseSnapshot;
@@ -1828,6 +1856,7 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   final DateTime createdAt;
   final String? paymentMethod;
   const DbReservation({
+    this.approvalData,
     this.licenseId,
     this.licenseSnapshot,
     required this.ownerId,
@@ -1855,6 +1884,9 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (!nullToAbsent || approvalData != null) {
+      map['approval_data'] = Variable<String>(approvalData);
+    }
     if (!nullToAbsent || licenseId != null) {
       map['license_id'] = Variable<String>(licenseId);
     }
@@ -1893,6 +1925,9 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
 
   ReservationsCompanion toCompanion(bool nullToAbsent) {
     return ReservationsCompanion(
+      approvalData: approvalData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approvalData),
       licenseId: licenseId == null && nullToAbsent
           ? const Value.absent()
           : Value(licenseId),
@@ -1935,6 +1970,7 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DbReservation(
+      approvalData: serializer.fromJson<String?>(json['approvalData']),
       licenseId: serializer.fromJson<String?>(json['licenseId']),
       licenseSnapshot: serializer.fromJson<String?>(json['licenseSnapshot']),
       ownerId: serializer.fromJson<String>(json['ownerId']),
@@ -1964,6 +2000,7 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'approvalData': serializer.toJson<String?>(approvalData),
       'licenseId': serializer.toJson<String?>(licenseId),
       'licenseSnapshot': serializer.toJson<String?>(licenseSnapshot),
       'ownerId': serializer.toJson<String>(ownerId),
@@ -1991,6 +2028,7 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   }
 
   DbReservation copyWith({
+    Value<String?> approvalData = const Value.absent(),
     Value<String?> licenseId = const Value.absent(),
     Value<String?> licenseSnapshot = const Value.absent(),
     String? ownerId,
@@ -2015,6 +2053,7 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
     DateTime? createdAt,
     Value<String?> paymentMethod = const Value.absent(),
   }) => DbReservation(
+    approvalData: approvalData.present ? approvalData.value : this.approvalData,
     licenseId: licenseId.present ? licenseId.value : this.licenseId,
     licenseSnapshot: licenseSnapshot.present
         ? licenseSnapshot.value
@@ -2047,6 +2086,9 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   );
   DbReservation copyWithCompanion(ReservationsCompanion data) {
     return DbReservation(
+      approvalData: data.approvalData.present
+          ? data.approvalData.value
+          : this.approvalData,
       licenseId: data.licenseId.present ? data.licenseId.value : this.licenseId,
       licenseSnapshot: data.licenseSnapshot.present
           ? data.licenseSnapshot.value
@@ -2096,6 +2138,7 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   @override
   String toString() {
     return (StringBuffer('DbReservation(')
+          ..write('approvalData: $approvalData, ')
           ..write('licenseId: $licenseId, ')
           ..write('licenseSnapshot: $licenseSnapshot, ')
           ..write('ownerId: $ownerId, ')
@@ -2125,6 +2168,7 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
 
   @override
   int get hashCode => Object.hashAll([
+    approvalData,
     licenseId,
     licenseSnapshot,
     ownerId,
@@ -2153,6 +2197,7 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DbReservation &&
+          other.approvalData == this.approvalData &&
           other.licenseId == this.licenseId &&
           other.licenseSnapshot == this.licenseSnapshot &&
           other.ownerId == this.ownerId &&
@@ -2179,6 +2224,7 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
 }
 
 class ReservationsCompanion extends UpdateCompanion<DbReservation> {
+  final Value<String?> approvalData;
   final Value<String?> licenseId;
   final Value<String?> licenseSnapshot;
   final Value<String> ownerId;
@@ -2204,6 +2250,7 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
   final Value<String?> paymentMethod;
   final Value<int> rowid;
   const ReservationsCompanion({
+    this.approvalData = const Value.absent(),
     this.licenseId = const Value.absent(),
     this.licenseSnapshot = const Value.absent(),
     this.ownerId = const Value.absent(),
@@ -2230,6 +2277,7 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
     this.rowid = const Value.absent(),
   });
   ReservationsCompanion.insert({
+    this.approvalData = const Value.absent(),
     this.licenseId = const Value.absent(),
     this.licenseSnapshot = const Value.absent(),
     required String ownerId,
@@ -2269,6 +2317,7 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
        totalCents = Value(totalCents),
        companyId = Value(companyId);
   static Insertable<DbReservation> custom({
+    Expression<String>? approvalData,
     Expression<String>? licenseId,
     Expression<String>? licenseSnapshot,
     Expression<String>? ownerId,
@@ -2295,6 +2344,7 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (approvalData != null) 'approval_data': approvalData,
       if (licenseId != null) 'license_id': licenseId,
       if (licenseSnapshot != null) 'license_snapshot': licenseSnapshot,
       if (ownerId != null) 'owner_id': ownerId,
@@ -2323,6 +2373,7 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
   }
 
   ReservationsCompanion copyWith({
+    Value<String?>? approvalData,
     Value<String?>? licenseId,
     Value<String?>? licenseSnapshot,
     Value<String>? ownerId,
@@ -2349,6 +2400,7 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
     Value<int>? rowid,
   }) {
     return ReservationsCompanion(
+      approvalData: approvalData ?? this.approvalData,
       licenseId: licenseId ?? this.licenseId,
       licenseSnapshot: licenseSnapshot ?? this.licenseSnapshot,
       ownerId: ownerId ?? this.ownerId,
@@ -2379,6 +2431,9 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (approvalData.present) {
+      map['approval_data'] = Variable<String>(approvalData.value);
+    }
     if (licenseId.present) {
       map['license_id'] = Variable<String>(licenseId.value);
     }
@@ -2457,6 +2512,7 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
   @override
   String toString() {
     return (StringBuffer('ReservationsCompanion(')
+          ..write('approvalData: $approvalData, ')
           ..write('licenseId: $licenseId, ')
           ..write('licenseSnapshot: $licenseSnapshot, ')
           ..write('ownerId: $ownerId, ')
@@ -5685,6 +5741,7 @@ typedef $$VehiclesTableProcessedTableManager =
     >;
 typedef $$ReservationsTableCreateCompanionBuilder =
     ReservationsCompanion Function({
+      Value<String?> approvalData,
       Value<String?> licenseId,
       Value<String?> licenseSnapshot,
       required String ownerId,
@@ -5712,6 +5769,7 @@ typedef $$ReservationsTableCreateCompanionBuilder =
     });
 typedef $$ReservationsTableUpdateCompanionBuilder =
     ReservationsCompanion Function({
+      Value<String?> approvalData,
       Value<String?> licenseId,
       Value<String?> licenseSnapshot,
       Value<String> ownerId,
@@ -5786,6 +5844,11 @@ class $$ReservationsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get approvalData => $composableBuilder(
+    column: $table.approvalData,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get licenseId => $composableBuilder(
     column: $table.licenseId,
     builder: (column) => ColumnFilters(column),
@@ -5947,6 +6010,11 @@ class $$ReservationsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get approvalData => $composableBuilder(
+    column: $table.approvalData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get licenseId => $composableBuilder(
     column: $table.licenseId,
     builder: (column) => ColumnOrderings(column),
@@ -6108,6 +6176,11 @@ class $$ReservationsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get approvalData => $composableBuilder(
+    column: $table.approvalData,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get licenseId =>
       $composableBuilder(column: $table.licenseId, builder: (column) => column);
 
@@ -6266,6 +6339,7 @@ class $$ReservationsTableTableManager
               $$ReservationsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String?> approvalData = const Value.absent(),
                 Value<String?> licenseId = const Value.absent(),
                 Value<String?> licenseSnapshot = const Value.absent(),
                 Value<String> ownerId = const Value.absent(),
@@ -6291,6 +6365,7 @@ class $$ReservationsTableTableManager
                 Value<String?> paymentMethod = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReservationsCompanion(
+                approvalData: approvalData,
                 licenseId: licenseId,
                 licenseSnapshot: licenseSnapshot,
                 ownerId: ownerId,
@@ -6318,6 +6393,7 @@ class $$ReservationsTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String?> approvalData = const Value.absent(),
                 Value<String?> licenseId = const Value.absent(),
                 Value<String?> licenseSnapshot = const Value.absent(),
                 required String ownerId,
@@ -6343,6 +6419,7 @@ class $$ReservationsTableTableManager
                 Value<String?> paymentMethod = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReservationsCompanion.insert(
+                approvalData: approvalData,
                 licenseId: licenseId,
                 licenseSnapshot: licenseSnapshot,
                 ownerId: ownerId,

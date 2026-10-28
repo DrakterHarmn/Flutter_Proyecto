@@ -321,31 +321,17 @@ class DetalleScreen extends StatelessWidget {
             app.tarifas.insuranceCents +
             app.tarifas.serviceFeeCents) /
         100;
-    final ok = await showDialog<bool>(
+    final approval = await showDialog<ReservationApproval>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Confirmar solicitud local'),
-        content: SingleChildScrollView(
-          child: Text(
-            [
-              'Cliente: ${customer.nombre} (${customer.pais})\nVehículo: ${vehicle.nombre}\nSalida: ${_date(range.start)} · entrega: ${_date(range.end)}\nTarifa: S/ ${vehicle.precioDiario.toStringAsFixed(2)} por día · ${range.duration.inDays} día(s)\nSeguro: S/ ${app.tarifas.insurance.toStringAsFixed(2)}\nTasa de servicio: S/ ${app.tarifas.serviceFee.toStringAsFixed(2)}\nTotal estimado: S/ ${quote.toStringAsFixed(2)}\nLicencia: ${license.category} · ${license.maskedNumber}\nPendiente de revisión por la empresa.\nLocal: ${company.name}\n${company.address}\n\nLa solicitud se guardará en este dispositivo. No se enviará a la empresa ni confirma disponibilidad.',
-              '\nPago: ${payment.label}\n${payment.instructions}',
-            ].join(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Volver'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Guardar solicitud'),
-          ),
-        ],
+      builder: (_) => ReservationReviewDialog(
+        summary: [
+          'Cliente: ${customer.nombre} (${customer.pais})\nVehículo: ${vehicle.nombre}\nSalida: ${_date(range.start)} · entrega: ${_date(range.end)}\nTarifa: S/ ${vehicle.precioDiario.toStringAsFixed(2)} por día · ${range.duration.inDays} día(s)\nSeguro: S/ ${app.tarifas.insurance.toStringAsFixed(2)}\nTasa de servicio: S/ ${app.tarifas.serviceFee.toStringAsFixed(2)}\nTotal estimado: S/ ${quote.toStringAsFixed(2)}\nLicencia: ${license.category} · ${license.maskedNumber}\nPendiente de revisión por la empresa.\nLocal: ${company.name}\n${company.address}\n\nLa solicitud se guardará en este dispositivo. No se enviará a la empresa ni confirma disponibilidad.',
+          '\nPago: ${payment.label}\n${payment.instructions}',
+        ].join(),
+        totalCents: (quote * 100).round(),
       ),
     );
-    if (ok != true || !context.mounted) return;
+    if (approval == null || !context.mounted) return;
     try {
       if (customer.recordar) {
         await app.saveProfile(
@@ -371,6 +357,7 @@ class DetalleScreen extends StatelessWidget {
         country: customer.pais,
         paymentMethod: payment,
         licenseId: license.id,
+        approval: approval,
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -624,6 +611,38 @@ class FacturaScreen extends StatelessWidget {
                       value: 'S/ ${reserva.total.toStringAsFixed(2)}',
                       emphasize: true,
                     ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Aprobación del cliente',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    if (reserva.approval case final approval?) ...[
+                      Text(
+                        'Resumen, condiciones e importe aceptados el ${approvalDate(approval.acceptedAt)}.',
+                      ),
+                      Text(
+                        'Importe aceptado: S/ ${(approval.totalCents / 100).toStringAsFixed(2)}',
+                      ),
+                      Text('Condiciones: ${approval.termsVersion}'),
+                      const SizedBox(height: 8),
+                      const Text(ReservationApproval.requestTerms),
+                      const SizedBox(height: 8),
+                      const Text(ReservationApproval.amountTerms),
+                    ] else
+                      const Text(
+                        'Solicitud anterior sin constancia de aceptación. No se ha marcado como aprobada.',
+                      ),
                   ],
                 ),
               ),

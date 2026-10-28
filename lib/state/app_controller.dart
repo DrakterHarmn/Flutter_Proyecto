@@ -282,9 +282,15 @@ class AppController extends ChangeNotifier {
     required String country,
     PaymentMethod? paymentMethod,
     String? licenseId,
+    ReservationApproval? approval,
   }) async {
     final reading = _reservationRead;
     if (reading != null) await reading;
+    if (approval == null) {
+      throw StateError(
+        'Revisa y acepta el resumen, las condiciones y el importe antes de confirmar.',
+      );
+    }
     final saved = await _repository.createReservation(
       vehicle: vehicle,
       start: start,
@@ -294,6 +300,7 @@ class AppController extends ChangeNotifier {
       country: country,
       paymentMethod: paymentMethod,
       licenseId: licenseId,
+      approval: approval,
     );
     reservas = [saved, ...reservas.where((item) => item.id != saved.id)];
     unawaited(analytics.reservationSaved(saved.tipo, saved.dias));

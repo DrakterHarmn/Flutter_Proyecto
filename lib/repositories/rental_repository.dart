@@ -1,3 +1,5 @@
+import '../models/reservation_approval.dart';
+export '../models/reservation_approval.dart';
 import '../models/rental_company.dart';
 import '../models/solicitud_reserva.dart';
 import '../models/vehiculo.dart';
@@ -20,6 +22,7 @@ abstract interface class RentalRepository {
     required String country,
     PaymentMethod? paymentMethod,
     String? licenseId,
+    ReservationApproval? approval,
   });
   Future<SolicitudReserva> cancelReservation(String id);
   Future<String> theme();

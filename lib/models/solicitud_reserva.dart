@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'payment_method.dart';
 import 'driver_license.dart';
+import 'reservation_approval.dart';
 
 @immutable
 class SolicitudReserva {
@@ -26,6 +27,7 @@ class SolicitudReserva {
     required this.cliente,
     this.paymentMethod,
     this.driverLicense,
+    this.approval,
   });
   final String id, vehiculoId, vehiculoNombre, tipo, lugarId, estado;
   final String facturaId, pais, cliente;
@@ -35,10 +37,14 @@ class SolicitudReserva {
   final double tarifaDiaria, seguro, tasaServicio, total;
   final PaymentMethod? paymentMethod;
   final DriverLicense? driverLicense;
+  final ReservationApproval? approval;
 
   factory SolicitudReserva.fromJson(
     Map<String, dynamic> json,
   ) => SolicitudReserva(
+    approval: json['approval'] is Map<String, dynamic>
+        ? ReservationApproval.fromJson(json['approval'] as Map<String, dynamic>)
+        : null,
     id: json['id'] as String,
     vehiculoId: json['vehicleId'] as String,
     vehiculoNombre: json['vehicleName'] as String,

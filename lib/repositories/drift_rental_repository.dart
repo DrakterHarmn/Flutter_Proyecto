@@ -173,6 +173,12 @@ class DriftRentalRepository implements RentalRepository {
 
   Future<SolicitudReserva> _reservation(DbReservation r) async =>
       SolicitudReserva(
+        approval: r.approvalData == null
+            ? null
+            : ReservationApproval.fromJson(
+                jsonDecode(await _cipher.decrypt(r.approvalData!))
+                    as Map<String, dynamic>,
+              ),
         id: r.id,
         facturaId: r.invoiceId,
         cliente: await _cipher.decrypt(r.customerName),
@@ -222,8 +228,12 @@ class DriftRentalRepository implements RentalRepository {
     required String country,
     PaymentMethod? paymentMethod,
     String? licenseId,
+    ReservationApproval? approval,
   }) async {
     await _ready();
+    if (ownerId != 'guest' && approval == null) {
+      throw StateError('La cuenta debe aceptar el resumen antes de confirmar.');
+    }
     final name = customerName.trim(), normalizedCountry = country.trim();
     if (name.length < 2 || name.length > 100 || normalizedCountry.isEmpty) {
       throw ArgumentError('Escribe el nombre y país del cliente.');
@@ -267,7 +277,16 @@ class DriftRentalRepository implements RentalRepository {
           'Registra o selecciona una licencia compatible y vigente durante todo el alquiler.',
         );
       }
+      approval?.validate(
+        expectedTotalCents:
+            daily * days + price.insuranceCents + price.serviceFeeCents,
+      );
       final data = ReservationsCompanion.insert(
+        approvalData: Value(
+          approval == null
+              ? null
+              : await _cipher.encrypt(jsonEncode(approval.toJson())),
+        ),
         ownerId: ownerId,
         id: id,
         invoiceId: 'FAC-$id',
@@ -626,10 +645,7 @@ class DriftRentalRepository implements RentalRepository {
         longitude,
       )).where((c) => c.distanceMeters <= radiusMeters).toList();
       if (companies.isNotEmpty) {
-        return CompanySearchResult(
-          companies: companies,
-          fromCache: true,
-        );
+        return CompanySearchResult(companies: companies, fromCache: true);
       }
     }
     try {

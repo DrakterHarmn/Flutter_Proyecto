@@ -346,7 +346,11 @@ class LocalRentalRepository implements RentalRepository {
     required String country,
     PaymentMethod? paymentMethod,
     String? licenseId,
+    ReservationApproval? approval,
   }) async {
+    if (approval != null) {
+      throw UnsupportedError('La aceptación de solicitudes utiliza Drift.');
+    }
     if (paymentMethod != null) {
       throw UnsupportedError(
         'El repositorio anterior no admite métodos de pago. Usa Drift.',

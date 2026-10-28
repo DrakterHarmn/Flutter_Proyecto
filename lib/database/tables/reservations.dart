@@ -6,6 +6,9 @@ import 'vehicles.dart';
 /// Agreed amounts and pickup company are historical snapshots.
 @DataClassName('DbReservation')
 class Reservations extends Table {
+  /// Encrypted acceptance record; null for historical requests.
+  TextColumn get approvalData => text().nullable()();
+
   /// Historical encrypted snapshot. Deleting a license must not delete history.
   TextColumn get licenseId => text().nullable()();
   TextColumn get licenseSnapshot => text().nullable()();

@@ -205,6 +205,10 @@ class _ReservationCard extends StatelessWidget {
               '${_date(reservation.inicio)} - ${_date(reservation.fin)} · ${reservation.dias} día(s)',
             ),
             Text('S/ ${reservation.total.toStringAsFixed(2)} estimado'),
+            if (reservation.approval != null)
+              Text(
+                'Aceptada por el cliente: ${approvalDate(reservation.approval!.acceptedAt)}',
+              ),
             Text(
               'Pago: ${reservation.paymentMethod?.label ?? 'Por coordinar'}',
             ),
