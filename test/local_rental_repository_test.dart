@@ -26,8 +26,9 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           final value = call.arguments['value'] as String;
-          if (call.method == 'encrypt')
+          if (call.method == 'encrypt') {
             return 'enc:v1:${base64Encode(utf8.encode(value))}';
+          }
           if (call.method == 'decrypt') {
             final data = base64Decode(value.substring('enc:v1:'.length));
             return utf8.decode(data);

@@ -1,38 +1,60 @@
-﻿# Renta Autos
+# Renta Autos
 
-Aplicacion Flutter nativa para alquilar autos y motos. Incluye catalogo, filtros, detalle, fechas, solicitud local, favoritos, perfil, tarifas de demostracion, mapa de Google y busqueda de locales de OpenStreetMap. No incluye cuentas, pagos ni notificaciones.
+Aplicación Flutter para Android y web con catálogo, solicitudes de alquiler,
+favoritos, tarifas, soporte y búsqueda de empresas de recojo. Usa Drift/SQLite
+local. No incluye cuentas reales, sincronización, cobros ni envío de solicitudes
+a las empresas.
 
-## Datos en el telefono
+Consulta la [guía de ejecución, migración y pruebas](docs/DRIFT_LOCAL.md) y el
+[módulo de licencias sin fotografías](docs/DRIVER_LICENSES.md).
 
-La app guarda catalogo, favoritos, solicitudes, perfil (solo si el usuario elige recordarlo), tema, cargos de demostracion y ultimas busquedas de locales en una base SQLite privada de Android. No escribe archivos en la carpeta publica del telefono ni sincroniza datos con la PC u otros dispositivos. Android tiene desactivadas las copias automaticas de los datos de esta app.
+```powershell
+flutter pub get
+flutter devices
+flutter run -d ID_DEL_DISPOSITIVO
+```
 
-Los datos sobreviven al cierre y reinicio de la app. Desinstalarla o borrar su almacenamiento elimina la base local. Exporta o respalda manualmente los datos antes de desinstalar si necesitas conservarlos. Las solicitudes son registros de demostracion guardados localmente: no se envian a las empresas, no confirman disponibilidad y no procesan pagos.
+En Android se importa automáticamente la base anterior de sqflite al abrir,
+conservando el origen. No desinstales ni borres los datos antes de migrar.
+El JSON de `backend/data/renta_autos_data.json` permanece separado y no se importa.
 
-El archivo anterior backend/data/renta_autos_data.json permanece en la PC y no se borra ni se importa automaticamente a esta version local. Los datos guardados ahi siguen separados de los nuevos datos del telefono.
+Para web, abre el enlace en un navegador habitual y conserva el mismo origen:
 
-## Google Maps y empresas cercanas
+```powershell
+flutter run -d web-server --web-hostname=localhost --web-port=7357
+```
 
-El mapa base requiere Internet y una clave restringida de Android con Maps SDK for Android habilitado. Agrega MAPS_API_KEY=TU_CLAVE al archivo ignorado android/local.properties y recompila.
+Visita `http://localhost:7357`. Para publicar, compila con `flutter build web` y
+sirve `build/web` completo mediante HTTPS. Cada navegador conserva sus propios
+datos. Firebase Core está configurado para Android y web en
+`vehiculogestoralquiler`; consulta la [guía de Firebase](docs/FIREBASE.md).
+Analytics registra visitas y acciones. El sitio de Hosting es
+[vehiculogestoralquiler.web.app](https://vehiculogestoralquiler.web.app).
+Consulta la [guía de Analytics y publicación](docs/ANALYTICS_HOSTING.md).
+La sincronización de los datos personales con la nube sigue pendiente.
 
-Cuando el telefono tiene Internet, la busqueda de empresas consulta Overpass/OpenStreetMap directamente desde el telefono. La app guarda las ultimas busquedas en SQLite y puede mostrarlas sin Internet si la ubicacion actual esta cerca del area consultada. La cobertura depende de los datos colaborativos de OpenStreetMap. El mapa base de Google puede quedar vacio sin Internet aunque la lista cacheada siga disponible.
+Visa, Yape, Plin y efectivo se eligen al guardar una solicitud. La preferencia
+está en Perfil → Métodos de pago. Solo se registra la coordinación; no se cobra
+ni se piden credenciales de tarjeta.
 
-## Ejecutar en el Xiaomi por USB
+Android conserva Google Maps, con `MAPS_API_KEY` en el archivo ignorado
+`android/local.properties`. No subirlo a Git. En web se usa OpenStreetMap sin
+clave de Google Maps. La búsqueda de empresas usa Overpass/OpenStreetMap y
+guarda una caché de búsquedas anteriores. Mapa y búsquedas nuevas necesitan Internet.
 
-Conecta el telefono, activa Depuracion USB y acepta la autorizacion que muestra Android. Desde PowerShell, en D:\Exposicion\alquiler_vehiculos ejecuta flutter devices y luego .\run_phone.cmd.
+Los datos privados y fotos usan Android Keystore en Android y Web Crypto con
+IndexedDB en web. Borrar datos de la aplicación/sitio puede perder la base y su clave.
 
-El lanzador no inicia un backend en la PC. Para iniciar el backend antiguo por separado, ejecuta dart run backend/server.dart. Esa API y su JSON no forman parte del almacenamiento de la app local.
+```powershell
+dart run build_runner build
+flutter analyze
+flutter test
+flutter build web
+flutter build apk --debug
+```
 
-## Pruebas y APK de uso personal
-
-Desde la carpeta del proyecto ejecuta, en orden:
-- flutter pub get
-- flutter analyze
-- flutter test
-- flutter build apk --release
-- adb install -r .\build\app\outputs\flutter-apk\app-release.apk
-
-El proyecto firma el APK release con la clave debug para pruebas personales. No uses esa firma para publicar en Google Play. Si mas adelante cambias a una clave release, agrega su SHA-1 a las restricciones de la clave de Maps. No subas android/local.properties a Git.
-
-## Probar el modo sin conexion
-
-Busca locales una vez con Internet para llenar la cache. Despues activa modo avion y reabre la app. El catalogo, favoritos, reservas, perfil y tema deben estar disponibles. Las busquedas muestran resultados cacheados de ubicaciones cercanas si existen. No se puede hacer una busqueda nueva ni cargar teselas de Google Maps sin Internet.
+No editar `database.g.dart`. El esquema de Drift es versión 3; sus cambios futuros
+requieren migraciones probadas. `run_phone.cmd` sigue disponible como lanzador USB.
+El backend antiguo se inicia por separado con `dart run backend/server.dart` y
+no participa del almacenamiento activo. El APK release sigue usando la firma
+debug del proyecto para pruebas, que debe sustituirse para publicar en Google Play.

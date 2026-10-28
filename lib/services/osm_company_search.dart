@@ -3,12 +3,17 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../models/rental_company.dart';
 
 class OsmCompanySearch {
-  OsmCompanySearch({http.Client? client}) : _client = client ?? http.Client();
+  OsmCompanySearch({
+    http.Client? client,
+    this.requestTimeout = const Duration(seconds: 8),
+  }) : _client = client ?? http.Client();
   final http.Client _client;
+  final Duration requestTimeout;
 
   Future<List<RentalCompany>> search({
     required double latitude,
@@ -50,7 +55,7 @@ class OsmCompanySearch {
             '["motorcycle:rental"]["motorcycle:rental"!="no"]',
           ];
     final query =
-        '[out:json][timeout:12];(${tags.map((tag) => 'nwr$area$tag;').join()});out center tags;';
+        '[out:json][timeout:6];(${tags.map((tag) => 'nwr$area$tag;').join()});out center tags;';
     final decoded = await _fetch(query);
     final elements = decoded['elements'] as List<dynamic>? ?? const [];
     final companies = <RentalCompany>[];
@@ -114,19 +119,33 @@ class OsmCompanySearch {
     var message =
         'El servicio de locales no está disponible. Inténtalo nuevamente.';
     for (final host in ['overpass-api.de', 'overpass.private.coffee']) {
+      final abort = Completer<void>();
       try {
-        final response = await _client
-            .post(
-              Uri.https(host, '/api/interpreter'),
-              headers: const {
+        final request =
+            http.AbortableRequest(
+                'POST',
+                Uri.https(host, '/api/interpreter'),
+                abortTrigger: abort.future,
+              )
+              ..headers.addAll({
                 'content-type':
                     'application/x-www-form-urlencoded; charset=utf-8',
                 'accept': 'application/json',
-                'user-agent': 'RentaAutosDemo/1.0',
+                if (!kIsWeb) 'user-agent': 'RentaAutosDemo/1.0',
+              })
+              ..body = 'data=${Uri.encodeQueryComponent(query)}';
+        // Bound both the connection and the response body. Actually abort fetch
+        // on timeout so a hidden request does not keep running in the browser.
+        final response =
+            await (() async => http.Response.fromStream(
+              await _client.send(request),
+            ))().timeout(
+              requestTimeout,
+              onTimeout: () {
+                abort.complete();
+                throw TimeoutException('Company search timed out');
               },
-              body: 'data=${Uri.encodeQueryComponent(query)}',
-            )
-            .timeout(const Duration(seconds: 24));
+            );
         if (response.statusCode == 429) {
           // Respect rate limiting; the user can retry later.
           throw const OsmSearchException(

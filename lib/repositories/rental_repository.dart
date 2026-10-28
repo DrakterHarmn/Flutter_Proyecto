@@ -2,6 +2,8 @@ import '../models/rental_company.dart';
 import '../models/solicitud_reserva.dart';
 import '../models/vehiculo.dart';
 import '../models/support_record.dart';
+import '../models/payment_method.dart';
+import '../models/driver_license.dart';
 
 abstract interface class RentalRepository {
   Future<void> initialize(List<Vehiculo> initialVehicles);
@@ -16,13 +18,20 @@ abstract interface class RentalRepository {
     required RentalCompany company,
     required String customerName,
     required String country,
+    PaymentMethod? paymentMethod,
+    String? licenseId,
   });
   Future<SolicitudReserva> cancelReservation(String id);
   Future<String> theme();
   Future<void> setTheme(String theme);
+  Future<PaymentMethod?> preferredPayment();
+  Future<void> setPreferredPayment(PaymentMethod? method);
   Future<RentalProfile?> profile();
   Future<void> saveProfile(RentalProfile profile);
   Future<void> clearProfile();
+  Future<List<DriverLicense>> driverLicenses();
+  Future<DriverLicense> saveDriverLicense(DriverLicense license);
+  Future<void> deleteDriverLicense(String id);
   Future<List<SupportRecord>> supportRecords();
   Future<void> saveSupportRecord(SupportRecord record);
   Future<RentalPricing> pricing();

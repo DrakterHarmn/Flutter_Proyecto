@@ -56,7 +56,7 @@ class _ReservasScreenState extends State<ReservasScreen> {
           child: Card(
             child: ListTile(
               leading: const Icon(Icons.phone_android),
-              title: const Text('Guardadas en este teléfono'),
+              title: const Text('Guardadas en este dispositivo'),
               subtitle: const Text(
                 'Son solicitudes de prueba y no se envían a la empresa ni confirman disponibilidad.',
               ),
@@ -205,8 +205,15 @@ class _ReservationCard extends StatelessWidget {
               '${_date(reservation.inicio)} - ${_date(reservation.fin)} · ${reservation.dias} día(s)',
             ),
             Text('S/ ${reservation.total.toStringAsFixed(2)} estimado'),
+            Text(
+              'Pago: ${reservation.paymentMethod?.label ?? 'Por coordinar'}',
+            ),
             if (reservation.empresaNombre != null)
               Text(reservation.empresaNombre!),
+            if (reservation.driverLicense != null)
+              Text(
+                'Licencia: ${reservation.driverLicense!.category} · ${reservation.driverLicense!.maskedNumber} · Pendiente de revisión',
+              ),
             if (reservation.empresaDireccion != null &&
                 reservation.empresaDireccion!.isNotEmpty)
               Text(reservation.empresaDireccion!),
@@ -317,7 +324,9 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Tarifas guardadas en este teléfono.')),
+          const SnackBar(
+            content: Text('Tarifas guardadas en este dispositivo.'),
+          ),
         );
       }
     } catch (error) {
@@ -404,7 +413,7 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
             leading: Icon(Icons.storage_outlined),
             title: Text('Almacenamiento local'),
             subtitle: Text(
-              'Favoritos, solicitudes, perfil, tema y tarifas se guardan en este teléfono. No se sincronizan con otros dispositivos.',
+              'Favoritos, solicitudes, perfil, tema y tarifas se guardan en este dispositivo. No se sincronizan con otros dispositivos.',
             ),
           ),
         ],

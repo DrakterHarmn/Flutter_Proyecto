@@ -164,95 +164,103 @@ class DetalleScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final favorite = app.favoritos.contains(vehicle.id);
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: const Text('Detalle del vehiculo'),
-        actions: [
-          IconButton(
-            onPressed: () async {
-              await app.alternarFavorito(vehicle.id);
-              if (context.mounted && app.error != null) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'No se pudo guardar el favorito. Intentalo de nuevo.',
+    return AnalyticsScreen(
+      analytics: app.analytics,
+      screen: AppScreen.vehicleDetail,
+      onShown: () =>
+          unawaited(app.analytics.vehicleViewed(vehicle.id, vehicle.tipo)),
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: const Text('Detalle del vehiculo'),
+          actions: [
+            IconButton(
+              onPressed: () async {
+                await app.alternarFavorito(vehicle.id);
+                if (context.mounted && app.error != null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'No se pudo guardar el favorito. Intentalo de nuevo.',
+                      ),
                     ),
-                  ),
-                );
-              }
-            },
-            icon: Icon(
-              favorite ? Icons.favorite : Icons.favorite_border,
-              color: favorite ? Colors.redAccent : null,
+                  );
+                }
+              },
+              icon: Icon(
+                favorite ? Icons.favorite : Icons.favorite_border,
+                color: favorite ? Colors.redAccent : null,
+              ),
             ),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          DetailVehicleHero(vehicle: vehicle),
-          const SizedBox(height: 16),
-          Text(
-            vehicle.nombre,
-            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-          ),
-          Text('${vehicle.categoria} · ${vehicle.marca}'),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Chip(
-                avatar: const Icon(Icons.people_outline),
-                label: Text('${vehicle.asientos} plazas'),
-              ),
-              Chip(
-                avatar: const Icon(Icons.settings_outlined),
-                label: Text(vehicle.transmision),
-              ),
-              Chip(
-                avatar: const Icon(Icons.local_gas_station_outlined),
-                label: Text(vehicle.combustible),
-              ),
-              if (vehicle.cilindradaCc != null)
+          ],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            DetailVehicleHero(vehicle: vehicle),
+            const SizedBox(height: 16),
+            Text(
+              vehicle.nombre,
+              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+            ),
+            Text('${vehicle.categoria} · ${vehicle.marca}'),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
                 Chip(
-                  avatar: const Icon(Icons.speed_outlined),
-                  label: Text('${vehicle.cilindradaCc} cc'),
+                  avatar: const Icon(Icons.people_outline),
+                  label: Text('${vehicle.asientos} plazas'),
                 ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Cotizacion referencial',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                Chip(
+                  avatar: const Icon(Icons.settings_outlined),
+                  label: Text(vehicle.transmision),
+                ),
+                Chip(
+                  avatar: const Icon(Icons.local_gas_station_outlined),
+                  label: Text(vehicle.combustible),
+                ),
+                if (vehicle.cilindradaCc != null)
+                  Chip(
+                    avatar: const Icon(Icons.speed_outlined),
+                    label: Text('${vehicle.cilindradaCc} cc'),
                   ),
-                  const SizedBox(height: 8),
-                  Text('S/ ${vehicle.precioDiario.toStringAsFixed(2)} por dia'),
-                  const Text(
-                    'La empresa confirma disponibilidad y precio final al recibir la solicitud.',
-                  ),
-                  const Divider(),
-                  const Text(
-                    'La solicitud queda pendiente; este prototipo no cobra ni confirma el alquiler.',
-                  ),
-                ],
+              ],
+            ),
+            const SizedBox(height: 14),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Cotizacion referencial',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'S/ ${vehicle.precioDiario.toStringAsFixed(2)} por dia',
+                    ),
+                    const Text(
+                      'La empresa confirma disponibilidad y precio final al recibir la solicitud.',
+                    ),
+                    const Divider(),
+                    const Text(
+                      'La solicitud queda pendiente; este prototipo no cobra ni confirma el alquiler.',
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 10),
-          FilledButton.icon(
-            onPressed: () => _book(context, app),
-            icon: const Icon(Icons.calendar_month),
-            label: const Text('Fechas y empresa de recojo'),
-          ),
-        ],
+            const SizedBox(height: 10),
+            FilledButton.icon(
+              onPressed: () => _book(context, app),
+              icon: const Icon(Icons.calendar_month),
+              label: const Text('Fechas y empresa de recojo'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -283,6 +291,14 @@ class DetalleScreen extends StatelessWidget {
       );
       return;
     }
+    final license = await showBookingLicensePicker(
+      context,
+      controller: app,
+      vehicleKind: vehicle.tipo,
+      start: range.start,
+      end: range.end,
+    );
+    if (license == null || !context.mounted) return;
     final customer = await showDialog<DatosCliente>(
       context: context,
       builder: (_) => DatosClienteDialog(profile: app.perfil),
@@ -295,16 +311,27 @@ class DetalleScreen extends StatelessWidget {
       ),
     );
     if (company == null || !context.mounted) return;
+    final payment = await showPaymentMethodPicker(
+      context,
+      initial: app.metodoPagoPreferido,
+    );
+    if (payment == null || !context.mounted) return;
     final quote =
-        vehicle.precioDiario * range.duration.inDays +
-        app.tarifas.insurance +
-        app.tarifas.serviceFee;
+        ((vehicle.precioDiario * 100).round() * range.duration.inDays +
+            app.tarifas.insuranceCents +
+            app.tarifas.serviceFeeCents) /
+        100;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Confirmar solicitud local'),
-        content: Text(
-          'Cliente: ${customer.nombre} (${customer.pais})\nVehículo: ${vehicle.nombre}\nSalida: ${_date(range.start)} · entrega: ${_date(range.end)}\nTarifa: S/ ${vehicle.precioDiario.toStringAsFixed(2)} por día · ${range.duration.inDays} día(s)\nSeguro: S/ ${app.tarifas.insurance.toStringAsFixed(2)}\nTasa de servicio: S/ ${app.tarifas.serviceFee.toStringAsFixed(2)}\nTotal estimado: S/ ${quote.toStringAsFixed(2)}\n${app.perfil?.licenseExpiresAt != null && app.perfil!.licenseExpiresAt!.isBefore(range.end) ? '\nAVISO: La licencia vence antes de la fecha de entrega; revisa su vigencia.\n' : ''}\nLocal: ${company.name}\n${company.address}\n\nLa solicitud se guardará en este teléfono. No se enviará a la empresa ni confirma disponibilidad.',
+        content: SingleChildScrollView(
+          child: Text(
+            [
+              'Cliente: ${customer.nombre} (${customer.pais})\nVehículo: ${vehicle.nombre}\nSalida: ${_date(range.start)} · entrega: ${_date(range.end)}\nTarifa: S/ ${vehicle.precioDiario.toStringAsFixed(2)} por día · ${range.duration.inDays} día(s)\nSeguro: S/ ${app.tarifas.insurance.toStringAsFixed(2)}\nTasa de servicio: S/ ${app.tarifas.serviceFee.toStringAsFixed(2)}\nTotal estimado: S/ ${quote.toStringAsFixed(2)}\nLicencia: ${license.category} · ${license.maskedNumber}\nPendiente de revisión por la empresa.\nLocal: ${company.name}\n${company.address}\n\nLa solicitud se guardará en este dispositivo. No se enviará a la empresa ni confirma disponibilidad.',
+              '\nPago: ${payment.label}\n${payment.instructions}',
+            ].join(),
+          ),
         ),
         actions: [
           TextButton(
@@ -330,13 +357,6 @@ class DetalleScreen extends StatelessWidget {
             phone: app.perfil?.phone ?? '',
             email: app.perfil?.email ?? '',
             address: app.perfil?.address ?? '',
-            licenseNumber: app.perfil?.licenseNumber ?? '',
-            licenseCategory: app.perfil?.licenseCategory ?? '',
-            licenseRestrictions: app.perfil?.licenseRestrictions ?? '',
-            licenseIssuedAt: app.perfil?.licenseIssuedAt,
-            licenseExpiresAt: app.perfil?.licenseExpiresAt,
-            licenseFrontPath: app.perfil?.licenseFrontPath,
-            licenseBackPath: app.perfil?.licenseBackPath,
           ),
         );
       } else if (app.perfil != null) {
@@ -349,12 +369,14 @@ class DetalleScreen extends StatelessWidget {
         company: company,
         customerName: customer.nombre,
         country: customer.pais,
+        paymentMethod: payment,
+        licenseId: license.id,
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Solicitud guardada en este tel\u00e9fono. A\u00fan no se envi\u00f3 a la empresa.',
+              'Solicitud guardada en este dispositivo. A\u00fan no se envi\u00f3 a la empresa.',
             ),
           ),
         );
@@ -472,7 +494,7 @@ class _DatosClienteDialogState extends State<DatosClienteDialog> {
               contentPadding: EdgeInsets.zero,
               value: _remember,
               onChanged: (value) => setState(() => _remember = value ?? false),
-              title: const Text('Recordar estos datos en este teléfono'),
+              title: const Text('Recordar estos datos en este dispositivo'),
               controlAffinity: ListTileControlAffinity.leading,
             ),
           ],
@@ -510,101 +532,115 @@ class FacturaScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: CustomAppBar(title: const Text('Comprobante de alquiler')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Center(
-            child: CircleAvatar(
-              radius: 34,
-              backgroundColor: scheme.primaryContainer,
-              child: Icon(
-                Icons.receipt_long_rounded,
-                size: 34,
+    return AnalyticsScreen(
+      analytics: AppScope.of(context).analytics,
+      screen: AppScreen.receipt,
+      child: Scaffold(
+        appBar: CustomAppBar(title: const Text('Comprobante de alquiler')),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Center(
+              child: CircleAvatar(
+                radius: 34,
+                backgroundColor: scheme.primaryContainer,
+                child: Icon(
+                  Icons.receipt_long_rounded,
+                  size: 34,
+                  color: scheme.primary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Solicitud registrada',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              reserva.facturaId,
+              textAlign: TextAlign.center,
+              style: TextStyle(
                 color: scheme.primary,
+                fontWeight: FontWeight.w700,
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Solicitud registrada',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            reserva.facturaId,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: scheme.primary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 18),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  _InvoiceLine(label: 'País', value: reserva.pais),
-                  _InvoiceLine(label: 'Cliente', value: reserva.cliente),
-                  _InvoiceLine(
-                    label: 'Fecha de salida',
-                    value: _date(reserva.inicio),
-                  ),
-                  _InvoiceLine(
-                    label: 'Fecha de entrega',
-                    value: _date(reserva.fin),
-                  ),
-                  _InvoiceLine(
-                    label: 'Vehículo',
-                    value: reserva.vehiculoNombre,
-                  ),
-                  _InvoiceLine(
-                    label: 'Tarifa al día',
-                    value: 'S/ ${reserva.tarifaDiaria.toStringAsFixed(2)}',
-                  ),
-                  _InvoiceLine(
-                    label: 'Días de renta',
-                    value: '${reserva.dias}',
-                  ),
-                  _InvoiceLine(
-                    label: 'Seguro',
-                    value: 'S/ ${reserva.seguro.toStringAsFixed(2)}',
-                  ),
-                  _InvoiceLine(
-                    label: 'Tasa de servicio',
-                    value: 'S/ ${reserva.tasaServicio.toStringAsFixed(2)}',
-                  ),
-                  if (reserva.empresaNombre != null)
+            const SizedBox(height: 18),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    _InvoiceLine(label: 'País', value: reserva.pais),
+                    _InvoiceLine(label: 'Cliente', value: reserva.cliente),
                     _InvoiceLine(
-                      label: 'Local de recojo',
-                      value: reserva.empresaNombre!,
+                      label: 'Fecha de salida',
+                      value: _date(reserva.inicio),
                     ),
-                  const Divider(height: 24),
-                  _InvoiceLine(
-                    label: 'Total estimado',
-                    value: 'S/ ${reserva.total.toStringAsFixed(2)}',
-                    emphasize: true,
-                  ),
-                ],
+                    _InvoiceLine(
+                      label: 'Fecha de entrega',
+                      value: _date(reserva.fin),
+                    ),
+                    _InvoiceLine(
+                      label: 'Vehículo',
+                      value: reserva.vehiculoNombre,
+                    ),
+                    _InvoiceLine(
+                      label: 'Tarifa al día',
+                      value: 'S/ ${reserva.tarifaDiaria.toStringAsFixed(2)}',
+                    ),
+                    _InvoiceLine(
+                      label: 'Días de renta',
+                      value: '${reserva.dias}',
+                    ),
+                    _InvoiceLine(
+                      label: 'Seguro',
+                      value: 'S/ ${reserva.seguro.toStringAsFixed(2)}',
+                    ),
+                    _InvoiceLine(
+                      label: 'Tasa de servicio',
+                      value: 'S/ ${reserva.tasaServicio.toStringAsFixed(2)}',
+                    ),
+                    if (reserva.empresaNombre != null)
+                      _InvoiceLine(
+                        label: 'Local de recojo',
+                        value: reserva.empresaNombre!,
+                      ),
+                    const Divider(height: 24),
+                    _InvoiceLine(
+                      label: 'Forma de pago',
+                      value: reserva.paymentMethod?.label ?? 'Por coordinar',
+                    ),
+                    _InvoiceLine(
+                      label: 'Licencia declarada',
+                      value: reserva.driverLicense == null
+                          ? 'Solicitud anterior sin registro'
+                          : '${reserva.driverLicense!.category} · ${reserva.driverLicense!.maskedNumber}\nPendiente de revisión',
+                    ),
+                    _InvoiceLine(
+                      label: 'Total estimado',
+                      value: 'S/ ${reserva.total.toStringAsFixed(2)}',
+                      emphasize: true,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Comprobante de una solicitud de prueba. El alquiler queda pendiente de confirmación de la empresa y este documento no es una factura tributaria.',
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 18),
-          FilledButton.icon(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.check_circle_outline),
-            label: const Text('Listo'),
-          ),
-        ],
+            const SizedBox(height: 12),
+            const Text(
+              'Comprobante de una solicitud de prueba. El alquiler queda pendiente de confirmación de la empresa y este documento no es una factura tributaria.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.check_circle_outline),
+              label: const Text('Listo'),
+            ),
+          ],
+        ),
       ),
     );
   }

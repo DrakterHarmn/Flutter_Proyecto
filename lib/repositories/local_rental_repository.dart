@@ -14,8 +14,19 @@ import '../services/secure_photo_store.dart';
 import 'dart:convert';
 
 import 'rental_repository.dart';
+import '../models/payment_method.dart';
+import '../models/driver_license.dart';
 
 class LocalRentalRepository implements RentalRepository {
+  @override
+  Future<List<DriverLicense>> driverLicenses() async =>
+      throw UnsupportedError('Las licencias múltiples utilizan Drift.');
+  @override
+  Future<DriverLicense> saveDriverLicense(DriverLicense license) async =>
+      throw UnsupportedError('Las licencias múltiples utilizan Drift.');
+  @override
+  Future<void> deleteDriverLicense(String id) async =>
+      throw UnsupportedError('Las licencias múltiples utilizan Drift.');
   LocalRentalRepository({
     this.databasePath,
     OsmCompanySearch? companySearch,
@@ -333,7 +344,14 @@ class LocalRentalRepository implements RentalRepository {
     required RentalCompany company,
     required String customerName,
     required String country,
+    PaymentMethod? paymentMethod,
+    String? licenseId,
   }) async {
+    if (paymentMethod != null) {
+      throw UnsupportedError(
+        'El repositorio anterior no admite métodos de pago. Usa Drift.',
+      );
+    }
     final name = customerName.trim();
     final normalizedCountry = country.trim();
     if (name.length < 2 || name.length > 100 || normalizedCountry.isEmpty) {
@@ -354,7 +372,7 @@ class LocalRentalRepository implements RentalRepository {
     final totalCents =
         dailyRateCents * days + price.insuranceCents + price.serviceFeeCents;
     final id =
-        'local-${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(1 << 32)}';
+        'local-${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(0x100000000)}';
     final reservation = SolicitudReserva(
       id: id,
       facturaId: 'FAC-$id',
@@ -422,6 +440,16 @@ class LocalRentalRepository implements RentalRepository {
   Future<String> theme() => _setting('theme', 'system');
 
   @override
+  Future<PaymentMethod?> preferredPayment() async => null;
+
+  @override
+  Future<void> setPreferredPayment(PaymentMethod? method) async {
+    throw UnsupportedError(
+      'La preferencia de pago utiliza el repositorio de Drift.',
+    );
+  }
+
+  @override
   Future<void> setTheme(String theme) async {
     if (!const ['system', 'light', 'dark'].contains(theme)) {
       throw ArgumentError.value(theme, 'theme', 'Tema no válido.');
@@ -435,11 +463,12 @@ class LocalRentalRepository implements RentalRepository {
     if (rows.isEmpty) return null;
     final row = rows.single;
     final stored = row['private_data'] as String?;
-    if (stored == null || stored.isEmpty)
+    if (stored == null || stored.isEmpty) {
       return RentalProfile(
         name: row['name']! as String,
         country: row['country']! as String,
       );
+    }
     return _profileFromJson(
       jsonDecode(await _cipher.decrypt(stored)) as Map<String, dynamic>,
     );
@@ -486,23 +515,27 @@ class LocalRentalRepository implements RentalRepository {
   @override
   Future<void> saveProfile(RentalProfile profile) async {
     final name = profile.name.trim(), country = profile.country.trim();
-    if (name.length < 2 || name.length > 100 || country.isEmpty)
+    if (name.length < 2 || name.length > 100 || country.isEmpty) {
       throw ArgumentError('Escribe un nombre y país válidos.');
+    }
     final document = profile.documentNumber.trim();
     if (document.isNotEmpty &&
         !(profile.documentType == 'DNI'
             ? RegExp(r'^\d{8}$').hasMatch(document)
-            : RegExp(r'^[a-zA-Z0-9]{6,12}$').hasMatch(document)))
+            : RegExp(r'^[a-zA-Z0-9]{6,12}$').hasMatch(document))) {
       throw ArgumentError('Revisa el formato del documento.');
+    }
     if (profile.email.isNotEmpty &&
-        !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(profile.email.trim()))
+        !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(profile.email.trim())) {
       throw ArgumentError('Escribe un correo válido.');
+    }
     if (profile.licenseIssuedAt != null &&
         profile.licenseExpiresAt != null &&
-        !profile.licenseExpiresAt!.isAfter(profile.licenseIssuedAt!))
+        !profile.licenseExpiresAt!.isAfter(profile.licenseIssuedAt!)) {
       throw ArgumentError(
         'La fecha de vencimiento debe ser posterior a la emisión.',
       );
+    }
     final payload = await _cipher.encrypt(jsonEncode(_profileToJson(profile)));
     await (await _db).insert('profile', {
       'id': 1,
@@ -554,8 +587,9 @@ class LocalRentalRepository implements RentalRepository {
         record.description.trim().length < 3) {
       throw ArgumentError('Escribe una descripción válida para el reporte.');
     }
-    if (record.photoNames.length > 3)
+    if (record.photoNames.length > 3) {
       throw ArgumentError('Puedes adjuntar hasta 3 fotos.');
+    }
     final payload = jsonEncode({
       'id': record.id,
       'kind': record.kind,

@@ -10,9 +10,13 @@ class CompanyPickerScreen extends StatelessWidget {
   const CompanyPickerScreen({super.key, this.kind = 'car'});
   final String kind;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Empresa de recojo')),
-    body: CompanySearchMap(selectOnTap: true, initialKind: kind),
+  Widget build(BuildContext context) => AnalyticsScreen(
+    analytics: AppScope.of(context).analytics,
+    screen: AppScreen.pickup,
+    child: Scaffold(
+      appBar: AppBar(title: const Text('Empresa de recojo')),
+      body: CompanySearchMap(selectOnTap: true, initialKind: kind),
+    ),
   );
 }
 
@@ -31,6 +35,8 @@ class CompanySearchMap extends StatefulWidget {
 class _CompanySearchMapState extends State<CompanySearchMap> {
   static const _mapsChannel = MethodChannel('renta/maps_config');
   GoogleMapController? _map;
+  final _webMap = fm.MapController();
+  bool _webMapReady = false;
   LatLng _center = _initialLima;
   String _kind = 'car';
   int _radius = 3000;
@@ -56,6 +62,7 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
   @override
   void dispose() {
     _map?.dispose();
+    _webMap.dispose();
     super.dispose();
   }
 
@@ -67,6 +74,7 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
   }
 
   Future<void> _loadMapsConfiguration() async {
+    if (kIsWeb) return;
     try {
       final configured =
           await _mapsChannel.invokeMethod<bool>('isConfigured') ?? false;
@@ -156,6 +164,9 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
     if (point == null || !mounted) return;
     setState(() => _center = point);
     await _map?.animateCamera(CameraUpdate.newLatLngZoom(point, 14));
+    if (kIsWeb && _webMapReady) {
+      _webMap.move(ll.LatLng(point.latitude, point.longitude), 14);
+    }
     if (mounted) await _search(app);
   }
 
@@ -185,6 +196,9 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
       );
       _center = LatLng(position.latitude, position.longitude);
       await _map?.animateCamera(CameraUpdate.newLatLngZoom(_center, 14));
+      if (kIsWeb && _webMapReady) {
+        _webMap.move(ll.LatLng(_center.latitude, _center.longitude), 14);
+      }
       await _search(app);
     } catch (error) {
       if (mounted) {
@@ -220,29 +234,30 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
     final point = LatLng(company.latitude, company.longitude);
     _center = point;
     _map?.animateCamera(CameraUpdate.newLatLngZoom(point, 15));
+    if (kIsWeb && _webMapReady) {
+      _webMap.move(ll.LatLng(point.latitude, point.longitude), 15);
+    }
   }
 
   Set<Marker> _markers(AppController app) =>
-      (app.buscandoEmpresas || app.tipoBusqueda != _kind
-              ? <RentalCompany>[]
-              : app.empresas)
-          .map((company) {
-            return Marker(
-              markerId: MarkerId(company.id),
-              position: LatLng(company.latitude, company.longitude),
-              icon: BitmapDescriptor.defaultMarkerWithHue(
-                BitmapDescriptor.hueViolet,
-              ),
-              infoWindow: InfoWindow(
-                title: company.name,
-                snippet: company.address,
-                onTap: () => _selectCompany(app, company),
-              ),
-              onTap: () => _selectCompany(app, company),
-              consumeTapEvents: true,
-            );
-          })
-          .toSet();
+      (app.tipoBusqueda != _kind ? <RentalCompany>[] : app.empresas).map((
+        company,
+      ) {
+        return Marker(
+          markerId: MarkerId(company.id),
+          position: LatLng(company.latitude, company.longitude),
+          icon: BitmapDescriptor.defaultMarkerWithHue(
+            BitmapDescriptor.hueViolet,
+          ),
+          infoWindow: InfoWindow(
+            title: company.name,
+            snippet: company.address,
+            onTap: () => _selectCompany(app, company),
+          ),
+          onTap: () => _selectCompany(app, company),
+          consumeTapEvents: true,
+        );
+      }).toSet();
 
   @override
   Widget build(BuildContext context) {
@@ -353,7 +368,68 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
           ),
         ),
         Expanded(
-          child: _mapsConfigured
+          child: kIsWeb
+              ? fm.FlutterMap(
+                  mapController: _webMap,
+                  options: fm.MapOptions(
+                    initialCenter: ll.LatLng(
+                      _center.latitude,
+                      _center.longitude,
+                    ),
+                    initialZoom: 12,
+                    onMapReady: () => _webMapReady = true,
+                    onPositionChanged: (camera, gesture) {
+                      _center = LatLng(
+                        camera.center.latitude,
+                        camera.center.longitude,
+                      );
+                    },
+                    onTap: (position, point) =>
+                        _center = LatLng(point.latitude, point.longitude),
+                  ),
+                  children: [
+                    fm.TileLayer(
+                      urlTemplate:
+                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      userAgentPackageName: 'com.example.alquiler_vehiculos',
+                    ),
+                    fm.MarkerLayer(
+                      markers: [
+                        for (final company in companies)
+                          fm.Marker(
+                            point: ll.LatLng(
+                              company.latitude,
+                              company.longitude,
+                            ),
+                            width: 48,
+                            height: 48,
+                            child: IconButton(
+                              tooltip: company.name,
+                              onPressed: () => _selectCompany(app, company),
+                              icon: Icon(
+                                Icons.location_on,
+                                color: Theme.of(context).colorScheme.primary,
+                                size: 36,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    fm.RichAttributionWidget(
+                      attributions: [
+                        fm.TextSourceAttribution(
+                          'OpenStreetMap contributors',
+                          onTap: () => launchUrl(
+                            Uri.parse(
+                              'https://www.openstreetmap.org/copyright',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                )
+              : _mapsConfigured
               ? GoogleMap(
                   initialCameraPosition: CameraPosition(
                     target: _center,
@@ -376,8 +452,22 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
         Container(
           height: companies.isEmpty ? 128 : 196,
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
-          child: app.buscandoEmpresas
-              ? const Center(child: CircularProgressIndicator())
+          child: app.buscandoEmpresas && companies.isEmpty
+              ? const Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(),
+                      SizedBox(height: 10),
+                      Text('Buscando empresas cercanas…'),
+                      Text(
+                        'Si el servicio no responde, podrás volver a intentarlo.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 11),
+                      ),
+                    ],
+                  ),
+                )
               : companies.isEmpty
               ? _NoCompaniesPanel(
                   message:
@@ -389,10 +479,18 @@ class _CompanySearchMapState extends State<CompanySearchMap> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (app.buscandoEmpresas) const LinearProgressIndicator(),
                     Text(
                       '${companies.length} locales encontrados',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
+                    if (app.avisoBusqueda != null)
+                      Text(
+                        app.avisoBusqueda!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11),
+                      ),
                     const SizedBox(height: 4),
                     Expanded(
                       child: ListView.separated(

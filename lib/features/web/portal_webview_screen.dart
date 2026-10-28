@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// Configure with --dart-define=WEB_PORTAL_URL=https://portal.example.com
@@ -25,7 +27,11 @@ class _PortalWebViewScreenState extends State<PortalWebViewScreen> {
     super.initState();
     final parsed = Uri.tryParse(_portalAddress.trim());
     _initialUri =
-        parsed != null && parsed.scheme == 'https' && parsed.host.isNotEmpty
+        parsed != null &&
+            parsed.scheme == 'https' &&
+            parsed.host.isNotEmpty &&
+            parsed.port == 443 &&
+            parsed.userInfo.isEmpty
         ? parsed
         : null;
     final configured = _allowedHosts
@@ -38,7 +44,7 @@ class _PortalWebViewScreenState extends State<PortalWebViewScreen> {
       ...configured,
       if (initialUri != null) initialUri.host.toLowerCase(),
     };
-    if (initialUri == null) {
+    if (initialUri == null || kIsWeb) {
       return;
     }
 
@@ -123,6 +129,39 @@ class _PortalWebViewScreenState extends State<PortalWebViewScreen> {
       ),
       body: initialUri == null
           ? const _PortalConfigurationMessage()
+          : kIsWeb
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.open_in_browser, size: 48),
+                    const SizedBox(height: 16),
+                    const Text('Abre el portal en una pestaña nueva.'),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: () async {
+                        final opened = await launchUrl(
+                          initialUri,
+                          mode: LaunchMode.externalApplication,
+                          webOnlyWindowName: '_blank',
+                        );
+                        if (!opened && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('No se pudo abrir el portal.'),
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.open_in_new),
+                      label: const Text('Abrir portal'),
+                    ),
+                  ],
+                ),
+              ),
+            )
           : Column(
               children: [
                 if (_progress < 100 && _error == null)

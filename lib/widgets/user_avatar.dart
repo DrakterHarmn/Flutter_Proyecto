@@ -1,4 +1,5 @@
-import 'dart:io';
+import 'avatar_image_native.dart'
+    if (dart.library.js_interop) 'avatar_image_web.dart';
 
 import 'package:flutter/material.dart';
 
@@ -57,8 +58,8 @@ class UserAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final ring = selected ? AppTheme.blue : Colors.transparent;
     final image = usuario.fotoPath?.trim().isNotEmpty == true
-        ? Image.file(
-            File(usuario.fotoPath!),
+        ? Image(
+            image: avatarImage(usuario.fotoPath!),
             width: size,
             height: size,
             fit: BoxFit.cover,

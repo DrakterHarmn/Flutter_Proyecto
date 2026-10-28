@@ -169,8 +169,9 @@ Future<void> _handle(HttpRequest request, _JsonStore store) async {
     if (path == '/api/favorites' && request.method == 'PUT') {
       final body = await _body(request);
       final id = body['vehicleId'] as String?;
-      if (!_vehicles.any((vehicle) => vehicle['id'] == id))
+      if (!_vehicles.any((vehicle) => vehicle['id'] == id)) {
         return _send(request, 400, {'error': 'Unknown vehicle'});
+      }
       final ids = await store.update((data) {
         final list = (data['favorites'] as List<dynamic>);
         if (!list.contains(id)) list.add(id);
@@ -193,13 +194,15 @@ Future<void> _handle(HttpRequest request, _JsonStore store) async {
       );
       final filtered =
           all.where((item) {
-            if (status == 'active')
+            if (status == 'active') {
               return item['status'] != 'cancelled' &&
                   DateTime.parse(item['end'] as String).isAfter(DateTime.now());
-            if (status == 'history')
+            }
+            if (status == 'history') {
               return item['status'] == 'cancelled' ||
                   !DateTime.parse(item['end'] as String)
                       .isAfter(DateTime.now());
+            }
             return true;
           }).toList()..sort(
             (a, b) =>
@@ -257,10 +260,11 @@ Future<void> _handle(HttpRequest request, _JsonStore store) async {
         });
       }
       final days = end.difference(start).inDays;
-      if (days < 1 || days > 90)
+      if (days < 1 || days > 90) {
         return _send(request, 400, {
           'error': 'Rental length must be between 1 and 90 days.',
         });
+      }
       final reservationId = DateTime.now().microsecondsSinceEpoch.toString();
       final reservation = <String, Object>{
         'id': reservationId,
@@ -308,8 +312,9 @@ Future<void> _handle(HttpRequest request, _JsonStore store) async {
         list[index] = item;
         return item;
       });
-      if (reservation == null)
+      if (reservation == null) {
         return _send(request, 404, {'error': 'Pending request not found.'});
+      }
       return _send(request, 200, {'reservation': reservation});
     }
     if (request.method == 'GET' && path == '/api/settings') {
@@ -318,8 +323,9 @@ Future<void> _handle(HttpRequest request, _JsonStore store) async {
     }
     if (request.method == 'PUT' && path == '/api/settings') {
       final theme = (await _body(request))['theme'] as String?;
-      if (!['system', 'light', 'dark'].contains(theme))
+      if (!['system', 'light', 'dark'].contains(theme)) {
         return _send(request, 400, {'error': 'Invalid theme'});
+      }
       await store.update((data) {
         data['theme'] = theme!;
         return theme;
@@ -377,8 +383,9 @@ Future<List<Map<String, dynamic>>> _searchOpenStreetMap({
   final cacheKey =
       '$kind:${lat.toStringAsFixed(3)}:${lng.toStringAsFixed(3)}:$radius';
   final cached = _nearbyCache[cacheKey];
-  if (cached != null && cached.expiresAt.isAfter(DateTime.now()))
+  if (cached != null && cached.expiresAt.isAfter(DateTime.now())) {
     return cached.companies;
+  }
   final query = kind == 'car'
       ? '[out:json][timeout:18];(nwr(around:$radius,$lat,$lng)["amenity"="car_rental"];nwr(around:$radius,$lat,$lng)["rental"~"(^|;)car(;|\$)",i];);out center tags;'
       : '[out:json][timeout:18];(nwr(around:$radius,$lat,$lng)["amenity"="motorcycle_rental"];nwr(around:$radius,$lat,$lng)["rental"~"(^|;)(motorcycle|moped)(;|\$)",i];);out center tags;';

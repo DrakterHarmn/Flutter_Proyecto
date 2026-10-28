@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import 'payment_method.dart';
+import 'driver_license.dart';
+
 @immutable
 class SolicitudReserva {
   const SolicitudReserva({
@@ -21,6 +24,8 @@ class SolicitudReserva {
     required this.facturaId,
     required this.pais,
     required this.cliente,
+    this.paymentMethod,
+    this.driverLicense,
   });
   final String id, vehiculoId, vehiculoNombre, tipo, lugarId, estado;
   final String facturaId, pais, cliente;
@@ -28,27 +33,37 @@ class SolicitudReserva {
   final DateTime inicio, fin;
   final int dias;
   final double tarifaDiaria, seguro, tasaServicio, total;
+  final PaymentMethod? paymentMethod;
+  final DriverLicense? driverLicense;
 
-  factory SolicitudReserva.fromJson(Map<String, dynamic> json) =>
-      SolicitudReserva(
-        id: json['id'] as String,
-        vehiculoId: json['vehicleId'] as String,
-        vehiculoNombre: json['vehicleName'] as String,
-        tipo: json['kind'] as String,
-        inicio: DateTime.parse(json['start'] as String),
-        fin: DateTime.parse(json['end'] as String),
-        dias: json['days'] as int,
-        tarifaDiaria: (json['dailyRate'] as num).toDouble(),
-        seguro: (json['insurance'] as num?)?.toDouble() ?? 0,
-        tasaServicio: (json['serviceFee'] as num?)?.toDouble() ?? 0,
-        total: (json['estimate'] as num).toDouble(),
-        lugarId:
-            json['companyId'] as String? ?? json['placeId'] as String? ?? '',
-        empresaNombre: json['companyName'] as String?,
-        empresaDireccion: json['companyAddress'] as String?,
-        estado: json['status'] as String,
-        facturaId: json['invoiceId'] as String? ?? 'FAC-${json['id']}',
-        pais: json['country'] as String? ?? 'Perú',
-        cliente: json['customerName'] as String? ?? 'Cliente de prueba',
-      );
+  factory SolicitudReserva.fromJson(
+    Map<String, dynamic> json,
+  ) => SolicitudReserva(
+    id: json['id'] as String,
+    vehiculoId: json['vehicleId'] as String,
+    vehiculoNombre: json['vehicleName'] as String,
+    tipo: json['kind'] as String,
+    inicio: DateTime.parse(json['start'] as String),
+    fin: DateTime.parse(json['end'] as String),
+    dias: json['days'] as int,
+    tarifaDiaria: (json['dailyRate'] as num).toDouble(),
+    seguro: (json['insurance'] as num?)?.toDouble() ?? 0,
+    tasaServicio: (json['serviceFee'] as num?)?.toDouble() ?? 0,
+    total: (json['estimate'] as num).toDouble(),
+    lugarId: json['companyId'] as String? ?? json['placeId'] as String? ?? '',
+    empresaNombre: json['companyName'] as String?,
+    empresaDireccion: json['companyAddress'] as String?,
+    estado: json['status'] as String,
+    facturaId: json['invoiceId'] as String? ?? 'FAC-${json['id']}',
+    pais: json['country'] as String? ?? 'Perú',
+    cliente: json['customerName'] as String? ?? 'Cliente de prueba',
+    paymentMethod: PaymentMethod.fromId(json['paymentMethod'] as String?),
+    driverLicense: json['driverLicense'] is Map<String, dynamic>
+        ? DriverLicense.fromJson(
+            (json['driverLicense'] as Map<String, dynamic>)['id'] as String? ??
+                '',
+            json['driverLicense'] as Map<String, dynamic>,
+          )
+        : null,
+  );
 }

@@ -67,14 +67,58 @@ class PerfilScreen extends StatelessWidget {
             _ProfileRow(
               icon: Icons.badge_outlined,
               title: 'Licencia de conducir',
-              detail: 'Registro de licencia',
-              trailing: const StatusPill('Próximo', kind: StatusKind.next),
+              detail: app.licencias.isEmpty
+                  ? 'Auto, moto y mototaxi'
+                  : '${app.licencias.length} licencia(s) registrada(s)',
+              trailing: const StatusPill(
+                'Disponible',
+                kind: StatusKind.available,
+              ),
+              onTap: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DriverLicensesScreen(controller: app),
+                ),
+              ),
             ),
             _ProfileRow(
               icon: Icons.credit_card_outlined,
               title: 'Métodos de pago',
-              detail: 'Pagos del alquiler',
-              trailing: const StatusPill('Próximo', kind: StatusKind.next),
+              detail:
+                  app.metodoPagoPreferido?.label ?? 'Elige tu forma de pago',
+              trailing: const StatusPill(
+                'Disponible',
+                kind: StatusKind.available,
+              ),
+              onTap: () async {
+                final method = await showPaymentMethodPicker(
+                  context,
+                  initial: app.metodoPagoPreferido,
+                );
+                if (method == null || !context.mounted) return;
+                try {
+                  await app.changePreferredPayment(method);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Forma de pago guardada: ${method.label}',
+                        ),
+                      ),
+                    );
+                  }
+                } catch (_) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'No se pudo guardar la forma de pago. Inténtalo de nuevo.',
+                        ),
+                      ),
+                    );
+                  }
+                }
+              },
             ),
             _ProfileRow(
               icon: Icons.history_rounded,
@@ -119,6 +163,49 @@ class PerfilScreen extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 24),
+        if (app.signOut != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 24),
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.logout_rounded),
+              label: const Text('Cerrar sesión'),
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('¿Cerrar sesión?'),
+                    content: const Text(
+                      'Tus datos locales se conservarán para esta cuenta en este dispositivo.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, false),
+                        child: const Text('Cancelar'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(context, true),
+                        child: const Text('Cerrar sesión'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed != true) return;
+                try {
+                  await app.signOut!();
+                } catch (_) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'No se pudo cerrar sesión. Inténtalo otra vez.',
+                        ),
+                      ),
+                    );
+                  }
+                }
+              },
+            ),
+          ),
         animate(
           section('SOPORTE', [
             _ProfileRow(

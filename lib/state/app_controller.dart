@@ -7,12 +7,22 @@ import '../models/rental_company.dart';
 import '../models/solicitud_reserva.dart';
 import '../models/vehiculo.dart';
 import '../models/support_record.dart';
-import '../repositories/local_rental_repository.dart';
+import '../repositories/drift_rental_repository.dart';
 import '../repositories/rental_repository.dart';
+import '../models/payment_method.dart';
+import '../models/driver_license.dart';
+import '../services/app_analytics.dart';
 
 class AppController extends ChangeNotifier {
-  AppController({RentalRepository? repository, this.usuario = usuarioPrueba})
-    : _repository = repository ?? LocalRentalRepository();
+  AppController({
+    RentalRepository? repository,
+    this.usuario = usuarioPrueba,
+    AppAnalytics? analytics,
+    this.signOut,
+  }) : _repository = repository ?? DriftRentalRepository(),
+       analytics = analytics ?? AppAnalytics();
+  final AppAnalytics analytics;
+  final Future<void> Function()? signOut;
   final RentalRepository _repository;
   final Usuario usuario;
 
@@ -23,6 +33,8 @@ class AppController extends ChangeNotifier {
   RentalCompany? empresaSeleccionada;
   RentalProfile? perfil;
   RentalPricing tarifas = const RentalPricing();
+  PaymentMethod? metodoPagoPreferido;
+  List<DriverLicense> licencias = const [];
   String tipoBusqueda = 'car';
   int radioBusqueda = 3000;
   String themeMode = 'system';
@@ -194,19 +206,26 @@ class AppController extends ChangeNotifier {
   Future<void> inicializar() async {
     cargando = true;
     error = null;
-    if (vehiculos.isEmpty) vehiculos = catalogoDemo;
+    vehiculos = const [];
     notifyListeners();
     try {
       await _repository.initialize(catalogoDemo);
       vehiculos = await _repository.vehicles();
       await refreshReservations();
+      if (errorReservas != null) throw StateError(errorReservas!);
       favoritos = await _repository.favorites();
       themeMode = await _repository.theme();
       perfil = await _repository.profile();
+      licencias = await _repository.driverLicenses();
       tarifas = await _repository.pricing();
+      metodoPagoPreferido = await _repository.preferredPayment();
     } catch (exception) {
+      vehiculos = const [];
+      reservas = const [];
+      favoritos = {};
+      licencias = const [];
       error =
-          'No se pudieron leer los datos guardados en este teléfono: $exception';
+          'No se pudieron leer los datos guardados en este dispositivo: $exception';
     } finally {
       cargando = false;
       notifyListeners();
@@ -223,9 +242,10 @@ class AppController extends ChangeNotifier {
       } else {
         favoritos.remove(id);
       }
+      unawaited(analytics.favoriteChanged(id, shouldSave));
       error = null;
     } catch (exception) {
-      error = 'No se pudo guardar el favorito en este teléfono: $exception';
+      error = 'No se pudo guardar el favorito en este dispositivo: $exception';
     }
     notifyListeners();
   }
@@ -245,7 +265,7 @@ class AppController extends ChangeNotifier {
       }
       error = null;
     } catch (exception) {
-      errorReservas = 'No se pudieron leer las reservas del almacenamiento de este teléfono. Vuelve a intentarlo.';
+      errorReservas = 'No se pudieron leer las reservas del almacenamiento de este dispositivo. Vuelve a intentarlo.';
       error = errorReservas;
     } finally {
       reservasCargando = false;
@@ -260,6 +280,8 @@ class AppController extends ChangeNotifier {
     required RentalCompany company,
     required String customerName,
     required String country,
+    PaymentMethod? paymentMethod,
+    String? licenseId,
   }) async {
     final reading = _reservationRead;
     if (reading != null) await reading;
@@ -270,8 +292,11 @@ class AppController extends ChangeNotifier {
       company: company,
       customerName: customerName,
       country: country,
+      paymentMethod: paymentMethod,
+      licenseId: licenseId,
     );
     reservas = [saved, ...reservas.where((item) => item.id != saved.id)];
+    unawaited(analytics.reservationSaved(saved.tipo, saved.dias));
     errorReservas = null;
     error = null;
     notifyListeners();
@@ -282,6 +307,7 @@ class AppController extends ChangeNotifier {
     final reading = _reservationRead;
     if (reading != null) await reading;
     final changed = await _repository.cancelReservation(id);
+    unawaited(analytics.reservationCancelled());
     reservas = reservas.map((item) => item.id == id ? changed : item).toList();
     notifyListeners();
   }
@@ -300,6 +326,22 @@ class AppController extends ChangeNotifier {
 
   Future<List<SupportRecord>> supportRecords() => _repository.supportRecords();
 
+  Future<void> refreshLicenses() async {
+    licencias = await _repository.driverLicenses();
+    notifyListeners();
+  }
+
+  Future<DriverLicense> saveLicense(DriverLicense license) async {
+    final saved = await _repository.saveDriverLicense(license);
+    await refreshLicenses();
+    return saved;
+  }
+
+  Future<void> deleteLicense(String id) async {
+    await _repository.deleteDriverLicense(id);
+    await refreshLicenses();
+  }
+
   Future<void> saveSupportRecord(SupportRecord record) =>
       _repository.saveSupportRecord(record);
 
@@ -309,7 +351,7 @@ class AppController extends ChangeNotifier {
       themeMode = value;
       error = null;
     } catch (exception) {
-      error = 'No se pudo guardar el tema en este teléfono: $exception';
+      error = 'No se pudo guardar el tema en este dispositivo: $exception';
     }
     notifyListeners();
   }
@@ -320,17 +362,29 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> changePreferredPayment(PaymentMethod? method) async {
+    await _repository.setPreferredPayment(method);
+    metodoPagoPreferido = method;
+    notifyListeners();
+  }
+
   Future<List<RentalCompany>> searchCompanies({
     required double lat,
     required double lng,
     required String kind,
     int radius = 8000,
   }) async {
+    if (buscandoEmpresas) return empresas;
+    final sameSearch =
+        latitude == lat &&
+        longitude == lng &&
+        tipoBusqueda == kind &&
+        radioBusqueda == radius;
     latitude = lat;
     longitude = lng;
     tipoBusqueda = kind;
     radioBusqueda = radius;
-    empresas = [];
+    if (!sameSearch) empresas = [];
     buscandoEmpresas = true;
     avisoBusqueda = null;
     error = null;
@@ -343,6 +397,9 @@ class AppController extends ChangeNotifier {
         radiusMeters: radius,
       );
       empresas = result.companies;
+      unawaited(
+        analytics.companySearchCompleted(kind, radius, empresas.length),
+      );
       avisoBusqueda = result.notice;
       error = result.notice;
     } catch (exception) {

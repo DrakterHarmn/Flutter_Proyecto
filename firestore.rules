@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /rental_users/{uid} {
+      function owner() { return request.auth != null && request.auth.uid == uid; }
+      function validPreferences(value) {
+        return value is map
+          && value.keys().hasAll(['country', 'inAppNotifications'])
+          && value.keys().hasOnly(['country', 'inAppNotifications'])
+          && value.country is string && value.country.size() >= 2 && value.country.size() <= 80
+          && value.inAppNotifications is bool;
+      }
+      function valid() {
+        let doc = request.resource.data;
+        return doc.keys().hasOnly(['data', 'revision', 'updatedAt'])
+          && doc.data is map
+          && doc.data.keys().hasAll(['favorites', 'bookings', 'name', 'phone', 'city', 'dark'])
+          && doc.data.keys().hasOnly(['favorites', 'bookings', 'name', 'phone', 'city', 'dark', 'profilePreferences'])
+          && (!doc.data.keys().hasAny(['profilePreferences']) || validPreferences(doc.data.profilePreferences))
+          && doc.data.favorites is list && doc.data.favorites.size() <= 100
+          && doc.data.bookings is list && doc.data.bookings.size() <= 500
+          && doc.data.name is string && doc.data.name.size() <= 100
+          && doc.data.phone is string && doc.data.phone.size() <= 20
+          && doc.data.city is string && doc.data.city.size() <= 80
+          && doc.data.dark is bool && doc.revision is int
+          && doc.updatedAt == request.time;
+      }
+      allow read: if owner();
+      allow create: if owner() && valid() && request.resource.data.revision == 1;
+      allow update: if owner() && valid()
+        && request.resource.data.revision == resource.data.revision + 1;
+      allow delete: if false;
+    }
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.updatedAt == request.time;
+    }
+  }
+}
