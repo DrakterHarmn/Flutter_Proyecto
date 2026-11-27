@@ -9,6 +9,30 @@ class $ProfilesTable extends Profiles
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $ProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _languageCodeMeta = const VerificationMeta(
+    'languageCode',
+  );
+  @override
+  late final GeneratedColumn<String> languageCode = GeneratedColumn<String>(
+    'language_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('es'),
+  );
+  static const VerificationMeta _savedPaymentsDataMeta = const VerificationMeta(
+    'savedPaymentsData',
+  );
+  @override
+  late final GeneratedColumn<String> savedPaymentsData =
+      GeneratedColumn<String>(
+        'saved_payments_data',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -80,6 +104,8 @@ class $ProfilesTable extends Profiles
   );
   @override
   List<GeneratedColumn> get $columns => [
+    languageCode,
+    savedPaymentsData,
     id,
     privateData,
     theme,
@@ -99,6 +125,24 @@ class $ProfilesTable extends Profiles
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('language_code')) {
+      context.handle(
+        _languageCodeMeta,
+        languageCode.isAcceptableOrUnknown(
+          data['language_code']!,
+          _languageCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('saved_payments_data')) {
+      context.handle(
+        _savedPaymentsDataMeta,
+        savedPaymentsData.isAcceptableOrUnknown(
+          data['saved_payments_data']!,
+          _savedPaymentsDataMeta,
+        ),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -155,6 +199,14 @@ class $ProfilesTable extends Profiles
   DbProfile map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DbProfile(
+      languageCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language_code'],
+      )!,
+      savedPaymentsData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}saved_payments_data'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -189,6 +241,8 @@ class $ProfilesTable extends Profiles
 }
 
 class DbProfile extends DataClass implements Insertable<DbProfile> {
+  final String languageCode;
+  final String? savedPaymentsData;
   final String id;
 
   /// Encrypted JSON supplied by LocalDataCipher, never plaintext personal data.
@@ -198,6 +252,8 @@ class DbProfile extends DataClass implements Insertable<DbProfile> {
   final int serviceFeeCents;
   final String? preferredPayment;
   const DbProfile({
+    required this.languageCode,
+    this.savedPaymentsData,
     required this.id,
     this.privateData,
     required this.theme,
@@ -208,6 +264,10 @@ class DbProfile extends DataClass implements Insertable<DbProfile> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['language_code'] = Variable<String>(languageCode);
+    if (!nullToAbsent || savedPaymentsData != null) {
+      map['saved_payments_data'] = Variable<String>(savedPaymentsData);
+    }
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || privateData != null) {
       map['private_data'] = Variable<String>(privateData);
@@ -223,6 +283,10 @@ class DbProfile extends DataClass implements Insertable<DbProfile> {
 
   ProfilesCompanion toCompanion(bool nullToAbsent) {
     return ProfilesCompanion(
+      languageCode: Value(languageCode),
+      savedPaymentsData: savedPaymentsData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(savedPaymentsData),
       id: Value(id),
       privateData: privateData == null && nullToAbsent
           ? const Value.absent()
@@ -242,6 +306,10 @@ class DbProfile extends DataClass implements Insertable<DbProfile> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DbProfile(
+      languageCode: serializer.fromJson<String>(json['languageCode']),
+      savedPaymentsData: serializer.fromJson<String?>(
+        json['savedPaymentsData'],
+      ),
       id: serializer.fromJson<String>(json['id']),
       privateData: serializer.fromJson<String?>(json['privateData']),
       theme: serializer.fromJson<String>(json['theme']),
@@ -254,6 +322,8 @@ class DbProfile extends DataClass implements Insertable<DbProfile> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'languageCode': serializer.toJson<String>(languageCode),
+      'savedPaymentsData': serializer.toJson<String?>(savedPaymentsData),
       'id': serializer.toJson<String>(id),
       'privateData': serializer.toJson<String?>(privateData),
       'theme': serializer.toJson<String>(theme),
@@ -264,6 +334,8 @@ class DbProfile extends DataClass implements Insertable<DbProfile> {
   }
 
   DbProfile copyWith({
+    String? languageCode,
+    Value<String?> savedPaymentsData = const Value.absent(),
     String? id,
     Value<String?> privateData = const Value.absent(),
     String? theme,
@@ -271,6 +343,10 @@ class DbProfile extends DataClass implements Insertable<DbProfile> {
     int? serviceFeeCents,
     Value<String?> preferredPayment = const Value.absent(),
   }) => DbProfile(
+    languageCode: languageCode ?? this.languageCode,
+    savedPaymentsData: savedPaymentsData.present
+        ? savedPaymentsData.value
+        : this.savedPaymentsData,
     id: id ?? this.id,
     privateData: privateData.present ? privateData.value : this.privateData,
     theme: theme ?? this.theme,
@@ -282,6 +358,12 @@ class DbProfile extends DataClass implements Insertable<DbProfile> {
   );
   DbProfile copyWithCompanion(ProfilesCompanion data) {
     return DbProfile(
+      languageCode: data.languageCode.present
+          ? data.languageCode.value
+          : this.languageCode,
+      savedPaymentsData: data.savedPaymentsData.present
+          ? data.savedPaymentsData.value
+          : this.savedPaymentsData,
       id: data.id.present ? data.id.value : this.id,
       privateData: data.privateData.present
           ? data.privateData.value
@@ -302,6 +384,8 @@ class DbProfile extends DataClass implements Insertable<DbProfile> {
   @override
   String toString() {
     return (StringBuffer('DbProfile(')
+          ..write('languageCode: $languageCode, ')
+          ..write('savedPaymentsData: $savedPaymentsData, ')
           ..write('id: $id, ')
           ..write('privateData: $privateData, ')
           ..write('theme: $theme, ')
@@ -314,6 +398,8 @@ class DbProfile extends DataClass implements Insertable<DbProfile> {
 
   @override
   int get hashCode => Object.hash(
+    languageCode,
+    savedPaymentsData,
     id,
     privateData,
     theme,
@@ -325,6 +411,8 @@ class DbProfile extends DataClass implements Insertable<DbProfile> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DbProfile &&
+          other.languageCode == this.languageCode &&
+          other.savedPaymentsData == this.savedPaymentsData &&
           other.id == this.id &&
           other.privateData == this.privateData &&
           other.theme == this.theme &&
@@ -334,6 +422,8 @@ class DbProfile extends DataClass implements Insertable<DbProfile> {
 }
 
 class ProfilesCompanion extends UpdateCompanion<DbProfile> {
+  final Value<String> languageCode;
+  final Value<String?> savedPaymentsData;
   final Value<String> id;
   final Value<String?> privateData;
   final Value<String> theme;
@@ -342,6 +432,8 @@ class ProfilesCompanion extends UpdateCompanion<DbProfile> {
   final Value<String?> preferredPayment;
   final Value<int> rowid;
   const ProfilesCompanion({
+    this.languageCode = const Value.absent(),
+    this.savedPaymentsData = const Value.absent(),
     this.id = const Value.absent(),
     this.privateData = const Value.absent(),
     this.theme = const Value.absent(),
@@ -351,6 +443,8 @@ class ProfilesCompanion extends UpdateCompanion<DbProfile> {
     this.rowid = const Value.absent(),
   });
   ProfilesCompanion.insert({
+    this.languageCode = const Value.absent(),
+    this.savedPaymentsData = const Value.absent(),
     required String id,
     this.privateData = const Value.absent(),
     this.theme = const Value.absent(),
@@ -360,6 +454,8 @@ class ProfilesCompanion extends UpdateCompanion<DbProfile> {
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<DbProfile> custom({
+    Expression<String>? languageCode,
+    Expression<String>? savedPaymentsData,
     Expression<String>? id,
     Expression<String>? privateData,
     Expression<String>? theme,
@@ -369,6 +465,8 @@ class ProfilesCompanion extends UpdateCompanion<DbProfile> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (languageCode != null) 'language_code': languageCode,
+      if (savedPaymentsData != null) 'saved_payments_data': savedPaymentsData,
       if (id != null) 'id': id,
       if (privateData != null) 'private_data': privateData,
       if (theme != null) 'theme': theme,
@@ -380,6 +478,8 @@ class ProfilesCompanion extends UpdateCompanion<DbProfile> {
   }
 
   ProfilesCompanion copyWith({
+    Value<String>? languageCode,
+    Value<String?>? savedPaymentsData,
     Value<String>? id,
     Value<String?>? privateData,
     Value<String>? theme,
@@ -389,6 +489,8 @@ class ProfilesCompanion extends UpdateCompanion<DbProfile> {
     Value<int>? rowid,
   }) {
     return ProfilesCompanion(
+      languageCode: languageCode ?? this.languageCode,
+      savedPaymentsData: savedPaymentsData ?? this.savedPaymentsData,
       id: id ?? this.id,
       privateData: privateData ?? this.privateData,
       theme: theme ?? this.theme,
@@ -402,6 +504,12 @@ class ProfilesCompanion extends UpdateCompanion<DbProfile> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (languageCode.present) {
+      map['language_code'] = Variable<String>(languageCode.value);
+    }
+    if (savedPaymentsData.present) {
+      map['saved_payments_data'] = Variable<String>(savedPaymentsData.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -429,6 +537,8 @@ class ProfilesCompanion extends UpdateCompanion<DbProfile> {
   @override
   String toString() {
     return (StringBuffer('ProfilesCompanion(')
+          ..write('languageCode: $languageCode, ')
+          ..write('savedPaymentsData: $savedPaymentsData, ')
           ..write('id: $id, ')
           ..write('privateData: $privateData, ')
           ..write('theme: $theme, ')
@@ -441,12 +551,801 @@ class ProfilesCompanion extends UpdateCompanion<DbProfile> {
   }
 }
 
+class $FleetCompaniesTable extends FleetCompanies
+    with TableInfo<$FleetCompaniesTable, DbFleetCompany> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FleetCompaniesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceUrlMeta = const VerificationMeta(
+    'sourceUrl',
+  );
+  @override
+  late final GeneratedColumn<String> sourceUrl = GeneratedColumn<String>(
+    'source_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, phone, sourceUrl];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fleet_companies';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DbFleetCompany> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_phoneMeta);
+    }
+    if (data.containsKey('source_url')) {
+      context.handle(
+        _sourceUrlMeta,
+        sourceUrl.isAcceptableOrUnknown(data['source_url']!, _sourceUrlMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceUrlMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DbFleetCompany map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DbFleetCompany(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      )!,
+      sourceUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_url'],
+      )!,
+    );
+  }
+
+  @override
+  $FleetCompaniesTable createAlias(String alias) {
+    return $FleetCompaniesTable(attachedDatabase, alias);
+  }
+}
+
+class DbFleetCompany extends DataClass implements Insertable<DbFleetCompany> {
+  final String id;
+  final String name;
+  final String phone;
+  final String sourceUrl;
+  const DbFleetCompany({
+    required this.id,
+    required this.name,
+    required this.phone,
+    required this.sourceUrl,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['phone'] = Variable<String>(phone);
+    map['source_url'] = Variable<String>(sourceUrl);
+    return map;
+  }
+
+  FleetCompaniesCompanion toCompanion(bool nullToAbsent) {
+    return FleetCompaniesCompanion(
+      id: Value(id),
+      name: Value(name),
+      phone: Value(phone),
+      sourceUrl: Value(sourceUrl),
+    );
+  }
+
+  factory DbFleetCompany.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DbFleetCompany(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      phone: serializer.fromJson<String>(json['phone']),
+      sourceUrl: serializer.fromJson<String>(json['sourceUrl']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'phone': serializer.toJson<String>(phone),
+      'sourceUrl': serializer.toJson<String>(sourceUrl),
+    };
+  }
+
+  DbFleetCompany copyWith({
+    String? id,
+    String? name,
+    String? phone,
+    String? sourceUrl,
+  }) => DbFleetCompany(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    phone: phone ?? this.phone,
+    sourceUrl: sourceUrl ?? this.sourceUrl,
+  );
+  DbFleetCompany copyWithCompanion(FleetCompaniesCompanion data) {
+    return DbFleetCompany(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      sourceUrl: data.sourceUrl.present ? data.sourceUrl.value : this.sourceUrl,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DbFleetCompany(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('phone: $phone, ')
+          ..write('sourceUrl: $sourceUrl')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, phone, sourceUrl);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DbFleetCompany &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.phone == this.phone &&
+          other.sourceUrl == this.sourceUrl);
+}
+
+class FleetCompaniesCompanion extends UpdateCompanion<DbFleetCompany> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> phone;
+  final Value<String> sourceUrl;
+  final Value<int> rowid;
+  const FleetCompaniesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FleetCompaniesCompanion.insert({
+    required String id,
+    required String name,
+    required String phone,
+    required String sourceUrl,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       phone = Value(phone),
+       sourceUrl = Value(sourceUrl);
+  static Insertable<DbFleetCompany> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? phone,
+    Expression<String>? sourceUrl,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (phone != null) 'phone': phone,
+      if (sourceUrl != null) 'source_url': sourceUrl,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FleetCompaniesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? phone,
+    Value<String>? sourceUrl,
+    Value<int>? rowid,
+  }) {
+    return FleetCompaniesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      sourceUrl: sourceUrl ?? this.sourceUrl,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (sourceUrl.present) {
+      map['source_url'] = Variable<String>(sourceUrl.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FleetCompaniesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('phone: $phone, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FleetBranchesTable extends FleetBranches
+    with TableInfo<$FleetBranchesTable, DbFleetBranch> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FleetBranchesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _companyIdMeta = const VerificationMeta(
+    'companyId',
+  );
+  @override
+  late final GeneratedColumn<String> companyId = GeneratedColumn<String>(
+    'company_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES fleet_companies (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _addressMeta = const VerificationMeta(
+    'address',
+  );
+  @override
+  late final GeneratedColumn<String> address = GeneratedColumn<String>(
+    'address',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _latitudeMeta = const VerificationMeta(
+    'latitude',
+  );
+  @override
+  late final GeneratedColumn<double> latitude = GeneratedColumn<double>(
+    'latitude',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _longitudeMeta = const VerificationMeta(
+    'longitude',
+  );
+  @override
+  late final GeneratedColumn<double> longitude = GeneratedColumn<double>(
+    'longitude',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceUrlMeta = const VerificationMeta(
+    'sourceUrl',
+  );
+  @override
+  late final GeneratedColumn<String> sourceUrl = GeneratedColumn<String>(
+    'source_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    companyId,
+    name,
+    address,
+    latitude,
+    longitude,
+    sourceUrl,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fleet_branches';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DbFleetBranch> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('company_id')) {
+      context.handle(
+        _companyIdMeta,
+        companyId.isAcceptableOrUnknown(data['company_id']!, _companyIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_companyIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('address')) {
+      context.handle(
+        _addressMeta,
+        address.isAcceptableOrUnknown(data['address']!, _addressMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addressMeta);
+    }
+    if (data.containsKey('latitude')) {
+      context.handle(
+        _latitudeMeta,
+        latitude.isAcceptableOrUnknown(data['latitude']!, _latitudeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_latitudeMeta);
+    }
+    if (data.containsKey('longitude')) {
+      context.handle(
+        _longitudeMeta,
+        longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_longitudeMeta);
+    }
+    if (data.containsKey('source_url')) {
+      context.handle(
+        _sourceUrlMeta,
+        sourceUrl.isAcceptableOrUnknown(data['source_url']!, _sourceUrlMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceUrlMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DbFleetBranch map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DbFleetBranch(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      companyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}company_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      address: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}address'],
+      )!,
+      latitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitude'],
+      )!,
+      longitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitude'],
+      )!,
+      sourceUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_url'],
+      )!,
+    );
+  }
+
+  @override
+  $FleetBranchesTable createAlias(String alias) {
+    return $FleetBranchesTable(attachedDatabase, alias);
+  }
+}
+
+class DbFleetBranch extends DataClass implements Insertable<DbFleetBranch> {
+  final String id;
+  final String companyId;
+  final String name;
+  final String address;
+  final double latitude;
+  final double longitude;
+  final String sourceUrl;
+  const DbFleetBranch({
+    required this.id,
+    required this.companyId,
+    required this.name,
+    required this.address,
+    required this.latitude,
+    required this.longitude,
+    required this.sourceUrl,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['company_id'] = Variable<String>(companyId);
+    map['name'] = Variable<String>(name);
+    map['address'] = Variable<String>(address);
+    map['latitude'] = Variable<double>(latitude);
+    map['longitude'] = Variable<double>(longitude);
+    map['source_url'] = Variable<String>(sourceUrl);
+    return map;
+  }
+
+  FleetBranchesCompanion toCompanion(bool nullToAbsent) {
+    return FleetBranchesCompanion(
+      id: Value(id),
+      companyId: Value(companyId),
+      name: Value(name),
+      address: Value(address),
+      latitude: Value(latitude),
+      longitude: Value(longitude),
+      sourceUrl: Value(sourceUrl),
+    );
+  }
+
+  factory DbFleetBranch.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DbFleetBranch(
+      id: serializer.fromJson<String>(json['id']),
+      companyId: serializer.fromJson<String>(json['companyId']),
+      name: serializer.fromJson<String>(json['name']),
+      address: serializer.fromJson<String>(json['address']),
+      latitude: serializer.fromJson<double>(json['latitude']),
+      longitude: serializer.fromJson<double>(json['longitude']),
+      sourceUrl: serializer.fromJson<String>(json['sourceUrl']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'companyId': serializer.toJson<String>(companyId),
+      'name': serializer.toJson<String>(name),
+      'address': serializer.toJson<String>(address),
+      'latitude': serializer.toJson<double>(latitude),
+      'longitude': serializer.toJson<double>(longitude),
+      'sourceUrl': serializer.toJson<String>(sourceUrl),
+    };
+  }
+
+  DbFleetBranch copyWith({
+    String? id,
+    String? companyId,
+    String? name,
+    String? address,
+    double? latitude,
+    double? longitude,
+    String? sourceUrl,
+  }) => DbFleetBranch(
+    id: id ?? this.id,
+    companyId: companyId ?? this.companyId,
+    name: name ?? this.name,
+    address: address ?? this.address,
+    latitude: latitude ?? this.latitude,
+    longitude: longitude ?? this.longitude,
+    sourceUrl: sourceUrl ?? this.sourceUrl,
+  );
+  DbFleetBranch copyWithCompanion(FleetBranchesCompanion data) {
+    return DbFleetBranch(
+      id: data.id.present ? data.id.value : this.id,
+      companyId: data.companyId.present ? data.companyId.value : this.companyId,
+      name: data.name.present ? data.name.value : this.name,
+      address: data.address.present ? data.address.value : this.address,
+      latitude: data.latitude.present ? data.latitude.value : this.latitude,
+      longitude: data.longitude.present ? data.longitude.value : this.longitude,
+      sourceUrl: data.sourceUrl.present ? data.sourceUrl.value : this.sourceUrl,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DbFleetBranch(')
+          ..write('id: $id, ')
+          ..write('companyId: $companyId, ')
+          ..write('name: $name, ')
+          ..write('address: $address, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('sourceUrl: $sourceUrl')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, companyId, name, address, latitude, longitude, sourceUrl);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DbFleetBranch &&
+          other.id == this.id &&
+          other.companyId == this.companyId &&
+          other.name == this.name &&
+          other.address == this.address &&
+          other.latitude == this.latitude &&
+          other.longitude == this.longitude &&
+          other.sourceUrl == this.sourceUrl);
+}
+
+class FleetBranchesCompanion extends UpdateCompanion<DbFleetBranch> {
+  final Value<String> id;
+  final Value<String> companyId;
+  final Value<String> name;
+  final Value<String> address;
+  final Value<double> latitude;
+  final Value<double> longitude;
+  final Value<String> sourceUrl;
+  final Value<int> rowid;
+  const FleetBranchesCompanion({
+    this.id = const Value.absent(),
+    this.companyId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.address = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FleetBranchesCompanion.insert({
+    required String id,
+    required String companyId,
+    required String name,
+    required String address,
+    required double latitude,
+    required double longitude,
+    required String sourceUrl,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       companyId = Value(companyId),
+       name = Value(name),
+       address = Value(address),
+       latitude = Value(latitude),
+       longitude = Value(longitude),
+       sourceUrl = Value(sourceUrl);
+  static Insertable<DbFleetBranch> custom({
+    Expression<String>? id,
+    Expression<String>? companyId,
+    Expression<String>? name,
+    Expression<String>? address,
+    Expression<double>? latitude,
+    Expression<double>? longitude,
+    Expression<String>? sourceUrl,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (companyId != null) 'company_id': companyId,
+      if (name != null) 'name': name,
+      if (address != null) 'address': address,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
+      if (sourceUrl != null) 'source_url': sourceUrl,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FleetBranchesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? companyId,
+    Value<String>? name,
+    Value<String>? address,
+    Value<double>? latitude,
+    Value<double>? longitude,
+    Value<String>? sourceUrl,
+    Value<int>? rowid,
+  }) {
+    return FleetBranchesCompanion(
+      id: id ?? this.id,
+      companyId: companyId ?? this.companyId,
+      name: name ?? this.name,
+      address: address ?? this.address,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      sourceUrl: sourceUrl ?? this.sourceUrl,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (companyId.present) {
+      map['company_id'] = Variable<String>(companyId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (address.present) {
+      map['address'] = Variable<String>(address.value);
+    }
+    if (latitude.present) {
+      map['latitude'] = Variable<double>(latitude.value);
+    }
+    if (longitude.present) {
+      map['longitude'] = Variable<double>(longitude.value);
+    }
+    if (sourceUrl.present) {
+      map['source_url'] = Variable<String>(sourceUrl.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FleetBranchesCompanion(')
+          ..write('id: $id, ')
+          ..write('companyId: $companyId, ')
+          ..write('name: $name, ')
+          ..write('address: $address, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $VehiclesTable extends Vehicles
     with TableInfo<$VehiclesTable, DbVehicle> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $VehiclesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _branchIdMeta = const VerificationMeta(
+    'branchId',
+  );
+  @override
+  late final GeneratedColumn<String> branchId = GeneratedColumn<String>(
+    'branch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES fleet_branches (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _referenceDataMeta = const VerificationMeta(
+    'referenceData',
+  );
+  @override
+  late final GeneratedColumn<String> referenceData = GeneratedColumn<String>(
+    'reference_data',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -587,6 +1486,8 @@ class $VehiclesTable extends Vehicles
   );
   @override
   List<GeneratedColumn> get $columns => [
+    branchId,
+    referenceData,
     id,
     name,
     brand,
@@ -613,6 +1514,21 @@ class $VehiclesTable extends Vehicles
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('branch_id')) {
+      context.handle(
+        _branchIdMeta,
+        branchId.isAcceptableOrUnknown(data['branch_id']!, _branchIdMeta),
+      );
+    }
+    if (data.containsKey('reference_data')) {
+      context.handle(
+        _referenceDataMeta,
+        referenceData.isAcceptableOrUnknown(
+          data['reference_data']!,
+          _referenceDataMeta,
+        ),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -723,6 +1639,14 @@ class $VehiclesTable extends Vehicles
   DbVehicle map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DbVehicle(
+      branchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}branch_id'],
+      ),
+      referenceData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference_data'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -785,6 +1709,8 @@ class $VehiclesTable extends Vehicles
 }
 
 class DbVehicle extends DataClass implements Insertable<DbVehicle> {
+  final String? branchId;
+  final String? referenceData;
   final String id;
   final String name;
   final String brand;
@@ -799,6 +1725,8 @@ class DbVehicle extends DataClass implements Insertable<DbVehicle> {
   final int sortOrder;
   final bool archived;
   const DbVehicle({
+    this.branchId,
+    this.referenceData,
     required this.id,
     required this.name,
     required this.brand,
@@ -816,6 +1744,12 @@ class DbVehicle extends DataClass implements Insertable<DbVehicle> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (!nullToAbsent || branchId != null) {
+      map['branch_id'] = Variable<String>(branchId);
+    }
+    if (!nullToAbsent || referenceData != null) {
+      map['reference_data'] = Variable<String>(referenceData);
+    }
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['brand'] = Variable<String>(brand);
@@ -836,6 +1770,12 @@ class DbVehicle extends DataClass implements Insertable<DbVehicle> {
 
   VehiclesCompanion toCompanion(bool nullToAbsent) {
     return VehiclesCompanion(
+      branchId: branchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(branchId),
+      referenceData: referenceData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(referenceData),
       id: Value(id),
       name: Value(name),
       brand: Value(brand),
@@ -860,6 +1800,8 @@ class DbVehicle extends DataClass implements Insertable<DbVehicle> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DbVehicle(
+      branchId: serializer.fromJson<String?>(json['branchId']),
+      referenceData: serializer.fromJson<String?>(json['referenceData']),
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       brand: serializer.fromJson<String>(json['brand']),
@@ -879,6 +1821,8 @@ class DbVehicle extends DataClass implements Insertable<DbVehicle> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'branchId': serializer.toJson<String?>(branchId),
+      'referenceData': serializer.toJson<String?>(referenceData),
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'brand': serializer.toJson<String>(brand),
@@ -896,6 +1840,8 @@ class DbVehicle extends DataClass implements Insertable<DbVehicle> {
   }
 
   DbVehicle copyWith({
+    Value<String?> branchId = const Value.absent(),
+    Value<String?> referenceData = const Value.absent(),
     String? id,
     String? name,
     String? brand,
@@ -910,6 +1856,10 @@ class DbVehicle extends DataClass implements Insertable<DbVehicle> {
     int? sortOrder,
     bool? archived,
   }) => DbVehicle(
+    branchId: branchId.present ? branchId.value : this.branchId,
+    referenceData: referenceData.present
+        ? referenceData.value
+        : this.referenceData,
     id: id ?? this.id,
     name: name ?? this.name,
     brand: brand ?? this.brand,
@@ -926,6 +1876,10 @@ class DbVehicle extends DataClass implements Insertable<DbVehicle> {
   );
   DbVehicle copyWithCompanion(VehiclesCompanion data) {
     return DbVehicle(
+      branchId: data.branchId.present ? data.branchId.value : this.branchId,
+      referenceData: data.referenceData.present
+          ? data.referenceData.value
+          : this.referenceData,
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       brand: data.brand.present ? data.brand.value : this.brand,
@@ -949,6 +1903,8 @@ class DbVehicle extends DataClass implements Insertable<DbVehicle> {
   @override
   String toString() {
     return (StringBuffer('DbVehicle(')
+          ..write('branchId: $branchId, ')
+          ..write('referenceData: $referenceData, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('brand: $brand, ')
@@ -968,6 +1924,8 @@ class DbVehicle extends DataClass implements Insertable<DbVehicle> {
 
   @override
   int get hashCode => Object.hash(
+    branchId,
+    referenceData,
     id,
     name,
     brand,
@@ -986,6 +1944,8 @@ class DbVehicle extends DataClass implements Insertable<DbVehicle> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DbVehicle &&
+          other.branchId == this.branchId &&
+          other.referenceData == this.referenceData &&
           other.id == this.id &&
           other.name == this.name &&
           other.brand == this.brand &&
@@ -1002,6 +1962,8 @@ class DbVehicle extends DataClass implements Insertable<DbVehicle> {
 }
 
 class VehiclesCompanion extends UpdateCompanion<DbVehicle> {
+  final Value<String?> branchId;
+  final Value<String?> referenceData;
   final Value<String> id;
   final Value<String> name;
   final Value<String> brand;
@@ -1017,6 +1979,8 @@ class VehiclesCompanion extends UpdateCompanion<DbVehicle> {
   final Value<bool> archived;
   final Value<int> rowid;
   const VehiclesCompanion({
+    this.branchId = const Value.absent(),
+    this.referenceData = const Value.absent(),
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.brand = const Value.absent(),
@@ -1033,6 +1997,8 @@ class VehiclesCompanion extends UpdateCompanion<DbVehicle> {
     this.rowid = const Value.absent(),
   });
   VehiclesCompanion.insert({
+    this.branchId = const Value.absent(),
+    this.referenceData = const Value.absent(),
     required String id,
     required String name,
     required String brand,
@@ -1058,6 +2024,8 @@ class VehiclesCompanion extends UpdateCompanion<DbVehicle> {
        seats = Value(seats),
        fuel = Value(fuel);
   static Insertable<DbVehicle> custom({
+    Expression<String>? branchId,
+    Expression<String>? referenceData,
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? brand,
@@ -1074,6 +2042,8 @@ class VehiclesCompanion extends UpdateCompanion<DbVehicle> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (branchId != null) 'branch_id': branchId,
+      if (referenceData != null) 'reference_data': referenceData,
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (brand != null) 'brand': brand,
@@ -1092,6 +2062,8 @@ class VehiclesCompanion extends UpdateCompanion<DbVehicle> {
   }
 
   VehiclesCompanion copyWith({
+    Value<String?>? branchId,
+    Value<String?>? referenceData,
     Value<String>? id,
     Value<String>? name,
     Value<String>? brand,
@@ -1108,6 +2080,8 @@ class VehiclesCompanion extends UpdateCompanion<DbVehicle> {
     Value<int>? rowid,
   }) {
     return VehiclesCompanion(
+      branchId: branchId ?? this.branchId,
+      referenceData: referenceData ?? this.referenceData,
       id: id ?? this.id,
       name: name ?? this.name,
       brand: brand ?? this.brand,
@@ -1128,6 +2102,12 @@ class VehiclesCompanion extends UpdateCompanion<DbVehicle> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (branchId.present) {
+      map['branch_id'] = Variable<String>(branchId.value);
+    }
+    if (referenceData.present) {
+      map['reference_data'] = Variable<String>(referenceData.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -1176,6 +2156,8 @@ class VehiclesCompanion extends UpdateCompanion<DbVehicle> {
   @override
   String toString() {
     return (StringBuffer('VehiclesCompanion(')
+          ..write('branchId: $branchId, ')
+          ..write('referenceData: $referenceData, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('brand: $brand, ')
@@ -1201,6 +2183,40 @@ class $ReservationsTable extends Reservations
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $ReservationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _quoteContextMeta = const VerificationMeta(
+    'quoteContext',
+  );
+  @override
+  late final GeneratedColumn<String> quoteContext = GeneratedColumn<String>(
+    'quote_context',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('PEN'),
+  );
+  static const VerificationMeta _savedPaymentSnapshotMeta =
+      const VerificationMeta('savedPaymentSnapshot');
+  @override
+  late final GeneratedColumn<String> savedPaymentSnapshot =
+      GeneratedColumn<String>(
+        'saved_payment_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _approvalDataMeta = const VerificationMeta(
     'approvalData',
   );
@@ -1473,6 +2489,9 @@ class $ReservationsTable extends Reservations
   );
   @override
   List<GeneratedColumn> get $columns => [
+    quoteContext,
+    currency,
+    savedPaymentSnapshot,
     approvalData,
     licenseId,
     licenseSnapshot,
@@ -1510,6 +2529,30 @@ class $ReservationsTable extends Reservations
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('quote_context')) {
+      context.handle(
+        _quoteContextMeta,
+        quoteContext.isAcceptableOrUnknown(
+          data['quote_context']!,
+          _quoteContextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('saved_payment_snapshot')) {
+      context.handle(
+        _savedPaymentSnapshotMeta,
+        savedPaymentSnapshot.isAcceptableOrUnknown(
+          data['saved_payment_snapshot']!,
+          _savedPaymentSnapshotMeta,
+        ),
+      );
+    }
     if (data.containsKey('approval_data')) {
       context.handle(
         _approvalDataMeta,
@@ -1722,6 +2765,18 @@ class $ReservationsTable extends Reservations
   DbReservation map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DbReservation(
+      quoteContext: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}quote_context'],
+      ),
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      savedPaymentSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}saved_payment_snapshot'],
+      ),
       approvalData: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}approval_data'],
@@ -1828,6 +2883,10 @@ class $ReservationsTable extends Reservations
 }
 
 class DbReservation extends DataClass implements Insertable<DbReservation> {
+  final String? quoteContext;
+  final String currency;
+  final String? savedPaymentSnapshot;
+
   /// Encrypted acceptance record; null for historical requests.
   final String? approvalData;
 
@@ -1856,6 +2915,9 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   final DateTime createdAt;
   final String? paymentMethod;
   const DbReservation({
+    this.quoteContext,
+    required this.currency,
+    this.savedPaymentSnapshot,
     this.approvalData,
     this.licenseId,
     this.licenseSnapshot,
@@ -1884,6 +2946,13 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (!nullToAbsent || quoteContext != null) {
+      map['quote_context'] = Variable<String>(quoteContext);
+    }
+    map['currency'] = Variable<String>(currency);
+    if (!nullToAbsent || savedPaymentSnapshot != null) {
+      map['saved_payment_snapshot'] = Variable<String>(savedPaymentSnapshot);
+    }
     if (!nullToAbsent || approvalData != null) {
       map['approval_data'] = Variable<String>(approvalData);
     }
@@ -1925,6 +2994,13 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
 
   ReservationsCompanion toCompanion(bool nullToAbsent) {
     return ReservationsCompanion(
+      quoteContext: quoteContext == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quoteContext),
+      currency: Value(currency),
+      savedPaymentSnapshot: savedPaymentSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(savedPaymentSnapshot),
       approvalData: approvalData == null && nullToAbsent
           ? const Value.absent()
           : Value(approvalData),
@@ -1970,6 +3046,11 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DbReservation(
+      quoteContext: serializer.fromJson<String?>(json['quoteContext']),
+      currency: serializer.fromJson<String>(json['currency']),
+      savedPaymentSnapshot: serializer.fromJson<String?>(
+        json['savedPaymentSnapshot'],
+      ),
       approvalData: serializer.fromJson<String?>(json['approvalData']),
       licenseId: serializer.fromJson<String?>(json['licenseId']),
       licenseSnapshot: serializer.fromJson<String?>(json['licenseSnapshot']),
@@ -2000,6 +3081,9 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'quoteContext': serializer.toJson<String?>(quoteContext),
+      'currency': serializer.toJson<String>(currency),
+      'savedPaymentSnapshot': serializer.toJson<String?>(savedPaymentSnapshot),
       'approvalData': serializer.toJson<String?>(approvalData),
       'licenseId': serializer.toJson<String?>(licenseId),
       'licenseSnapshot': serializer.toJson<String?>(licenseSnapshot),
@@ -2028,6 +3112,9 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   }
 
   DbReservation copyWith({
+    Value<String?> quoteContext = const Value.absent(),
+    String? currency,
+    Value<String?> savedPaymentSnapshot = const Value.absent(),
     Value<String?> approvalData = const Value.absent(),
     Value<String?> licenseId = const Value.absent(),
     Value<String?> licenseSnapshot = const Value.absent(),
@@ -2053,6 +3140,11 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
     DateTime? createdAt,
     Value<String?> paymentMethod = const Value.absent(),
   }) => DbReservation(
+    quoteContext: quoteContext.present ? quoteContext.value : this.quoteContext,
+    currency: currency ?? this.currency,
+    savedPaymentSnapshot: savedPaymentSnapshot.present
+        ? savedPaymentSnapshot.value
+        : this.savedPaymentSnapshot,
     approvalData: approvalData.present ? approvalData.value : this.approvalData,
     licenseId: licenseId.present ? licenseId.value : this.licenseId,
     licenseSnapshot: licenseSnapshot.present
@@ -2086,6 +3178,13 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   );
   DbReservation copyWithCompanion(ReservationsCompanion data) {
     return DbReservation(
+      quoteContext: data.quoteContext.present
+          ? data.quoteContext.value
+          : this.quoteContext,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      savedPaymentSnapshot: data.savedPaymentSnapshot.present
+          ? data.savedPaymentSnapshot.value
+          : this.savedPaymentSnapshot,
       approvalData: data.approvalData.present
           ? data.approvalData.value
           : this.approvalData,
@@ -2138,6 +3237,9 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   @override
   String toString() {
     return (StringBuffer('DbReservation(')
+          ..write('quoteContext: $quoteContext, ')
+          ..write('currency: $currency, ')
+          ..write('savedPaymentSnapshot: $savedPaymentSnapshot, ')
           ..write('approvalData: $approvalData, ')
           ..write('licenseId: $licenseId, ')
           ..write('licenseSnapshot: $licenseSnapshot, ')
@@ -2168,6 +3270,9 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
 
   @override
   int get hashCode => Object.hashAll([
+    quoteContext,
+    currency,
+    savedPaymentSnapshot,
     approvalData,
     licenseId,
     licenseSnapshot,
@@ -2197,6 +3302,9 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DbReservation &&
+          other.quoteContext == this.quoteContext &&
+          other.currency == this.currency &&
+          other.savedPaymentSnapshot == this.savedPaymentSnapshot &&
           other.approvalData == this.approvalData &&
           other.licenseId == this.licenseId &&
           other.licenseSnapshot == this.licenseSnapshot &&
@@ -2224,6 +3332,9 @@ class DbReservation extends DataClass implements Insertable<DbReservation> {
 }
 
 class ReservationsCompanion extends UpdateCompanion<DbReservation> {
+  final Value<String?> quoteContext;
+  final Value<String> currency;
+  final Value<String?> savedPaymentSnapshot;
   final Value<String?> approvalData;
   final Value<String?> licenseId;
   final Value<String?> licenseSnapshot;
@@ -2250,6 +3361,9 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
   final Value<String?> paymentMethod;
   final Value<int> rowid;
   const ReservationsCompanion({
+    this.quoteContext = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.savedPaymentSnapshot = const Value.absent(),
     this.approvalData = const Value.absent(),
     this.licenseId = const Value.absent(),
     this.licenseSnapshot = const Value.absent(),
@@ -2277,6 +3391,9 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
     this.rowid = const Value.absent(),
   });
   ReservationsCompanion.insert({
+    this.quoteContext = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.savedPaymentSnapshot = const Value.absent(),
     this.approvalData = const Value.absent(),
     this.licenseId = const Value.absent(),
     this.licenseSnapshot = const Value.absent(),
@@ -2317,6 +3434,9 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
        totalCents = Value(totalCents),
        companyId = Value(companyId);
   static Insertable<DbReservation> custom({
+    Expression<String>? quoteContext,
+    Expression<String>? currency,
+    Expression<String>? savedPaymentSnapshot,
     Expression<String>? approvalData,
     Expression<String>? licenseId,
     Expression<String>? licenseSnapshot,
@@ -2344,6 +3464,10 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (quoteContext != null) 'quote_context': quoteContext,
+      if (currency != null) 'currency': currency,
+      if (savedPaymentSnapshot != null)
+        'saved_payment_snapshot': savedPaymentSnapshot,
       if (approvalData != null) 'approval_data': approvalData,
       if (licenseId != null) 'license_id': licenseId,
       if (licenseSnapshot != null) 'license_snapshot': licenseSnapshot,
@@ -2373,6 +3497,9 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
   }
 
   ReservationsCompanion copyWith({
+    Value<String?>? quoteContext,
+    Value<String>? currency,
+    Value<String?>? savedPaymentSnapshot,
     Value<String?>? approvalData,
     Value<String?>? licenseId,
     Value<String?>? licenseSnapshot,
@@ -2400,6 +3527,9 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
     Value<int>? rowid,
   }) {
     return ReservationsCompanion(
+      quoteContext: quoteContext ?? this.quoteContext,
+      currency: currency ?? this.currency,
+      savedPaymentSnapshot: savedPaymentSnapshot ?? this.savedPaymentSnapshot,
       approvalData: approvalData ?? this.approvalData,
       licenseId: licenseId ?? this.licenseId,
       licenseSnapshot: licenseSnapshot ?? this.licenseSnapshot,
@@ -2431,6 +3561,17 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (quoteContext.present) {
+      map['quote_context'] = Variable<String>(quoteContext.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (savedPaymentSnapshot.present) {
+      map['saved_payment_snapshot'] = Variable<String>(
+        savedPaymentSnapshot.value,
+      );
+    }
     if (approvalData.present) {
       map['approval_data'] = Variable<String>(approvalData.value);
     }
@@ -2512,6 +3653,9 @@ class ReservationsCompanion extends UpdateCompanion<DbReservation> {
   @override
   String toString() {
     return (StringBuffer('ReservationsCompanion(')
+          ..write('quoteContext: $quoteContext, ')
+          ..write('currency: $currency, ')
+          ..write('savedPaymentSnapshot: $savedPaymentSnapshot, ')
           ..write('approvalData: $approvalData, ')
           ..write('licenseId: $licenseId, ')
           ..write('licenseSnapshot: $licenseSnapshot, ')
@@ -4290,6 +5434,279 @@ class CachedCompaniesCompanion extends UpdateCompanion<DbCachedCompany> {
   }
 }
 
+class $CatalogCompaniesTable extends CatalogCompanies
+    with TableInfo<$CatalogCompaniesTable, DbCatalogCompany> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CatalogCompaniesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES profiles (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _privateDataMeta = const VerificationMeta(
+    'privateData',
+  );
+  @override
+  late final GeneratedColumn<String> privateData = GeneratedColumn<String>(
+    'private_data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ownerId, id, privateData];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'catalog_companies';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DbCatalogCompany> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('private_data')) {
+      context.handle(
+        _privateDataMeta,
+        privateData.isAcceptableOrUnknown(
+          data['private_data']!,
+          _privateDataMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_privateDataMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerId, id};
+  @override
+  DbCatalogCompany map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DbCatalogCompany(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      privateData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}private_data'],
+      )!,
+    );
+  }
+
+  @override
+  $CatalogCompaniesTable createAlias(String alias) {
+    return $CatalogCompaniesTable(attachedDatabase, alias);
+  }
+}
+
+class DbCatalogCompany extends DataClass
+    implements Insertable<DbCatalogCompany> {
+  final String ownerId;
+  final String id;
+  final String privateData;
+  const DbCatalogCompany({
+    required this.ownerId,
+    required this.id,
+    required this.privateData,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    map['id'] = Variable<String>(id);
+    map['private_data'] = Variable<String>(privateData);
+    return map;
+  }
+
+  CatalogCompaniesCompanion toCompanion(bool nullToAbsent) {
+    return CatalogCompaniesCompanion(
+      ownerId: Value(ownerId),
+      id: Value(id),
+      privateData: Value(privateData),
+    );
+  }
+
+  factory DbCatalogCompany.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DbCatalogCompany(
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      id: serializer.fromJson<String>(json['id']),
+      privateData: serializer.fromJson<String>(json['privateData']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ownerId': serializer.toJson<String>(ownerId),
+      'id': serializer.toJson<String>(id),
+      'privateData': serializer.toJson<String>(privateData),
+    };
+  }
+
+  DbCatalogCompany copyWith({
+    String? ownerId,
+    String? id,
+    String? privateData,
+  }) => DbCatalogCompany(
+    ownerId: ownerId ?? this.ownerId,
+    id: id ?? this.id,
+    privateData: privateData ?? this.privateData,
+  );
+  DbCatalogCompany copyWithCompanion(CatalogCompaniesCompanion data) {
+    return DbCatalogCompany(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      id: data.id.present ? data.id.value : this.id,
+      privateData: data.privateData.present
+          ? data.privateData.value
+          : this.privateData,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DbCatalogCompany(')
+          ..write('ownerId: $ownerId, ')
+          ..write('id: $id, ')
+          ..write('privateData: $privateData')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ownerId, id, privateData);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DbCatalogCompany &&
+          other.ownerId == this.ownerId &&
+          other.id == this.id &&
+          other.privateData == this.privateData);
+}
+
+class CatalogCompaniesCompanion extends UpdateCompanion<DbCatalogCompany> {
+  final Value<String> ownerId;
+  final Value<String> id;
+  final Value<String> privateData;
+  final Value<int> rowid;
+  const CatalogCompaniesCompanion({
+    this.ownerId = const Value.absent(),
+    this.id = const Value.absent(),
+    this.privateData = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CatalogCompaniesCompanion.insert({
+    required String ownerId,
+    required String id,
+    required String privateData,
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       id = Value(id),
+       privateData = Value(privateData);
+  static Insertable<DbCatalogCompany> custom({
+    Expression<String>? ownerId,
+    Expression<String>? id,
+    Expression<String>? privateData,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (id != null) 'id': id,
+      if (privateData != null) 'private_data': privateData,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CatalogCompaniesCompanion copyWith({
+    Value<String>? ownerId,
+    Value<String>? id,
+    Value<String>? privateData,
+    Value<int>? rowid,
+  }) {
+    return CatalogCompaniesCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      id: id ?? this.id,
+      privateData: privateData ?? this.privateData,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (privateData.present) {
+      map['private_data'] = Variable<String>(privateData.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CatalogCompaniesCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('id: $id, ')
+          ..write('privateData: $privateData, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LocalMigrationsTable extends LocalMigrations
     with TableInfo<$LocalMigrationsTable, DbLocalMigration> {
   @override
@@ -4503,6 +5920,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ProfilesTable profiles = $ProfilesTable(this);
+  late final $FleetCompaniesTable fleetCompanies = $FleetCompaniesTable(this);
+  late final $FleetBranchesTable fleetBranches = $FleetBranchesTable(this);
   late final $VehiclesTable vehicles = $VehiclesTable(this);
   late final $ReservationsTable reservations = $ReservationsTable(this);
   late final $FavoritesTable favorites = $FavoritesTable(this);
@@ -4514,6 +5933,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CachedCompaniesTable cachedCompanies = $CachedCompaniesTable(
     this,
   );
+  late final $CatalogCompaniesTable catalogCompanies = $CatalogCompaniesTable(
+    this,
+  );
   late final $LocalMigrationsTable localMigrations = $LocalMigrationsTable(
     this,
   );
@@ -4523,6 +5945,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     profiles,
+    fleetCompanies,
+    fleetBranches,
     vehicles,
     reservations,
     favorites,
@@ -4530,6 +5954,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     supportRecords,
     companySearches,
     cachedCompanies,
+    catalogCompanies,
     localMigrations,
   ];
   @override
@@ -4576,10 +6001,19 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('cached_companies', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'profiles',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('catalog_companies', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
 typedef $$ProfilesTableCreateCompanionBuilder = ProfilesCompanion Function({
+  Value<String> languageCode,
+  Value<String?> savedPaymentsData,
   required String id,
   Value<String?> privateData,
   Value<String> theme,
@@ -4589,6 +6023,8 @@ typedef $$ProfilesTableCreateCompanionBuilder = ProfilesCompanion Function({
   Value<int> rowid,
 });
 typedef $$ProfilesTableUpdateCompanionBuilder = ProfilesCompanion Function({
+  Value<String> languageCode,
+  Value<String?> savedPaymentsData,
   Value<String> id,
   Value<String?> privateData,
   Value<String> theme,
@@ -4673,6 +6109,26 @@ final class $$ProfilesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$CatalogCompaniesTable, List<DbCatalogCompany>>
+  _catalogCompaniesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.catalogCompanies,
+    aliasName: 'profiles__id__catalog_companies__owner_id',
+  );
+
+  $$CatalogCompaniesTableProcessedTableManager get catalogCompaniesRefs {
+    final manager = $$CatalogCompaniesTableTableManager(
+      $_db,
+      $_db.catalogCompanies,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _catalogCompaniesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProfilesTableFilterComposer
@@ -4684,6 +6140,16 @@ class $$ProfilesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get savedPaymentsData => $composableBuilder(
+    column: $table.savedPaymentsData,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -4813,6 +6279,31 @@ class $$ProfilesTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> catalogCompaniesRefs(
+    Expression<bool> Function($$CatalogCompaniesTableFilterComposer f) f,
+  ) {
+    final $$CatalogCompaniesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.catalogCompanies,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogCompaniesTableFilterComposer(
+            $db: $db,
+            $table: $db.catalogCompanies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProfilesTableOrderingComposer
@@ -4824,6 +6315,16 @@ class $$ProfilesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get savedPaymentsData => $composableBuilder(
+    column: $table.savedPaymentsData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -4864,6 +6365,16 @@ class $$ProfilesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get savedPaymentsData => $composableBuilder(
+    column: $table.savedPaymentsData,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -4989,6 +6500,31 @@ class $$ProfilesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> catalogCompaniesRefs<T extends Object>(
+    Expression<T> Function($$CatalogCompaniesTableAnnotationComposer a) f,
+  ) {
+    final $$CatalogCompaniesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.catalogCompanies,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogCompaniesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.catalogCompanies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProfilesTableTableManager
@@ -5009,6 +6545,7 @@ class $$ProfilesTableTableManager
             bool favoritesRefs,
             bool driverLicensesRefs,
             bool supportRecordsRefs,
+            bool catalogCompaniesRefs,
           })
         > {
   $$ProfilesTableTableManager(_$AppDatabase db, $ProfilesTable table)
@@ -5024,6 +6561,8 @@ class $$ProfilesTableTableManager
               $$ProfilesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> languageCode = const Value.absent(),
+                Value<String?> savedPaymentsData = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String?> privateData = const Value.absent(),
                 Value<String> theme = const Value.absent(),
@@ -5032,6 +6571,8 @@ class $$ProfilesTableTableManager
                 Value<String?> preferredPayment = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProfilesCompanion(
+                languageCode: languageCode,
+                savedPaymentsData: savedPaymentsData,
                 id: id,
                 privateData: privateData,
                 theme: theme,
@@ -5042,6 +6583,8 @@ class $$ProfilesTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> languageCode = const Value.absent(),
+                Value<String?> savedPaymentsData = const Value.absent(),
                 required String id,
                 Value<String?> privateData = const Value.absent(),
                 Value<String> theme = const Value.absent(),
@@ -5050,6 +6593,8 @@ class $$ProfilesTableTableManager
                 Value<String?> preferredPayment = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProfilesCompanion.insert(
+                languageCode: languageCode,
+                savedPaymentsData: savedPaymentsData,
                 id: id,
                 privateData: privateData,
                 theme: theme,
@@ -5072,6 +6617,7 @@ class $$ProfilesTableTableManager
                 favoritesRefs = false,
                 driverLicensesRefs = false,
                 supportRecordsRefs = false,
+                catalogCompaniesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -5080,6 +6626,7 @@ class $$ProfilesTableTableManager
                     if (favoritesRefs) db.favorites,
                     if (driverLicensesRefs) db.driverLicenses,
                     if (supportRecordsRefs) db.supportRecords,
+                    if (catalogCompaniesRefs) db.catalogCompanies,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -5164,6 +6711,26 @@ class $$ProfilesTableTableManager
                           referencedColumn: 'owner_id',
                           typedResults: items,
                         ),
+                      if (catalogCompaniesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DbProfile,
+                          $ProfilesTable,
+                          DbCatalogCompany,
+                          $CatalogCompaniesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProfilesTableReferences
+                              ._catalogCompaniesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProfilesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).catalogCompaniesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5189,9 +6756,751 @@ typedef $$ProfilesTableProcessedTableManager =
         bool favoritesRefs,
         bool driverLicensesRefs,
         bool supportRecordsRefs,
+        bool catalogCompaniesRefs,
       })
     >;
+typedef $$FleetCompaniesTableCreateCompanionBuilder =
+    FleetCompaniesCompanion Function({
+      required String id,
+      required String name,
+      required String phone,
+      required String sourceUrl,
+      Value<int> rowid,
+    });
+typedef $$FleetCompaniesTableUpdateCompanionBuilder =
+    FleetCompaniesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> phone,
+      Value<String> sourceUrl,
+      Value<int> rowid,
+    });
+
+final class $$FleetCompaniesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $FleetCompaniesTable, DbFleetCompany> {
+  $$FleetCompaniesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$FleetBranchesTable, List<DbFleetBranch>>
+  _fleetBranchesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.fleetBranches,
+    aliasName: 'fleet_companies__id__fleet_branches__company_id',
+  );
+
+  $$FleetBranchesTableProcessedTableManager get fleetBranchesRefs {
+    final manager = $$FleetBranchesTableTableManager(
+      $_db,
+      $_db.fleetBranches,
+    ).filter((f) => f.companyId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_fleetBranchesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$FleetCompaniesTableFilterComposer
+    extends Composer<_$AppDatabase, $FleetCompaniesTable> {
+  $$FleetCompaniesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> fleetBranchesRefs(
+    Expression<bool> Function($$FleetBranchesTableFilterComposer f) f,
+  ) {
+    final $$FleetBranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fleetBranches,
+      getReferencedColumn: (t) => t.companyId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FleetBranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.fleetBranches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FleetCompaniesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FleetCompaniesTable> {
+  $$FleetCompaniesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FleetCompaniesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FleetCompaniesTable> {
+  $$FleetCompaniesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceUrl =>
+      $composableBuilder(column: $table.sourceUrl, builder: (column) => column);
+
+  Expression<T> fleetBranchesRefs<T extends Object>(
+    Expression<T> Function($$FleetBranchesTableAnnotationComposer a) f,
+  ) {
+    final $$FleetBranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fleetBranches,
+      getReferencedColumn: (t) => t.companyId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FleetBranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fleetBranches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FleetCompaniesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FleetCompaniesTable,
+          DbFleetCompany,
+          $$FleetCompaniesTableFilterComposer,
+          $$FleetCompaniesTableOrderingComposer,
+          $$FleetCompaniesTableAnnotationComposer,
+          $$FleetCompaniesTableCreateCompanionBuilder,
+          $$FleetCompaniesTableUpdateCompanionBuilder,
+          (DbFleetCompany, $$FleetCompaniesTableReferences),
+          DbFleetCompany,
+          PrefetchHooks Function({bool fleetBranchesRefs})
+        > {
+  $$FleetCompaniesTableTableManager(
+    _$AppDatabase db,
+    $FleetCompaniesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FleetCompaniesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FleetCompaniesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FleetCompaniesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> phone = const Value.absent(),
+                Value<String> sourceUrl = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FleetCompaniesCompanion(
+                id: id,
+                name: name,
+                phone: phone,
+                sourceUrl: sourceUrl,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String phone,
+                required String sourceUrl,
+                Value<int> rowid = const Value.absent(),
+              }) => FleetCompaniesCompanion.insert(
+                id: id,
+                name: name,
+                phone: phone,
+                sourceUrl: sourceUrl,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FleetCompaniesTable, DbFleetCompany>(table),
+                  $$FleetCompaniesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({fleetBranchesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (fleetBranchesRefs) db.fleetBranches,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (fleetBranchesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      DbFleetCompany,
+                      $FleetCompaniesTable,
+                      DbFleetBranch,
+                      $FleetBranchesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$FleetCompaniesTableReferences
+                          ._fleetBranchesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$FleetCompaniesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).fleetBranchesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'company_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FleetCompaniesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FleetCompaniesTable,
+      DbFleetCompany,
+      $$FleetCompaniesTableFilterComposer,
+      $$FleetCompaniesTableOrderingComposer,
+      $$FleetCompaniesTableAnnotationComposer,
+      $$FleetCompaniesTableCreateCompanionBuilder,
+      $$FleetCompaniesTableUpdateCompanionBuilder,
+      (DbFleetCompany, $$FleetCompaniesTableReferences),
+      DbFleetCompany,
+      PrefetchHooks Function({bool fleetBranchesRefs})
+    >;
+typedef $$FleetBranchesTableCreateCompanionBuilder =
+    FleetBranchesCompanion Function({
+      required String id,
+      required String companyId,
+      required String name,
+      required String address,
+      required double latitude,
+      required double longitude,
+      required String sourceUrl,
+      Value<int> rowid,
+    });
+typedef $$FleetBranchesTableUpdateCompanionBuilder =
+    FleetBranchesCompanion Function({
+      Value<String> id,
+      Value<String> companyId,
+      Value<String> name,
+      Value<String> address,
+      Value<double> latitude,
+      Value<double> longitude,
+      Value<String> sourceUrl,
+      Value<int> rowid,
+    });
+
+final class $$FleetBranchesTableReferences
+    extends BaseReferences<_$AppDatabase, $FleetBranchesTable, DbFleetBranch> {
+  $$FleetBranchesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FleetCompaniesTable _companyIdTable(_$AppDatabase db) => db
+      .fleetCompanies
+      .createAlias('fleet_branches__company_id__fleet_companies__id');
+
+  $$FleetCompaniesTableProcessedTableManager get companyId {
+    final $_column = $_itemColumn<String>('company_id')!;
+
+    final manager = $$FleetCompaniesTableTableManager(
+      $_db,
+      $_db.fleetCompanies,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_companyIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$VehiclesTable, List<DbVehicle>>
+  _vehiclesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.vehicles,
+    aliasName: 'fleet_branches__id__vehicles__branch_id',
+  );
+
+  $$VehiclesTableProcessedTableManager get vehiclesRefs {
+    final manager = $$VehiclesTableTableManager(
+      $_db,
+      $_db.vehicles,
+    ).filter((f) => f.branchId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_vehiclesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$FleetBranchesTableFilterComposer
+    extends Composer<_$AppDatabase, $FleetBranchesTable> {
+  $$FleetBranchesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FleetCompaniesTableFilterComposer get companyId {
+    final $$FleetCompaniesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.companyId,
+      referencedTable: $db.fleetCompanies,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FleetCompaniesTableFilterComposer(
+            $db: $db,
+            $table: $db.fleetCompanies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> vehiclesRefs(
+    Expression<bool> Function($$VehiclesTableFilterComposer f) f,
+  ) {
+    final $$VehiclesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vehicles,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VehiclesTableFilterComposer(
+            $db: $db,
+            $table: $db.vehicles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FleetBranchesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FleetBranchesTable> {
+  $$FleetBranchesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FleetCompaniesTableOrderingComposer get companyId {
+    final $$FleetCompaniesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.companyId,
+      referencedTable: $db.fleetCompanies,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FleetCompaniesTableOrderingComposer(
+            $db: $db,
+            $table: $db.fleetCompanies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FleetBranchesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FleetBranchesTable> {
+  $$FleetBranchesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get address =>
+      $composableBuilder(column: $table.address, builder: (column) => column);
+
+  GeneratedColumn<double> get latitude =>
+      $composableBuilder(column: $table.latitude, builder: (column) => column);
+
+  GeneratedColumn<double> get longitude =>
+      $composableBuilder(column: $table.longitude, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceUrl =>
+      $composableBuilder(column: $table.sourceUrl, builder: (column) => column);
+
+  $$FleetCompaniesTableAnnotationComposer get companyId {
+    final $$FleetCompaniesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.companyId,
+      referencedTable: $db.fleetCompanies,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FleetCompaniesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fleetCompanies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> vehiclesRefs<T extends Object>(
+    Expression<T> Function($$VehiclesTableAnnotationComposer a) f,
+  ) {
+    final $$VehiclesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vehicles,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VehiclesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vehicles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FleetBranchesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FleetBranchesTable,
+          DbFleetBranch,
+          $$FleetBranchesTableFilterComposer,
+          $$FleetBranchesTableOrderingComposer,
+          $$FleetBranchesTableAnnotationComposer,
+          $$FleetBranchesTableCreateCompanionBuilder,
+          $$FleetBranchesTableUpdateCompanionBuilder,
+          (DbFleetBranch, $$FleetBranchesTableReferences),
+          DbFleetBranch,
+          PrefetchHooks Function({bool companyId, bool vehiclesRefs})
+        > {
+  $$FleetBranchesTableTableManager(_$AppDatabase db, $FleetBranchesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FleetBranchesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FleetBranchesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FleetBranchesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> companyId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> address = const Value.absent(),
+                Value<double> latitude = const Value.absent(),
+                Value<double> longitude = const Value.absent(),
+                Value<String> sourceUrl = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FleetBranchesCompanion(
+                id: id,
+                companyId: companyId,
+                name: name,
+                address: address,
+                latitude: latitude,
+                longitude: longitude,
+                sourceUrl: sourceUrl,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String companyId,
+                required String name,
+                required String address,
+                required double latitude,
+                required double longitude,
+                required String sourceUrl,
+                Value<int> rowid = const Value.absent(),
+              }) => FleetBranchesCompanion.insert(
+                id: id,
+                companyId: companyId,
+                name: name,
+                address: address,
+                latitude: latitude,
+                longitude: longitude,
+                sourceUrl: sourceUrl,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FleetBranchesTable, DbFleetBranch>(table),
+                  $$FleetBranchesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({companyId = false, vehiclesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (vehiclesRefs) db.vehicles],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (companyId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.companyId,
+                        referencedTable: $$FleetBranchesTableReferences
+                            ._companyIdTable(db),
+                        referencedColumn: $$FleetBranchesTableReferences
+                            ._companyIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (vehiclesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      DbFleetBranch,
+                      $FleetBranchesTable,
+                      DbVehicle,
+                      $VehiclesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$FleetBranchesTableReferences
+                          ._vehiclesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$FleetBranchesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).vehiclesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'branch_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FleetBranchesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FleetBranchesTable,
+      DbFleetBranch,
+      $$FleetBranchesTableFilterComposer,
+      $$FleetBranchesTableOrderingComposer,
+      $$FleetBranchesTableAnnotationComposer,
+      $$FleetBranchesTableCreateCompanionBuilder,
+      $$FleetBranchesTableUpdateCompanionBuilder,
+      (DbFleetBranch, $$FleetBranchesTableReferences),
+      DbFleetBranch,
+      PrefetchHooks Function({bool companyId, bool vehiclesRefs})
+    >;
 typedef $$VehiclesTableCreateCompanionBuilder = VehiclesCompanion Function({
+  Value<String?> branchId,
+  Value<String?> referenceData,
   required String id,
   required String name,
   required String brand,
@@ -5208,6 +7517,8 @@ typedef $$VehiclesTableCreateCompanionBuilder = VehiclesCompanion Function({
   Value<int> rowid,
 });
 typedef $$VehiclesTableUpdateCompanionBuilder = VehiclesCompanion Function({
+  Value<String?> branchId,
+  Value<String?> referenceData,
   Value<String> id,
   Value<String> name,
   Value<String> brand,
@@ -5227,6 +7538,23 @@ typedef $$VehiclesTableUpdateCompanionBuilder = VehiclesCompanion Function({
 final class $$VehiclesTableReferences
     extends BaseReferences<_$AppDatabase, $VehiclesTable, DbVehicle> {
   $$VehiclesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $FleetBranchesTable _branchIdTable(_$AppDatabase db) =>
+      db.fleetBranches.createAlias('vehicles__branch_id__fleet_branches__id');
+
+  $$FleetBranchesTableProcessedTableManager? get branchId {
+    final $_column = $_itemColumn<String>('branch_id');
+    if ($_column == null) return null;
+    final manager = $$FleetBranchesTableTableManager(
+      $_db,
+      $_db.fleetBranches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_branchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$ReservationsTable, List<DbReservation>>
   _reservationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -5274,6 +7602,11 @@ class $$VehiclesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get referenceData => $composableBuilder(
+    column: $table.referenceData,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -5339,6 +7672,29 @@ class $$VehiclesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  $$FleetBranchesTableFilterComposer get branchId {
+    final $$FleetBranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.fleetBranches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FleetBranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.fleetBranches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<bool> reservationsRefs(
     Expression<bool> Function($$ReservationsTableFilterComposer f) f,
   ) {
@@ -5399,6 +7755,11 @@ class $$VehiclesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get referenceData => $composableBuilder(
+    column: $table.referenceData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -5463,6 +7824,29 @@ class $$VehiclesTableOrderingComposer
     column: $table.archived,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$FleetBranchesTableOrderingComposer get branchId {
+    final $$FleetBranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.fleetBranches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FleetBranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.fleetBranches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$VehiclesTableAnnotationComposer
@@ -5474,6 +7858,11 @@ class $$VehiclesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get referenceData => $composableBuilder(
+    column: $table.referenceData,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -5516,6 +7905,29 @@ class $$VehiclesTableAnnotationComposer
 
   GeneratedColumn<bool> get archived =>
       $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  $$FleetBranchesTableAnnotationComposer get branchId {
+    final $$FleetBranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.fleetBranches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FleetBranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fleetBranches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> reservationsRefs<T extends Object>(
     Expression<T> Function($$ReservationsTableAnnotationComposer a) f,
@@ -5581,7 +7993,11 @@ class $$VehiclesTableTableManager
           $$VehiclesTableUpdateCompanionBuilder,
           (DbVehicle, $$VehiclesTableReferences),
           DbVehicle,
-          PrefetchHooks Function({bool reservationsRefs, bool favoritesRefs})
+          PrefetchHooks Function({
+            bool branchId,
+            bool reservationsRefs,
+            bool favoritesRefs,
+          })
         > {
   $$VehiclesTableTableManager(_$AppDatabase db, $VehiclesTable table)
     : super(
@@ -5596,6 +8012,8 @@ class $$VehiclesTableTableManager
               $$VehiclesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String?> branchId = const Value.absent(),
+                Value<String?> referenceData = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> brand = const Value.absent(),
@@ -5611,6 +8029,8 @@ class $$VehiclesTableTableManager
                 Value<bool> archived = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VehiclesCompanion(
+                branchId: branchId,
+                referenceData: referenceData,
                 id: id,
                 name: name,
                 brand: brand,
@@ -5628,6 +8048,8 @@ class $$VehiclesTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String?> branchId = const Value.absent(),
+                Value<String?> referenceData = const Value.absent(),
                 required String id,
                 required String name,
                 required String brand,
@@ -5643,6 +8065,8 @@ class $$VehiclesTableTableManager
                 Value<bool> archived = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VehiclesCompanion.insert(
+                branchId: branchId,
+                referenceData: referenceData,
                 id: id,
                 name: name,
                 brand: brand,
@@ -5667,14 +8091,47 @@ class $$VehiclesTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({reservationsRefs = false, favoritesRefs = false}) {
+              ({
+                branchId = false,
+                reservationsRefs = false,
+                favoritesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (reservationsRefs) db.reservations,
                     if (favoritesRefs) db.favorites,
                   ],
-                  addJoins: null,
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (branchId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.branchId,
+                            referencedTable: $$VehiclesTableReferences
+                                ._branchIdTable(db),
+                            referencedColumn: $$VehiclesTableReferences
+                                ._branchIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (reservationsRefs)
@@ -5737,10 +8194,17 @@ typedef $$VehiclesTableProcessedTableManager =
       $$VehiclesTableUpdateCompanionBuilder,
       (DbVehicle, $$VehiclesTableReferences),
       DbVehicle,
-      PrefetchHooks Function({bool reservationsRefs, bool favoritesRefs})
+      PrefetchHooks Function({
+        bool branchId,
+        bool reservationsRefs,
+        bool favoritesRefs,
+      })
     >;
 typedef $$ReservationsTableCreateCompanionBuilder =
     ReservationsCompanion Function({
+      Value<String?> quoteContext,
+      Value<String> currency,
+      Value<String?> savedPaymentSnapshot,
       Value<String?> approvalData,
       Value<String?> licenseId,
       Value<String?> licenseSnapshot,
@@ -5769,6 +8233,9 @@ typedef $$ReservationsTableCreateCompanionBuilder =
     });
 typedef $$ReservationsTableUpdateCompanionBuilder =
     ReservationsCompanion Function({
+      Value<String?> quoteContext,
+      Value<String> currency,
+      Value<String?> savedPaymentSnapshot,
       Value<String?> approvalData,
       Value<String?> licenseId,
       Value<String?> licenseSnapshot,
@@ -5844,6 +8311,21 @@ class $$ReservationsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get quoteContext => $composableBuilder(
+    column: $table.quoteContext,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get savedPaymentSnapshot => $composableBuilder(
+    column: $table.savedPaymentSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get approvalData => $composableBuilder(
     column: $table.approvalData,
     builder: (column) => ColumnFilters(column),
@@ -6010,6 +8492,21 @@ class $$ReservationsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get quoteContext => $composableBuilder(
+    column: $table.quoteContext,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get savedPaymentSnapshot => $composableBuilder(
+    column: $table.savedPaymentSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get approvalData => $composableBuilder(
     column: $table.approvalData,
     builder: (column) => ColumnOrderings(column),
@@ -6176,6 +8673,19 @@ class $$ReservationsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get quoteContext => $composableBuilder(
+    column: $table.quoteContext,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get savedPaymentSnapshot => $composableBuilder(
+    column: $table.savedPaymentSnapshot,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get approvalData => $composableBuilder(
     column: $table.approvalData,
     builder: (column) => column,
@@ -6339,6 +8849,9 @@ class $$ReservationsTableTableManager
               $$ReservationsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String?> quoteContext = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<String?> savedPaymentSnapshot = const Value.absent(),
                 Value<String?> approvalData = const Value.absent(),
                 Value<String?> licenseId = const Value.absent(),
                 Value<String?> licenseSnapshot = const Value.absent(),
@@ -6365,6 +8878,9 @@ class $$ReservationsTableTableManager
                 Value<String?> paymentMethod = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReservationsCompanion(
+                quoteContext: quoteContext,
+                currency: currency,
+                savedPaymentSnapshot: savedPaymentSnapshot,
                 approvalData: approvalData,
                 licenseId: licenseId,
                 licenseSnapshot: licenseSnapshot,
@@ -6393,6 +8909,9 @@ class $$ReservationsTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String?> quoteContext = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<String?> savedPaymentSnapshot = const Value.absent(),
                 Value<String?> approvalData = const Value.absent(),
                 Value<String?> licenseId = const Value.absent(),
                 Value<String?> licenseSnapshot = const Value.absent(),
@@ -6419,6 +8938,9 @@ class $$ReservationsTableTableManager
                 Value<String?> paymentMethod = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReservationsCompanion.insert(
+                quoteContext: quoteContext,
+                currency: currency,
+                savedPaymentSnapshot: savedPaymentSnapshot,
                 approvalData: approvalData,
                 licenseId: licenseId,
                 licenseSnapshot: licenseSnapshot,
@@ -8167,6 +10689,296 @@ typedef $$CachedCompaniesTableProcessedTableManager =
       DbCachedCompany,
       PrefetchHooks Function({bool queryKey})
     >;
+typedef $$CatalogCompaniesTableCreateCompanionBuilder =
+    CatalogCompaniesCompanion Function({
+      required String ownerId,
+      required String id,
+      required String privateData,
+      Value<int> rowid,
+    });
+typedef $$CatalogCompaniesTableUpdateCompanionBuilder =
+    CatalogCompaniesCompanion Function({
+      Value<String> ownerId,
+      Value<String> id,
+      Value<String> privateData,
+      Value<int> rowid,
+    });
+
+final class $$CatalogCompaniesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CatalogCompaniesTable,
+          DbCatalogCompany
+        > {
+  $$CatalogCompaniesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ProfilesTable _ownerIdTable(_$AppDatabase db) =>
+      db.profiles.createAlias('catalog_companies__owner_id__profiles__id');
+
+  $$ProfilesTableProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $$ProfilesTableTableManager(
+      $_db,
+      $_db.profiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CatalogCompaniesTableFilterComposer
+    extends Composer<_$AppDatabase, $CatalogCompaniesTable> {
+  $$CatalogCompaniesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get privateData => $composableBuilder(
+    column: $table.privateData,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProfilesTableFilterComposer get ownerId {
+    final $$ProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CatalogCompaniesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CatalogCompaniesTable> {
+  $$CatalogCompaniesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get privateData => $composableBuilder(
+    column: $table.privateData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProfilesTableOrderingComposer get ownerId {
+    final $$ProfilesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CatalogCompaniesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CatalogCompaniesTable> {
+  $$CatalogCompaniesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get privateData => $composableBuilder(
+    column: $table.privateData,
+    builder: (column) => column,
+  );
+
+  $$ProfilesTableAnnotationComposer get ownerId {
+    final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CatalogCompaniesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CatalogCompaniesTable,
+          DbCatalogCompany,
+          $$CatalogCompaniesTableFilterComposer,
+          $$CatalogCompaniesTableOrderingComposer,
+          $$CatalogCompaniesTableAnnotationComposer,
+          $$CatalogCompaniesTableCreateCompanionBuilder,
+          $$CatalogCompaniesTableUpdateCompanionBuilder,
+          (DbCatalogCompany, $$CatalogCompaniesTableReferences),
+          DbCatalogCompany,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $$CatalogCompaniesTableTableManager(
+    _$AppDatabase db,
+    $CatalogCompaniesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CatalogCompaniesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CatalogCompaniesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CatalogCompaniesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> privateData = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CatalogCompaniesCompanion(
+                ownerId: ownerId,
+                id: id,
+                privateData: privateData,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                required String id,
+                required String privateData,
+                Value<int> rowid = const Value.absent(),
+              }) => CatalogCompaniesCompanion.insert(
+                ownerId: ownerId,
+                id: id,
+                privateData: privateData,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CatalogCompaniesTable, DbCatalogCompany>(table),
+                  $$CatalogCompaniesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $$CatalogCompaniesTableReferences
+                            ._ownerIdTable(db),
+                        referencedColumn: $$CatalogCompaniesTableReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CatalogCompaniesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CatalogCompaniesTable,
+      DbCatalogCompany,
+      $$CatalogCompaniesTableFilterComposer,
+      $$CatalogCompaniesTableOrderingComposer,
+      $$CatalogCompaniesTableAnnotationComposer,
+      $$CatalogCompaniesTableCreateCompanionBuilder,
+      $$CatalogCompaniesTableUpdateCompanionBuilder,
+      (DbCatalogCompany, $$CatalogCompaniesTableReferences),
+      DbCatalogCompany,
+      PrefetchHooks Function({bool ownerId})
+    >;
 typedef $$LocalMigrationsTableCreateCompanionBuilder =
     LocalMigrationsCompanion Function({
       required String id,
@@ -8331,6 +11143,10 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$ProfilesTableTableManager get profiles =>
       $$ProfilesTableTableManager(_db, _db.profiles);
+  $$FleetCompaniesTableTableManager get fleetCompanies =>
+      $$FleetCompaniesTableTableManager(_db, _db.fleetCompanies);
+  $$FleetBranchesTableTableManager get fleetBranches =>
+      $$FleetBranchesTableTableManager(_db, _db.fleetBranches);
   $$VehiclesTableTableManager get vehicles =>
       $$VehiclesTableTableManager(_db, _db.vehicles);
   $$ReservationsTableTableManager get reservations =>
@@ -8345,6 +11161,8 @@ class $AppDatabaseManager {
       $$CompanySearchesTableTableManager(_db, _db.companySearches);
   $$CachedCompaniesTableTableManager get cachedCompanies =>
       $$CachedCompaniesTableTableManager(_db, _db.cachedCompanies);
+  $$CatalogCompaniesTableTableManager get catalogCompanies =>
+      $$CatalogCompaniesTableTableManager(_db, _db.catalogCompanies);
   $$LocalMigrationsTableTableManager get localMigrations =>
       $$LocalMigrationsTableTableManager(_db, _db.localMigrations);
 }

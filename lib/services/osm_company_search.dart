@@ -4,16 +4,52 @@ import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../models/rental_company.dart';
 
 class OsmCompanySearch {
   OsmCompanySearch({
     http.Client? client,
-    this.requestTimeout = const Duration(seconds: 8),
+    this.requestTimeout = const Duration(seconds: 15),
+    this.snapshotLoader,
   }) : _client = client ?? http.Client();
   final http.Client _client;
   final Duration requestTimeout;
+
+  /// Lee una copia local de OpenStreetMap (assets/data/osm_snapshot.json,
+  /// generada con tool/build_osm_snapshot.py). Dentro de sus zonas la búsqueda
+  /// es instantánea y no depende de servidores públicos saturados.
+  final Future<String> Function()? snapshotLoader;
+  Future<Map<String, dynamic>?>? _snapshot;
+
+  /// Copia incluida con la app.
+  static Future<String> bundledSnapshot() =>
+      rootBundle.loadString('assets/data/osm_snapshot.json');
+
+  Future<List<dynamic>?> _snapshotElements(
+    double latitude,
+    double longitude,
+    String kind,
+  ) async {
+    final loader = snapshotLoader;
+    if (loader == null) return null;
+    final snapshot = await (_snapshot ??= loader()
+        .then((raw) => jsonDecode(raw) as Map<String, dynamic>?)
+        .catchError((Object _) => null));
+    if (snapshot == null) return null;
+    final covered = (snapshot['areas'] as List? ?? const []).any((raw) {
+      final area = raw as Map<String, dynamic>;
+      return _distanceMeters(
+            latitude,
+            longitude,
+            (area['lat'] as num).toDouble(),
+            (area['lng'] as num).toDouble(),
+          ) <=
+          (area['radius'] as num).toDouble();
+    });
+    return covered ? snapshot[kind] as List<dynamic>? : null;
+  }
 
   Future<List<RentalCompany>> search({
     required double latitude,
@@ -46,18 +82,22 @@ class OsmCompanySearch {
     final tags = kind == 'car'
         ? [
             '["amenity"="car_rental"]',
+            '["shop"="car"]',
             '["rental"~"(^|;)car(;|\$)",i]',
             '["car:rental"]["car:rental"!="no"]',
           ]
         : [
             '["amenity"="motorcycle_rental"]',
+            '["shop"="motorcycle"]',
             '["rental"~"(^|;)(motorcycle|moped)(;|\$)",i]',
             '["motorcycle:rental"]["motorcycle:rental"!="no"]',
           ];
     final query =
-        '[out:json][timeout:6];(${tags.map((tag) => 'nwr$area$tag;').join()});out center tags;';
-    final decoded = await _fetch(query);
-    final elements = decoded['elements'] as List<dynamic>? ?? const [];
+        '[out:json][timeout:15];(${tags.map((tag) => 'nwr$area$tag;').join()});out center tags;';
+    final elements =
+        await _snapshotElements(latitude, longitude, kind) ??
+        (await _fetch(query))['elements'] as List<dynamic>? ??
+        const [];
     final companies = <RentalCompany>[];
     final seen = <String>{};
     for (final raw in elements) {
@@ -105,7 +145,7 @@ class OsmCompanySearch {
             placeLat,
             placeLng,
           ),
-          primaryType: (tags['amenity'] ?? tags['rental'] ?? '').toString(),
+          primaryType: _category(tags, kind),
         ),
       );
     }
@@ -113,20 +153,46 @@ class OsmCompanySearch {
     return companies;
   }
 
-  // Public instances listed at wiki.openstreetmap.org/wiki/Overpass_API.
-  // At most one sequential fallback per search; no background polling.
+  String _category(Map<String, dynamic> tags, String kind) {
+    final sale = tags['shop'] == (kind == 'car' ? 'car' : 'motorcycle');
+    final rental =
+        tags['amenity'] == '${kind}_rental' ||
+        RegExp(
+          kind == 'car' ? r'(^|;)car(;|$)' : r'(^|;)(motorcycle|moped)(;|$)',
+          caseSensitive: false,
+        ).hasMatch((tags['rental'] ?? '').toString()) ||
+        (tags['$kind:rental'] != null &&
+            ![
+              'no',
+              'false',
+              '0',
+              '',
+            ].contains(tags['$kind:rental'].toString().toLowerCase()));
+    return '${kind}_${sale
+        ? rental
+              ? 'sales_and_rental'
+              : 'sales'
+        : 'rental'}';
+  }
+
+  // Instancias públicas de wiki.openstreetmap.org/wiki/Overpass_API.
+  // overpass-api.de suele responder 502 "at capacity" en segundos; maps.mail.ru
+  // permite CORS (sirve en web) y responde aunque el principal esté saturado.
+  // Se prueban en orden, una a la vez; sin consultas en segundo plano.
+  static final endpoints = [
+    Uri.https('overpass-api.de', '/api/interpreter'),
+    Uri.https('maps.mail.ru', '/osm/tools/overpass/api/interpreter'),
+    Uri.https('overpass.private.coffee', '/api/interpreter'),
+  ];
+
   Future<Map<String, dynamic>> _fetch(String query) async {
     var message =
         'El servicio de locales no está disponible. Inténtalo nuevamente.';
-    for (final host in ['overpass-api.de', 'overpass.private.coffee']) {
+    for (final endpoint in endpoints) {
       final abort = Completer<void>();
       try {
         final request =
-            http.AbortableRequest(
-                'POST',
-                Uri.https(host, '/api/interpreter'),
-                abortTrigger: abort.future,
-              )
+            http.AbortableRequest('POST', endpoint, abortTrigger: abort.future)
               ..headers.addAll({
                 'content-type':
                     'application/x-www-form-urlencoded; charset=utf-8',

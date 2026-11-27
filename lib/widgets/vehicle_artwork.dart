@@ -32,7 +32,9 @@ class _VehicleArtwork extends StatelessWidget {
       _ => (
         const Color(0xFFE4E6F8),
         const Color(0xFF5559B7),
-        Icons.two_wheeler_rounded,
+        vehicle.tipo == 'car'
+            ? Icons.directions_car_rounded
+            : Icons.two_wheeler_rounded,
       ),
     };
     return DecoratedBox(
@@ -78,7 +80,7 @@ class _VehicleArtwork extends StatelessWidget {
                 borderRadius: BorderRadius.circular(30),
               ),
               child: Text(
-                vehicle.categoria.toUpperCase(),
+                tr(context, vehicle.categoria.toUpperCase()),
                 style: TextStyle(
                   color: palette.$2,
                   fontSize: expanded ? 11 : 8,

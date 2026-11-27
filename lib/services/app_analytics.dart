@@ -10,6 +10,7 @@ enum AppScreen {
   profile('Perfil'),
   vehicleDetail('Detalle de vehiculo'),
   pickup('Empresa de recojo'),
+  checkout('Tu reserva'),
   receipt('Comprobante'),
   licenses('Mis licencias'),
   licenseEditor('Editar licencia'),

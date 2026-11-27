@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'payment_method.dart';
 import 'driver_license.dart';
+import 'registered_payment.dart';
 import 'reservation_approval.dart';
 
 @immutable
@@ -15,6 +16,8 @@ class SolicitudReserva {
     required this.fin,
     required this.dias,
     required this.tarifaDiaria,
+    this.currency = 'PEN',
+    this.quoteContext,
     this.seguro = 0,
     this.tasaServicio = 0,
     required this.total,
@@ -28,9 +31,18 @@ class SolicitudReserva {
     this.paymentMethod,
     this.driverLicense,
     this.approval,
+    this.registeredPayment,
+    this.imagen = '',
   });
   final String id, vehiculoId, vehiculoNombre, tipo, lugarId, estado;
+
+  /// Foto del vehículo reservado, aunque ya no esté en el catálogo.
+  final String imagen;
   final String facturaId, pais, cliente;
+  final String currency;
+  final Map<String, dynamic>? quoteContext;
+  bool get baseOnly => quoteContext?['baseOnly'] == true;
+  String get currencySymbol => currency == 'USD' ? 'US\$' : 'S/';
   final String? empresaNombre, empresaDireccion;
   final DateTime inicio, fin;
   final int dias;
@@ -38,6 +50,7 @@ class SolicitudReserva {
   final PaymentMethod? paymentMethod;
   final DriverLicense? driverLicense;
   final ReservationApproval? approval;
+  final RegisteredPayment? registeredPayment;
 
   factory SolicitudReserva.fromJson(
     Map<String, dynamic> json,
@@ -45,6 +58,13 @@ class SolicitudReserva {
     approval: json['approval'] is Map<String, dynamic>
         ? ReservationApproval.fromJson(json['approval'] as Map<String, dynamic>)
         : null,
+    registeredPayment: json['registeredPayment'] is Map<String, dynamic>
+        ? RegisteredPayment.fromJson(
+            json['registeredPayment'] as Map<String, dynamic>,
+          )
+        : null,
+    quoteContext: json['quoteContext'] as Map<String, dynamic>?,
+    currency: json['currency'] as String? ?? 'PEN',
     id: json['id'] as String,
     vehiculoId: json['vehicleId'] as String,
     vehiculoNombre: json['vehicleName'] as String,

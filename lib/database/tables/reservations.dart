@@ -6,6 +6,10 @@ import 'vehicles.dart';
 /// Agreed amounts and pickup company are historical snapshots.
 @DataClassName('DbReservation')
 class Reservations extends Table {
+  TextColumn get quoteContext => text().nullable()();
+  TextColumn get currency => text().withDefault(const Constant('PEN'))();
+  TextColumn get savedPaymentSnapshot => text().nullable()();
+
   /// Encrypted acceptance record; null for historical requests.
   TextColumn get approvalData => text().nullable()();
 

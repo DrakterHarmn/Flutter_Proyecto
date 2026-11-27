@@ -177,7 +177,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets(
-    'booking picker disables insufficient validity and returns eligible document',
+    'booking automatically reuses eligible document and ignores insufficient validity',
     (tester) async {
       await tester.runAsync(
         () => controller.saveLicense(document(number: 'Q11111111', expiry: 2)),
@@ -211,16 +211,8 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 200));
       });
       await settleStorage(tester);
-      final disabled = tester.widget<ListTile>(
-        find.ancestor(
-          of: find.text('A-I · *****1111'),
-          matching: find.byType(ListTile),
-        ),
-      );
-      expect(disabled.enabled, false);
-      expect(disabled.onTap, isNull);
-      await tester.tap(find.text('A-I · *****2222'));
-      await settleStorage(tester);
+      expect(find.text('Licencia para auto'), findsNothing);
+      expect(find.text('A-I · *****1111'), findsNothing);
       expect(selected!.id, valid!.id);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

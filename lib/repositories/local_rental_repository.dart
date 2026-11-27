@@ -19,6 +19,14 @@ import '../models/driver_license.dart';
 
 class LocalRentalRepository implements RentalRepository {
   @override
+  Future<List<CatalogCompany>> companyCatalog() async => [];
+  @override
+  Future<CatalogCompany> saveCatalogCompany(CatalogCompany company) async =>
+      throw UnsupportedError('El catálogo de empresas utiliza Drift.');
+  @override
+  Future<void> deleteCatalogCompany(String id) async =>
+      throw UnsupportedError('El catálogo de empresas utiliza Drift.');
+  @override
   Future<List<DriverLicense>> driverLicenses() async =>
       throw UnsupportedError('Las licencias múltiples utilizan Drift.');
   @override
@@ -252,6 +260,11 @@ class LocalRentalRepository implements RentalRepository {
   );
 
   @override
+  Future<void> replaceCompanyVehicles(List<Vehiculo> vehicles) async {
+    // Repositorio heredado (sqflite): no admite flota de empresas.
+  }
+
+  @override
   Future<List<Vehiculo>> vehicles() async {
     final rows = await (await _db).query('vehicles', orderBy: 'sort_order');
     return rows.map(_vehicleFromRow).toList(growable: false);
@@ -347,7 +360,11 @@ class LocalRentalRepository implements RentalRepository {
     PaymentMethod? paymentMethod,
     String? licenseId,
     ReservationApproval? approval,
+    RegisteredPayment? registeredPayment,
   }) async {
+    if (registeredPayment != null) {
+      throw UnsupportedError("Los métodos registrados utilizan Drift.");
+    }
     if (approval != null) {
       throw UnsupportedError('La aceptación de solicitudes utiliza Drift.');
     }
@@ -441,6 +458,16 @@ class LocalRentalRepository implements RentalRepository {
   }
 
   @override
+  Future<String> language() => _setting('language', 'es');
+  @override
+  Future<void> setLanguage(String code) async {
+    if (!const ['es', 'en', 'pt'].contains(code)) {
+      throw ArgumentError.value(code, 'language');
+    }
+    await _saveSetting('language', code);
+  }
+
+  @override
   Future<String> theme() => _setting('theme', 'system');
 
   @override
@@ -461,6 +488,14 @@ class LocalRentalRepository implements RentalRepository {
     await _saveSetting('theme', theme);
   }
 
+  @override
+  Future<List<RegisteredPayment>> registeredPayments() async => [];
+  @override
+  Future<void> saveRegisteredPayment(RegisteredPayment account) async =>
+      throw UnsupportedError("Usa Drift.");
+  @override
+  Future<void> deleteRegisteredPayment(PaymentMethod method) async =>
+      throw UnsupportedError("Usa Drift.");
   @override
   Future<RentalProfile?> profile() async {
     final rows = await (await _db).query('profile', where: 'id = 1', limit: 1);

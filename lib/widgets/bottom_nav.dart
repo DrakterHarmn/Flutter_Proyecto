@@ -1,7 +1,10 @@
+import '../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
+/// Barra flotante de 4 pestañas. Favoritos vive como filtro dentro de Inicio.
 class BottomNav extends StatelessWidget {
   const BottomNav({
     super.key,
@@ -10,117 +13,113 @@ class BottomNav extends StatelessWidget {
   });
   final int selectedIndex;
   final ValueChanged<int> onSelected;
-  static const _items = <(IconData, IconData, String)>[
-    (
-      Icons.directions_car_outlined,
-      Icons.directions_car_filled_rounded,
-      'Inicio',
-    ),
+  static const items = [
+    (Icons.home_outlined, Icons.home_rounded, 'Inicio'),
     (Icons.map_outlined, Icons.map_rounded, 'Mapa'),
     (Icons.calendar_month_outlined, Icons.calendar_month_rounded, 'Reservas'),
-    (Icons.favorite_border_rounded, Icons.favorite_rounded, 'Favoritos'),
     (Icons.person_outline_rounded, Icons.person_rounded, 'Perfil'),
   ];
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    child: Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.navy.withValues(alpha: .07),
-            blurRadius: 24,
-            offset: const Offset(0, -5),
-          ),
-        ],
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: const EdgeInsets.fromLTRB(5, 7, 5, 4),
-      child: Row(
-        children: [
-          for (var i = 0; i < _items.length; i++)
-            Expanded(
-              child: _NavItem(
-                item: _items[i],
-                selected: selectedIndex == i,
-                onTap: () => onSelected(i),
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.item,
-    required this.selected,
-    required this.onTap,
-  });
-  final (IconData, IconData, String) item;
-  final bool selected;
-  final VoidCallback onTap;
-
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final duration = reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 220);
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: item.$3,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 240),
-          curve: Curves.easeOutBack,
-          margin: const EdgeInsets.symmetric(horizontal: 3),
-          padding: const EdgeInsets.symmetric(vertical: 7),
-          decoration: BoxDecoration(
-            color: selected
-                ? AppTheme.paleBlue.withValues(
-                    alpha: Theme.of(context).brightness == Brightness.dark
-                        ? .18
-                        : 1,
-                  )
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedScale(
-                scale: selected ? 1.12 : 1,
-                duration: duration,
-                curve: Curves.easeOutBack,
-                child: Icon(
-                  selected ? item.$2 : item.$1,
-                  color: selected
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                  size: 22,
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final background = dark ? AppTheme.darkSurface : Colors.white;
+    final border = dark ? AppTheme.darkLine : AppTheme.line;
+    final selectedText = dark ? Colors.white : AppTheme.ink;
+    final muted = dark ? AppTheme.darkMuted : AppTheme.slate;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final extra = (MediaQuery.textScalerOf(context).scale(11) - 11).clamp(
+      0.0,
+      14.0,
+    );
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: background,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: border),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: dark ? .4 : .12),
+                    blurRadius: 30,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: SizedBox(
+                height: 68 + extra,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        Expanded(
+                          child: Semantics(
+                            selected: selectedIndex == i,
+                            button: true,
+                            label: tr(context, items[i].$3),
+                            child: ExcludeSemantics(
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(18),
+                                onTap: () => onSelected(i),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    AnimatedContainer(
+                                      duration: reduce
+                                          ? Duration.zero
+                                          : const Duration(milliseconds: 220),
+                                      curve: Curves.easeOutCubic,
+                                      width: 52,
+                                      height: 30,
+                                      decoration: BoxDecoration(
+                                        color: selectedIndex == i
+                                            ? AppTheme.amber
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(15),
+                                      ),
+                                      child: Icon(
+                                        selectedIndex == i
+                                            ? items[i].$2
+                                            : items[i].$1,
+                                        color: selectedIndex == i
+                                            ? AppTheme.ink
+                                            : muted,
+                                        size: 21,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      tr(context, items[i].$3),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: selectedIndex == i
+                                            ? FontWeight.w800
+                                            : FontWeight.w600,
+                                        color: selectedIndex == i
+                                            ? selectedText
+                                            : muted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 3),
-              Text(
-                item.$3,
-                maxLines: 1,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected
-                      ? Theme.of(context).colorScheme.primary
-                      : null,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "fleet-rcp-picanto",
+    "model": "Kia Picanto",
+    "asset": "assets/fleet/fleet-rcp-picanto.webp",
+    "source": "https://rentalcarperu.com/assets/kia-picanto-BCAiN7rp.webp"
+  },
+  {
+    "id": "fleet-rcp-yaris",
+    "model": "Toyota Yaris",
+    "asset": "assets/fleet/fleet-rcp-yaris.webp",
+    "source": "https://rentalcarperu.com/assets/toyota-yaris-CZFHDBdW.webp"
+  },
+  {
+    "id": "fleet-rcp-mazda3",
+    "model": "Mazda 3",
+    "asset": "assets/fleet/fleet-rcp-mazda3.webp",
+    "source": "https://rentalcarperu.com/assets/mazda-3-G16Tvwf5.webp"
+  },
+  {
+    "id": "fleet-rcp-versa",
+    "model": "Nissan Versa",
+    "asset": "assets/fleet/fleet-rcp-versa.webp",
+    "source": "https://rentalcarperu.com/assets/nissan-versa-D7wW43Mh.webp"
+  },
+  {
+    "id": "fleet-rcp-asx",
+    "model": "Mitsubishi ASX",
+    "asset": "assets/fleet/fleet-rcp-asx.webp",
+    "source": "https://rentalcarperu.com/assets/mitsubishi-asx-BES6YIIx.webp"
+  },
+  {
+    "id": "fleet-rcp-sonet",
+    "model": "Kia Sonet",
+    "asset": "assets/fleet/fleet-rcp-sonet.webp",
+    "source": "https://rentalcarperu.com/assets/kia-sonet-CVb3gOkr.webp"
+  },
+  {
+    "id": "fleet-rcp-jetta",
+    "model": "Volkswagen Jetta",
+    "asset": "assets/fleet/fleet-rcp-jetta.webp",
+    "source": "https://rentalcarperu.com/assets/volkswagen-jetta-BtzcKOjM.webp"
+  },
+  {
+    "id": "fleet-rcp-corolla-hybrid",
+    "model": "Toyota Corolla Híbrido",
+    "asset": "assets/fleet/fleet-rcp-corolla-hybrid.webp",
+    "source": "https://rentalcarperu.com/assets/toyota-corolla-hybrido-CgGdtY0Z.webp"
+  },
+  {
+    "id": "fleet-rcp-corolla-cross",
+    "model": "Toyota Corolla Cross",
+    "asset": "assets/fleet/fleet-rcp-corolla-cross.webp",
+    "source": "https://rentalcarperu.com/assets/toyota-corolla-cross-CRrW_e4D.webp"
+  },
+  {
+    "id": "fleet-rcp-sportage",
+    "model": "Kia Sportage",
+    "asset": "assets/fleet/fleet-rcp-sportage.webp",
+    "source": "https://rentalcarperu.com/assets/kia-sportage-0QOzlvLf.webp"
+  },
+  {
+    "id": "fleet-rcp-n400",
+    "model": "Chevrolet N400",
+    "asset": "assets/fleet/fleet-rcp-n400.webp",
+    "source": "https://rentalcarperu.com/assets/chevrolet-n400-Ivz21qok.webp"
+  },
+  {
+    "id": "fleet-rcp-territory",
+    "model": "Ford Territory",
+    "asset": "assets/fleet/fleet-rcp-territory.webp",
+    "source": "https://rentalcarperu.com/assets/ford-territory-hAgILSf1.webp"
+  },
+  {
+    "id": "fleet-pmt-africa-twin",
+    "model": "Honda Africa Twin CRF1000L",
+    "asset": "assets/fleet/fleet-pmt-africa-twin.png",
+    "source": "https://www.perumototours.com/wp-content/uploads/2022/07/honda-twin.png"
+  },
+  {
+    "id": "fleet-pmt-transalp",
+    "model": "Honda XL750 Transalp",
+    "asset": "assets/fleet/fleet-pmt-transalp.jpg",
+    "source": "https://www.perumototours.com/wp-content/uploads/2025/10/TRANSALP-750-4.jpg"
+  },
+  {
+    "id": "fleet-pmt-tenere",
+    "model": "Yamaha Ténéré 700",
+    "asset": "assets/fleet/fleet-pmt-tenere.png",
+    "source": "https://www.perumototours.com/wp-content/uploads/2022/07/YAMAHA-TENERE-700.png"
+  },
+  {
+    "id": "fleet-pmt-cl500",
+    "model": "Honda CL500",
+    "asset": "assets/fleet/fleet-pmt-cl500.jpg",
+    "source": "https://www.perumototours.com/wp-content/uploads/2022/07/HONDA-CL500.jpg"
+  },
+  {
+    "id": "fleet-pmt-450mt",
+    "model": "CFMOTO 450MT",
+    "asset": "assets/fleet/fleet-pmt-450mt.webp",
+    "source": "https://www.perumototours.com/wp-content/uploads/2024/03/CFMOTO-450MT.webp"
+  },
+  {
+    "id": "fleet-pmt-390",
+    "model": "KTM 390 Adventure",
+    "asset": "assets/fleet/fleet-pmt-390.png",
+    "source": "https://www.perumototours.com/wp-content/uploads/2022/07/KTM-390.png"
+  },
+  {
+    "id": "fleet-pmt-crf300",
+    "model": "Honda CRF300 Rally",
+    "asset": "assets/fleet/fleet-pmt-crf300.jpg",
+    "source": "https://www.perumototours.com/wp-content/uploads/2025/01/MOTO-HONDA-CRF-300-RALLY-EN-CUSCO-PERU.jpg"
+  },
+  {
+    "id": "fleet-pmt-xr150",
+    "model": "Honda XR150L",
+    "asset": "assets/fleet/fleet-pmt-xr150.png",
+    "source": "https://www.perumototours.com/wp-content/uploads/2022/06/honda-xr.png"
+  }
+]

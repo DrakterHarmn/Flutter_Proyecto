@@ -48,3 +48,30 @@ app.*.map.json
 .widget_preview/
 
 /backend/data/renta_autos_data.json
+
+functions/node_modules/
+functions/.env*
+tmp/pdfs/
+tmp/cloud_*log
+tmp/emulator_*log
+
+firestore-debug.log
+ui-debug.log
+functions-debug.log
+database-debug.log
+tmp/flutter_test_results.log
+
+tmp/backup_cloud_*/
+
+tmp/backup_remove_business_*/
+tmp/remove_business*.log
+
+# Capturas, respaldos y verificaciones del diseño
+tmp/backup_visual_*/
+tmp/visual_qa/
+tmp/visual_*.log
+
+tmp/backup_preferences_*/
+tmp/preferences*.log
+
+tmp/preferences_qa/

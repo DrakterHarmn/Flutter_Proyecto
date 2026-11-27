@@ -1,0 +1,3910 @@
+{
+  "ACEPTACIÓN DEL CLIENTE": {
+    "en": "CUSTOMER ACCEPTANCE",
+    "pt": "ACEITAÇÃO DO CLIENTE"
+  },
+  "Abre Perfil y activa el interruptor Modo oscuro. La preferencia se guarda en este teléfono.": {
+    "en": "Open Profile and turn on Dark mode. The preference is saved on this device.",
+    "pt": "Abra Perfil e ative o Modo escuro. A preferência é salva neste dispositivo."
+  },
+  "Abre el portal en una pestaña nueva.": {
+    "en": "Open the portal in a new tab.",
+    "pt": "Abra o portal em uma nova aba."
+  },
+  "Abre la aplicación de tu banco y comprueba destinatario e importe.": {
+    "en": "Open your bank app and check the recipient and amount.",
+    "pt": "Abra o aplicativo do seu banco e confira o destinatário e o valor."
+  },
+  "Abre la pestaña Reservas y selecciona Historial.": {
+    "en": "Open Reservations and select History.",
+    "pt": "Abra Reservas e selecione Histórico."
+  },
+  "Abre un vehículo, elige las fechas y la empresa de recojo. La solicitud se guarda como Pendiente en este teléfono; la app no confirma disponibilidad ni cobra.": {
+    "en": "Open a vehicle, choose the dates and pickup company. This is a pending request; the app does not confirm availability or charge you.",
+    "pt": "Abra um veículo, escolha as datas e a empresa de retirada. É uma solicitação pendente; o app não confirma disponibilidade nem faz cobranças."
+  },
+  "Abrir portal": {
+    "en": "Open portal",
+    "pt": "Abrir portal"
+  },
+  "Aceptar y generar comprobante": {
+    "en": "Accept and create receipt",
+    "pt": "Aceitar e gerar comprovante"
+  },
+  "Activa Correo/contraseña en Firebase Authentication.": {
+    "en": "Enable Email/password in Firebase Authentication.",
+    "pt": "Ative E-mail/senha no Firebase Authentication."
+  },
+  "Activa la ubicación del dispositivo.": {
+    "en": "Turn on device location.",
+    "pt": "Ative a localização do dispositivo."
+  },
+  "Activado": {
+    "en": "On",
+    "pt": "Ativado"
+  },
+  "Activas": {
+    "en": "Active",
+    "pt": "Ativas"
+  },
+  "Agrega una licencia compatible para continuar.": {
+    "en": "Add a compatible license to continue.",
+    "pt": "Adicione uma habilitação compatível para continuar."
+  },
+  "Agregar": {
+    "en": "Add",
+    "pt": "Adicionar"
+  },
+  "Agregar a favoritos": {
+    "en": "Add to favorites",
+    "pt": "Adicionar aos favoritos"
+  },
+  "Almacenamiento local": {
+    "en": "Local storage",
+    "pt": "Armazenamento local"
+  },
+  "Alquiler según OpenStreetMap": {
+    "en": "Rental listed on OpenStreetMap",
+    "pt": "Aluguel indicado no OpenStreetMap"
+  },
+  "Ambulancia SAMU": {
+    "en": "SAMU ambulance",
+    "pt": "Ambulância SAMU"
+  },
+  "Aprobación del cliente": {
+    "en": "Customer acceptance",
+    "pt": "Aceitação do cliente"
+  },
+  "Aseguradora": {
+    "en": "Insurer",
+    "pt": "Seguradora"
+  },
+  "Aun no hay solicitudes para mostrar.": {
+    "en": "There are no requests to display yet.",
+    "pt": "Ainda não há solicitações para mostrar."
+  },
+  "Auto": {
+    "en": "Car",
+    "pt": "Carro"
+  },
+  "Auto, moto y mototaxi": {
+    "en": "Car, motorcycle and mototaxi",
+    "pt": "Carro, moto e mototáxi"
+  },
+  "Automatic": {
+    "en": "Automatic",
+    "pt": "Automático"
+  },
+  "Automática": {
+    "en": "Automatic",
+    "pt": "Automática"
+  },
+  "Autos": {
+    "en": "Cars",
+    "pt": "Carros"
+  },
+  "Autos y motos": {
+    "en": "Cars and motorcycles",
+    "pt": "Carros e motos"
+  },
+  "Avisos de reserva": {
+    "en": "Reservation alerts",
+    "pt": "Avisos de reserva"
+  },
+  "Ayuda y soporte": {
+    "en": "Help and support",
+    "pt": "Ajuda e suporte"
+  },
+  "Año de vencimiento (AAAA)": {
+    "en": "Expiry year (YYYY)",
+    "pt": "Ano de validade (AAAA)"
+  },
+  "Bienvenido de nuevo": {
+    "en": "Welcome back",
+    "pt": "Boas-vindas de volta"
+  },
+  "Bomberos": {
+    "en": "Fire department",
+    "pt": "Bombeiros"
+  },
+  "Buscando empresas cercanas…": {
+    "en": "Finding nearby companies…",
+    "pt": "Buscando empresas próximas…"
+  },
+  "Buscar aquí": {
+    "en": "Search here",
+    "pt": "Buscar aqui"
+  },
+  "Buscar por nombre o dirección": {
+    "en": "Search by name or address",
+    "pt": "Buscar por nome ou endereço"
+  },
+  "Buscar una duda": {
+    "en": "Search for a question",
+    "pt": "Buscar uma dúvida"
+  },
+  "Búsqueda externa en OpenStreetMap": {
+    "en": "External search on OpenStreetMap",
+    "pt": "Busca externa no OpenStreetMap"
+  },
+  "CANALES DE ATENCIÓN": {
+    "en": "CONTACT CHANNELS",
+    "pt": "CANAIS DE ATENDIMENTO"
+  },
+  "COMPROBANTE DE SOLICITUD": {
+    "en": "REQUEST RECEIPT",
+    "pt": "COMPROVANTE DE SOLICITAÇÃO"
+  },
+  "Cada foto debe pesar como máximo 1 MB.": {
+    "en": "Each photo must be no larger than 1 MB.",
+    "pt": "Cada foto deve ter no máximo 1 MB."
+  },
+  "Cambiar contraseña": {
+    "en": "Change password",
+    "pt": "Alterar senha"
+  },
+  "Cambiar foto": {
+    "en": "Change photo",
+    "pt": "Alterar foto"
+  },
+  "Cancelación": {
+    "en": "Cancellation",
+    "pt": "Cancelamento"
+  },
+  "Cancelada": {
+    "en": "Cancelled",
+    "pt": "Cancelada"
+  },
+  "Cancelada por el cliente": {
+    "en": "Cancelled by customer",
+    "pt": "Cancelada pelo cliente"
+  },
+  "Cancelar": {
+    "en": "Cancel",
+    "pt": "Cancelar"
+  },
+  "Cancelar solicitud": {
+    "en": "Cancel request",
+    "pt": "Cancelar solicitação"
+  },
+  "Capacidad": {
+    "en": "Capacity",
+    "pt": "Capacidade"
+  },
+  "Capacidad por confirmar": {
+    "en": "Capacity to be confirmed",
+    "pt": "Capacidade a confirmar"
+  },
+  "Características": {
+    "en": "Features",
+    "pt": "Características"
+  },
+  "Cargos por reserva": {
+    "en": "Reservation charges",
+    "pt": "Encargos da reserva"
+  },
+  "Catálogo de empresas": {
+    "en": "Company catalog",
+    "pt": "Catálogo de empresas"
+  },
+  "Celular asociado": {
+    "en": "Linked phone number",
+    "pt": "Celular associado"
+  },
+  "Centro de ayuda": {
+    "en": "Help center",
+    "pt": "Central de ajuda"
+  },
+  "Cerrar": {
+    "en": "Close",
+    "pt": "Fechar"
+  },
+  "Cerrar aviso": {
+    "en": "Dismiss notice",
+    "pt": "Fechar aviso"
+  },
+  "Cerrar sesión": {
+    "en": "Sign out",
+    "pt": "Sair"
+  },
+  "Cierra y vuelve a abrir la aplicacion para reintentar.": {
+    "en": "Close and reopen the app to try again.",
+    "pt": "Feche e reabra o aplicativo para tentar novamente."
+  },
+  "Cilindrada": {
+    "en": "Engine capacity",
+    "pt": "Cilindrada"
+  },
+  "Claro": {
+    "en": "Light",
+    "pt": "Claro"
+  },
+  "Clase A · uso particular": {
+    "en": "Class A · private use",
+    "pt": "Classe A · uso particular"
+  },
+  "Clase y categoría": {
+    "en": "Class and category",
+    "pt": "Classe e categoria"
+  },
+  "Cliente": {
+    "en": "Customer",
+    "pt": "Cliente"
+  },
+  "Combustible": {
+    "en": "Fuel",
+    "pt": "Combustível"
+  },
+  "Completa este campo": {
+    "en": "Complete this field",
+    "pt": "Preencha este campo"
+  },
+  "Completa la dirección.": {
+    "en": "Enter the address.",
+    "pt": "Preencha o endereço."
+  },
+  "Completa la entidad emisora": {
+    "en": "Enter the issuing authority",
+    "pt": "Informe o órgão emissor"
+  },
+  "Completa la entidad emisora.": {
+    "en": "Enter the issuing authority.",
+    "pt": "Informe o órgão emissor."
+  },
+  "Completa las fechas de emisión y vencimiento.": {
+    "en": "Complete the issue and expiry dates.",
+    "pt": "Preencha as datas de emissão e validade."
+  },
+  "Completa tu nombre y país": {
+    "en": "Complete your name and country",
+    "pt": "Preencha seu nome e país"
+  },
+  "Completa tu perfil": {
+    "en": "Complete your profile",
+    "pt": "Complete seu perfil"
+  },
+  "Comprobante": {
+    "en": "Receipt",
+    "pt": "Comprovante"
+  },
+  "Comprobante de alquiler": {
+    "en": "Rental receipt",
+    "pt": "Comprovante de aluguel"
+  },
+  "Comprobante interno de la solicitud aceptada por el cliente. La disponibilidad y el pago deben coordinarse directamente con la empresa. Este documento no acredita pago ni es una factura tributaria.": {
+    "en": "Internal receipt for the request accepted by the customer. Confirm availability and payment directly with the company. This document is not proof of payment or a tax invoice.",
+    "pt": "Comprovante interno da solicitação aceita pelo cliente. Confirme a disponibilidade e o pagamento diretamente com a empresa. Este documento não comprova pagamento e não é uma nota fiscal."
+  },
+  "Comprueba las coordenadas del local. Se propone el punto seleccionado en el mapa.": {
+    "en": "Check the location coordinates. The selected map point is suggested.",
+    "pt": "Confira as coordenadas do local. O ponto selecionado no mapa é sugerido."
+  },
+  "Comprueba que la ruta se abra dentro de RentaApp.": {
+    "en": "Check that the route opens inside RentaApp.",
+    "pt": "Verifique se a rota abre dentro do RentaApp."
+  },
+  "Comprueba tu conexión a internet.": {
+    "en": "Check your internet connection.",
+    "pt": "Confira sua conexão com a internet."
+  },
+  "Condiciones del alquiler": {
+    "en": "Rental conditions",
+    "pt": "Condições do aluguel"
+  },
+  "Configuración": {
+    "en": "Settings",
+    "pt": "Configurações"
+  },
+  "Confirma con la empresa si acepta Visa y cómo realizar el pago.": {
+    "en": "Ask the company whether it accepts Visa and how to pay.",
+    "pt": "Confirme com a empresa se aceita Visa e como pagar."
+  },
+  "Confirma el recojo con la empresa": {
+    "en": "Confirm pickup with the company",
+    "pt": "Confirme a retirada com a empresa"
+  },
+  "Confirma el servicio de alquiler": {
+    "en": "Confirm the rental service",
+    "pt": "Confirme o serviço de aluguel"
+  },
+  "Confirmo estos datos y autorizo guardarlos en mi perfil local para coordinar mis reservas.": {
+    "en": "I confirm these details and authorize saving them in my local profile to coordinate my requests.",
+    "pt": "Confirmo estes dados e autorizo salvá-los no meu perfil local para coordenar minhas solicitações."
+  },
+  "Confirmé el alquiler con la empresa": {
+    "en": "I confirmed the rental with the company",
+    "pt": "Confirmei o aluguel com a empresa"
+  },
+  "Constancia interna - no tributaria": {
+    "en": "Internal receipt - not a tax invoice",
+    "pt": "Comprovante interno - não fiscal"
+  },
+  "Consulta el límite y el costo por kilómetro adicional.": {
+    "en": "Check the mileage limit and additional kilometer cost.",
+    "pt": "Consulte o limite e o valor do quilômetro adicional."
+  },
+  "Consulta solicitudes anteriores": {
+    "en": "View previous requests",
+    "pt": "Consulte solicitações anteriores"
+  },
+  "Consultar acompañante": {
+    "en": "Ask about an additional driver",
+    "pt": "Consultar acompanhante"
+  },
+  "Continuar": {
+    "en": "Continue",
+    "pt": "Continuar"
+  },
+  "Continuar con la reserva": {
+    "en": "Continue with reservation",
+    "pt": "Continuar com a reserva"
+  },
+  "Contraseña": {
+    "en": "Password",
+    "pt": "Senha"
+  },
+  "Coordenada inválida": {
+    "en": "Invalid coordinate",
+    "pt": "Coordenada inválida"
+  },
+  "Coordenada inválida.": {
+    "en": "Invalid coordinate.",
+    "pt": "Coordenada inválida."
+  },
+  "Coordina con la empresa la validación de la operación.": {
+    "en": "Arrange verification of the transaction with the company.",
+    "pt": "Combine a validação da operação com a empresa."
+  },
+  "Coordina el pago con tarjeta con la empresa.": {
+    "en": "Arrange card payment with the company.",
+    "pt": "Combine o pagamento com cartão com a empresa."
+  },
+  "Coordina el pago y el comprobante al recoger el vehículo.": {
+    "en": "Arrange payment and the receipt when picking up the vehicle.",
+    "pt": "Combine o pagamento e o comprovante ao retirar o veículo."
+  },
+  "Coordina la disponibilidad del vehículo y el importe con la empresa.": {
+    "en": "Confirm vehicle availability and the amount with the company.",
+    "pt": "Confirme a disponibilidade do veículo e o valor com a empresa."
+  },
+  "Coordinación": {
+    "en": "Coordination",
+    "pt": "Coordenação"
+  },
+  "Coordinar el pago": {
+    "en": "Arrange payment",
+    "pt": "Combinar o pagamento"
+  },
+  "Correo": {
+    "en": "Email",
+    "pt": "E-mail"
+  },
+  "Correo de acceso": {
+    "en": "Sign-in email",
+    "pt": "E-mail de acesso"
+  },
+  "Correo electrónico": {
+    "en": "Email address",
+    "pt": "E-mail"
+  },
+  "Cotización referencial": {
+    "en": "Reference quote",
+    "pt": "Cotação de referência"
+  },
+  "Cotización referencial. La empresa confirma disponibilidad, condiciones y precio final.": {
+    "en": "Reference quote. The company confirms availability, conditions and the final price.",
+    "pt": "Cotação de referência. A empresa confirma a disponibilidade, as condições e o preço final."
+  },
+  "Crea tu cuenta": {
+    "en": "Create your account",
+    "pt": "Crie sua conta"
+  },
+  "Crear cuenta": {
+    "en": "Create account",
+    "pt": "Criar conta"
+  },
+  "Cuenta": {
+    "en": "Account",
+    "pt": "Conta"
+  },
+  "Cuenta local": {
+    "en": "Local account",
+    "pt": "Conta local"
+  },
+  "Cámara": {
+    "en": "Camera",
+    "pt": "Câmera"
+  },
+  "Datos de billetera inválidos.": {
+    "en": "Invalid wallet details.",
+    "pt": "Dados de carteira inválidos."
+  },
+  "Datos de tarjeta inválidos.": {
+    "en": "Invalid card details.",
+    "pt": "Dados do cartão inválidos."
+  },
+  "Datos de tu licencia": {
+    "en": "Your license details",
+    "pt": "Dados da sua habilitação"
+  },
+  "Datos guardados en este dispositivo": {
+    "en": "Data saved on this device",
+    "pt": "Dados salvos neste dispositivo"
+  },
+  "Datos incompletos": {
+    "en": "Incomplete details",
+    "pt": "Dados incompletos"
+  },
+  "Datos personales": {
+    "en": "Personal details",
+    "pt": "Dados pessoais"
+  },
+  "Define WEB_PORTAL_URL con la dirección HTTPS de tu sitio. Los inicios de sesión y pagos deben usar dominios autorizados antes de habilitarse.": {
+    "en": "Set WEB_PORTAL_URL to your site's HTTPS address. Sign-in and payment must use authorized domains before being enabled.",
+    "pt": "Defina WEB_PORTAL_URL com o endereço HTTPS do seu site. Acesso e pagamentos devem usar domínios autorizados antes de serem habilitados."
+  },
+  "Demasiados intentos. Espera y vuelve a intentar.": {
+    "en": "Too many attempts. Wait and try again.",
+    "pt": "Muitas tentativas. Aguarde e tente novamente."
+  },
+  "Desactivado": {
+    "en": "Off",
+    "pt": "Desativado"
+  },
+  "Descargar o compartir PDF": {
+    "en": "Download or share PDF",
+    "pt": "Baixar ou compartilhar PDF"
+  },
+  "Descartar": {
+    "en": "Discard",
+    "pt": "Descartar"
+  },
+  "Desde": {
+    "en": "From",
+    "pt": "A partir de"
+  },
+  "Desde la aplicación de tu banco": {
+    "en": "From your bank app",
+    "pt": "Pelo aplicativo do seu banco"
+  },
+  "Después revisarás y aceptarás las condiciones y el importe. Tu solicitud se guardará al confirmar ese resumen.": {
+    "en": "You will review and accept the conditions and amount next. Your request is saved after confirming that summary.",
+    "pt": "Em seguida, você revisará e aceitará as condições e o valor. A solicitação será salva ao confirmar esse resumo."
+  },
+  "Detalle de vehiculo": {
+    "en": "Vehicle details",
+    "pt": "Detalhes do veículo"
+  },
+  "Detalle del vehículo": {
+    "en": "Vehicle details",
+    "pt": "Detalhes do veículo"
+  },
+  "Devolución": {
+    "en": "Return",
+    "pt": "Devolução"
+  },
+  "Dirección del local": {
+    "en": "Location address",
+    "pt": "Endereço do local"
+  },
+  "Dirección no registrada en OpenStreetMap": {
+    "en": "Address not listed on OpenStreetMap",
+    "pt": "Endereço não cadastrado no OpenStreetMap"
+  },
+  "Disponibilidad por confirmar": {
+    "en": "Availability to be confirmed",
+    "pt": "Disponibilidade a confirmar"
+  },
+  "Débito o crédito, con la empresa": {
+    "en": "Debit or credit, with the company",
+    "pt": "Débito ou crédito, com a empresa"
+  },
+  "Días de renta": {
+    "en": "Rental days",
+    "pt": "Dias de aluguel"
+  },
+  "EJEMPLO — reemplaza con condiciones verificadas de la aseguradora y la póliza.": {
+    "en": "EXAMPLE — replace with verified insurer and policy conditions.",
+    "pt": "EXEMPLO — substitua pelas condições verificadas da seguradora e da apólice."
+  },
+  "EJEMPLO — reemplaza con el procedimiento confirmado por la empresa.": {
+    "en": "EXAMPLE — replace with the procedure confirmed by the company.",
+    "pt": "EXEMPLO — substitua pelo procedimento confirmado pela empresa."
+  },
+  "EJEMPLO — reemplaza con información confirmada por la empresa.": {
+    "en": "EXAMPLE — replace with information confirmed by the company.",
+    "pt": "EXEMPLO — substitua por informações confirmadas pela empresa."
+  },
+  "Editar": {
+    "en": "Edit",
+    "pt": "Editar"
+  },
+  "Editar empresa": {
+    "en": "Edit company",
+    "pt": "Editar empresa"
+  },
+  "Editar licencia": {
+    "en": "Edit license",
+    "pt": "Editar habilitação"
+  },
+  "Editar perfil": {
+    "en": "Edit profile",
+    "pt": "Editar perfil"
+  },
+  "Efectivo": {
+    "en": "Cash",
+    "pt": "Dinheiro"
+  },
+  "Efectivo al recoger": {
+    "en": "Cash on pickup",
+    "pt": "Dinheiro na retirada"
+  },
+  "Efectivo no requiere datos de cuenta.": {
+    "en": "Cash does not require account details.",
+    "pt": "Dinheiro não exige dados de conta."
+  },
+  "El alquiler debe comenzar hoy o después y durar de 1 a 90 días.": {
+    "en": "The rental must start today or later and last from 1 to 90 days.",
+    "pt": "O aluguel deve começar hoje ou depois e durar de 1 a 90 dias."
+  },
+  "El alquiler debe durar de 1 a 90 días.": {
+    "en": "The rental must last from 1 to 90 days.",
+    "pt": "O aluguel deve durar de 1 a 90 dias."
+  },
+  "El celular debe tener 9 dígitos y comenzar con 9.": {
+    "en": "The phone number must have 9 digits and start with 9.",
+    "pt": "O celular deve ter 9 dígitos e começar com 9."
+  },
+  "El correo no es válido.": {
+    "en": "The email address is invalid.",
+    "pt": "O e-mail é inválido."
+  },
+  "El navegador no permite guardar la base local. Usa una ventana normal y habilita los datos del sitio.": {
+    "en": "This browser cannot save the local database. Use a regular window and allow site data.",
+    "pt": "O navegador não permite salvar a base local. Use uma janela normal e permita os dados do site."
+  },
+  "El pago y la disponibilidad deben confirmarse directamente con la empresa. La app no envía solicitudes de cobro ni verifica transferencias.": {
+    "en": "Confirm payment and availability directly with the company. The app does not send payment requests or verify transfers.",
+    "pt": "Confirme o pagamento e a disponibilidade diretamente com a empresa. O app não envia cobranças nem verifica transferências."
+  },
+  "El registro queda pendiente de revisión por la empresa.": {
+    "en": "The record is pending review by the company.",
+    "pt": "O registro está pendente de análise pela empresa."
+  },
+  "El servicio de locales envió una respuesta inválida. Inténtalo nuevamente.": {
+    "en": "The location service returned an invalid response. Please try again.",
+    "pt": "O serviço de locais retornou uma resposta inválida. Tente novamente."
+  },
+  "El servicio de locales está ocupado. Espera un momento y vuelve a buscar.": {
+    "en": "The location service is busy. Wait and search again.",
+    "pt": "O serviço de locais está ocupado. Aguarde e busque novamente."
+  },
+  "El servicio de locales no está disponible. Inténtalo nuevamente.": {
+    "en": "The location service is unavailable. Please try again.",
+    "pt": "O serviço de locais está indisponível. Tente novamente."
+  },
+  "El servicio de locales tardó demasiado. Vuelve a buscar o reduce el radio.": {
+    "en": "The location service took too long. Search again or reduce the radius.",
+    "pt": "O serviço de locais demorou demais. Busque novamente ou reduza o raio."
+  },
+  "El servicio no pudo completar la búsqueda. Prueba un radio menor.": {
+    "en": "The service could not complete the search. Try a smaller radius.",
+    "pt": "O serviço não conseguiu concluir a busca. Tente um raio menor."
+  },
+  "El vencimiento debe ser posterior a la emisión.": {
+    "en": "Expiry must be later than the issue date.",
+    "pt": "O vencimento deve ser posterior à emissão."
+  },
+  "Electric": {
+    "en": "Electric",
+    "pt": "Elétrico"
+  },
+  "Elegir método de pago": {
+    "en": "Choose payment method",
+    "pt": "Escolher forma de pagamento"
+  },
+  "Elegir punto de búsqueda": {
+    "en": "Choose search location",
+    "pt": "Escolher ponto de busca"
+  },
+  "Elige el local en el mapa al continuar.": {
+    "en": "Choose the location on the map to continue.",
+    "pt": "Escolha o local no mapa para continuar."
+  },
+  "Elige las fechas al ver el vehículo": {
+    "en": "Choose dates when viewing the vehicle",
+    "pt": "Escolha as datas ao ver o veículo"
+  },
+  "Elige tu forma de pago preferida.": {
+    "en": "Choose your preferred payment method.",
+    "pt": "Escolha sua forma de pagamento preferida."
+  },
+  "Elige tu vehículo y empieza a planear.": {
+    "en": "Choose your vehicle and start planning.",
+    "pt": "Escolha seu veículo e comece a planejar."
+  },
+  "Elige tu vehículo.\nDisfruta el recorrido.": {
+    "en": "Choose your vehicle.\nEnjoy the journey.",
+    "pt": "Escolha seu veículo.\nAproveite o trajeto."
+  },
+  "Elige una contraseña más segura.": {
+    "en": "Choose a stronger password.",
+    "pt": "Escolha uma senha mais segura."
+  },
+  "Elige una imagen de menos de 8 MB.": {
+    "en": "Choose an image smaller than 8 MB.",
+    "pt": "Escolha uma imagem de menos de 8 MB."
+  },
+  "Elige una imagen que te represente": {
+    "en": "Choose an image that represents you",
+    "pt": "Escolha uma imagem que represente você"
+  },
+  "Elige una ubicación y un tipo de vehículo válidos.": {
+    "en": "Choose a valid location and vehicle type.",
+    "pt": "Escolha uma localização e um tipo de veículo válidos."
+  },
+  "Eliminar": {
+    "en": "Delete",
+    "pt": "Excluir"
+  },
+  "Eliminar empresa": {
+    "en": "Delete company",
+    "pt": "Excluir empresa"
+  },
+  "Eliminar foto": {
+    "en": "Remove photo",
+    "pt": "Excluir foto"
+  },
+  "Eliminar licencia": {
+    "en": "Delete license",
+    "pt": "Excluir habilitação"
+  },
+  "Eliminar método": {
+    "en": "Delete method",
+    "pt": "Excluir método"
+  },
+  "Eléctrico": {
+    "en": "Electric",
+    "pt": "Elétrico"
+  },
+  "Emergencia": {
+    "en": "Emergency",
+    "pt": "Emergência"
+  },
+  "Emergencias y centro de ayuda": {
+    "en": "Emergencies and help center",
+    "pt": "Emergências e central de ajuda"
+  },
+  "Empieza a planear tu próximo recorrido.": {
+    "en": "Start planning your next journey.",
+    "pt": "Comece a planejar seu próximo trajeto."
+  },
+  "Empresa": {
+    "en": "Company",
+    "pt": "Empresa"
+  },
+  "Empresa de recojo": {
+    "en": "Pickup company",
+    "pt": "Empresa de retirada"
+  },
+  "Empresa guardada en tu catálogo.": {
+    "en": "Company saved in your catalog.",
+    "pt": "Empresa salva no seu catálogo."
+  },
+  "Empresa y recojo": {
+    "en": "Company and pickup",
+    "pt": "Empresa e retirada"
+  },
+  "En el local, al recoger el vehículo": {
+    "en": "At the location, on vehicle pickup",
+    "pt": "No local, ao retirar o veículo"
+  },
+  "Encuentra tu empresa de recojo": {
+    "en": "Find your pickup company",
+    "pt": "Encontre sua empresa de retirada"
+  },
+  "Encuentra tu próximo viaje": {
+    "en": "Find your next journey",
+    "pt": "Encontre sua próxima viagem"
+  },
+  "Entidad emisora": {
+    "en": "Issuing authority",
+    "pt": "Órgão emissor"
+  },
+  "Entra a Reservas y usa Cancelar solicitud. Solo se pueden cancelar solicitudes pendientes que todavía no hayan sido aceptadas.": {
+    "en": "Open Reservations and use Cancel request. Only pending requests that have not been accepted can be cancelled.",
+    "pt": "Abra Reservas e use Cancelar solicitação. Só é possível cancelar solicitações pendentes que ainda não foram aceitas."
+  },
+  "Escribe al menos 4 caracteres.": {
+    "en": "Enter at least 4 characters.",
+    "pt": "Digite pelo menos 4 caracteres."
+  },
+  "Escribe el nombre del titular.": {
+    "en": "Enter the cardholder name.",
+    "pt": "Informe o nome do titular."
+  },
+  "Escribe el nombre real de la empresa": {
+    "en": "Enter the company's real name",
+    "pt": "Informe o nome real da empresa"
+  },
+  "Escribe el nombre real de la empresa.": {
+    "en": "Enter the company's real name.",
+    "pt": "Informe o nome real da empresa."
+  },
+  "Escribe el nombre y país del cliente.": {
+    "en": "Enter the customer's name and country.",
+    "pt": "Informe o nome e o país do cliente."
+  },
+  "Escribe el número de licencia, entre 4 y 40 caracteres.": {
+    "en": "Enter the license number, between 4 and 40 characters.",
+    "pt": "Informe o número da habilitação, entre 4 e 40 caracteres."
+  },
+  "Escribe la dirección completa del local.": {
+    "en": "Enter the full location address.",
+    "pt": "Informe o endereço completo do local."
+  },
+  "Escribe la dirección del local": {
+    "en": "Enter the location address",
+    "pt": "Informe o endereço do local"
+  },
+  "Escribe tu nombre completo.": {
+    "en": "Enter your full name.",
+    "pt": "Informe seu nome completo."
+  },
+  "Escribe un correo válido.": {
+    "en": "Enter a valid email address.",
+    "pt": "Informe um e-mail válido."
+  },
+  "Escribe un nombre de empresa de 3 a 120 caracteres.": {
+    "en": "Enter a company name between 3 and 120 characters.",
+    "pt": "Informe um nome de empresa de 3 a 120 caracteres."
+  },
+  "Escribe un nombre y país válidos.": {
+    "en": "Enter a valid name and country.",
+    "pt": "Informe um nome e um país válidos."
+  },
+  "Escribe una descripción válida para el reporte.": {
+    "en": "Enter a valid report description.",
+    "pt": "Informe uma descrição válida para o relato."
+  },
+  "Ese correo ya está registrado. Inicia sesión.": {
+    "en": "This email is already registered. Sign in.",
+    "pt": "Este e-mail já está cadastrado. Entre na conta."
+  },
+  "Español": {
+    "en": "Español",
+    "pt": "Español"
+  },
+  "Esta constancia no acredita pago ni sustituye la confirmación empresarial o una factura tributaria. Consulta el estado actualizado en la app. Los adicionales indicados por confirmar requieren una nueva aceptación si modifican el total.": {
+    "en": "This receipt does not prove payment or replace company confirmation or a tax invoice. Check the current status in the app. Unconfirmed extras need new acceptance if they change the total.",
+    "pt": "Este comprovante não confirma pagamento nem substitui a confirmação da empresa ou uma nota fiscal. Consulte o estado atual no app. Adicionais a confirmar exigem nova aceitação se alterarem o total."
+  },
+  "Esta licencia ya está registrada. Puedes editarla; una B-IIc sirve también para Moto.": {
+    "en": "This license is already registered. You can edit it; B-IIc also covers motorcycles.",
+    "pt": "Esta habilitação já está registrada. Você pode editá-la; B-IIc também serve para moto."
+  },
+  "Esta sede pertenece al catálogo publicado. Registra un local propio para modificar sus datos.": {
+    "en": "This location belongs to the published catalog. Add your own location to edit its details.",
+    "pt": "Esta sede pertence ao catálogo publicado. Cadastre um local próprio para alterar seus dados."
+  },
+  "Esta solicitud está cancelada. Coordina cualquier consulta sobre pagos directamente con la empresa.": {
+    "en": "This request is cancelled. Contact the company directly with any payment questions.",
+    "pt": "Esta solicitação está cancelada. Consulte a empresa diretamente sobre pagamentos."
+  },
+  "Estado de la solicitud": {
+    "en": "Request status",
+    "pt": "Estado da solicitação"
+  },
+  "Este local ya está registrado en tu catálogo. Edítalo para actualizar sus datos.": {
+    "en": "This location is already in your catalog. Edit it to update its details.",
+    "pt": "Este local já está no seu catálogo. Edite-o para atualizar os dados."
+  },
+  "Este mismo documento aparece en Moto y Mototaxi.": {
+    "en": "This same document appears under Motorcycle and Mototaxi.",
+    "pt": "Este mesmo documento aparece em Moto e Mototáxi."
+  },
+  "Este vehículo corresponde a otra sede.": {
+    "en": "This vehicle belongs to a different location.",
+    "pt": "Este veículo pertence a outra sede."
+  },
+  "Explorar OSM": {
+    "en": "Explore OSM",
+    "pt": "Explorar OSM"
+  },
+  "Falta configurar el portal": {
+    "en": "Portal setup required",
+    "pt": "Falta configurar o portal"
+  },
+  "Favoritos": {
+    "en": "Favorites",
+    "pt": "Favoritos"
+  },
+  "Favoritos, solicitudes, perfil, tema y tarifas se guardan en este dispositivo. No se sincronizan con otros dispositivos.": {
+    "en": "Favorites, requests, profile, theme and rates are saved on this device. They are not synced to other devices.",
+    "pt": "Favoritos, solicitações, perfil, tema e tarifas ficam neste dispositivo. Não são sincronizados com outros dispositivos."
+  },
+  "Fecha de emisión": {
+    "en": "Issue date",
+    "pt": "Data de emissão"
+  },
+  "Fecha de entrega": {
+    "en": "Return date",
+    "pt": "Data de devolução"
+  },
+  "Fecha de salida": {
+    "en": "Pickup date",
+    "pt": "Data de retirada"
+  },
+  "Fecha de vencimiento": {
+    "en": "Expiry date",
+    "pt": "Data de validade"
+  },
+  "Fechas": {
+    "en": "Dates",
+    "pt": "Datas"
+  },
+  "Finalizada": {
+    "en": "Ended",
+    "pt": "Finalizada"
+  },
+  "Forma de pago": {
+    "en": "Payment method",
+    "pt": "Forma de pagamento"
+  },
+  "Galería": {
+    "en": "Gallery",
+    "pt": "Galeria"
+  },
+  "Gasolina": {
+    "en": "Gasoline",
+    "pt": "Gasolina"
+  },
+  "Gasoline": {
+    "en": "Gasoline",
+    "pt": "Gasolina"
+  },
+  "Guarda autos o motos con el corazon para verlos aqui.": {
+    "en": "Save cars or motorcycles with the heart to see them here.",
+    "pt": "Salve carros ou motos com o coração para vê-los aqui."
+  },
+  "Guarda una referencia de tu Visa. Introduce solo los últimos cuatro dígitos, nunca el número completo ni el CVV.": {
+    "en": "Save a reference to your Visa. Enter only the last four digits, never the full number or CVV.",
+    "pt": "Salve uma referência da sua Visa. Informe apenas os quatro últimos dígitos, nunca o número completo ou o CVV."
+  },
+  "Guardadas en este dispositivo": {
+    "en": "Saved on this device",
+    "pt": "Salvas neste dispositivo"
+  },
+  "Guardadas en tu cuenta": {
+    "en": "Saved in your account",
+    "pt": "Salvas na sua conta"
+  },
+  "Guardar cambios": {
+    "en": "Save changes",
+    "pt": "Salvar alterações"
+  },
+  "Guardar cargos": {
+    "en": "Save charges",
+    "pt": "Salvar encargos"
+  },
+  "Guardar empresa": {
+    "en": "Save company",
+    "pt": "Salvar empresa"
+  },
+  "Guardar fechas": {
+    "en": "Save dates",
+    "pt": "Salvar datas"
+  },
+  "Guardar licencia": {
+    "en": "Save license",
+    "pt": "Salvar habilitação"
+  },
+  "Guardar método": {
+    "en": "Save method",
+    "pt": "Salvar método"
+  },
+  "Guardar perfil": {
+    "en": "Save profile",
+    "pt": "Salvar perfil"
+  },
+  "Guardar preferencia": {
+    "en": "Save preference",
+    "pt": "Salvar preferência"
+  },
+  "Guardarás una preferencia para tus próximas solicitudes. Puedes cambiarla antes de reservar.": {
+    "en": "You will save a preference for future requests. You can change it before booking.",
+    "pt": "Você salvará uma preferência para próximas solicitações. Poderá alterá-la antes de reservar."
+  },
+  "Habilita efectivo para coordinar el pago al recoger el vehículo. No requiere datos bancarios.": {
+    "en": "Enable cash to arrange payment on pickup. No bank details are required.",
+    "pt": "Ative dinheiro para combinar o pagamento na retirada. Não exige dados bancários."
+  },
+  "Hasta": {
+    "en": "To",
+    "pt": "Até"
+  },
+  "He confirmado con la empresa": {
+    "en": "I confirmed with the company",
+    "pt": "Confirmei com a empresa"
+  },
+  "He confirmado el local y su ubicación con la empresa. Registrar estos datos no confirma la reserva.": {
+    "en": "I confirmed the location and its coordinates with the company. Saving these details does not confirm the reservation.",
+    "pt": "Confirmei o local e sua localização com a empresa. Salvar estes dados não confirma a reserva."
+  },
+  "He confirmado la ubicación y el servicio de alquiler con la empresa. Esto no confirma una reserva.": {
+    "en": "I confirmed the location and rental service with the company. This does not confirm a reservation.",
+    "pt": "Confirmei a localização e o aluguel com a empresa. Isso não confirma uma reserva."
+  },
+  "He revisado y acepto el importe estimado mostrado. Los conceptos indicados como por confirmar no están incluidos y requerirán mi aceptación si cambian el total.": {
+    "en": "I have reviewed and accept the estimated amount shown. Items marked to be confirmed are not included and will need my acceptance if they change the total.",
+    "pt": "Revisei e aceito o valor estimado mostrado. Itens a confirmar não estão incluídos e exigirão minha aceitação se alterarem o total."
+  },
+  "He revisado y acepto el importe estimado, incluidos la tarifa, el seguro y la tasa de servicio mostrados.": {
+    "en": "I have reviewed and accept the estimated amount, including the displayed rate, insurance and service fee.",
+    "pt": "Revisei e aceito o valor estimado, incluindo a tarifa, o seguro e a taxa de serviço mostrados."
+  },
+  "Historial": {
+    "en": "History",
+    "pt": "Histórico"
+  },
+  "Historial de reservas": {
+    "en": "Reservation history",
+    "pt": "Histórico de reservas"
+  },
+  "Hola": {
+    "en": "Hello",
+    "pt": "Olá"
+  },
+  "Idioma": {
+    "en": "Language",
+    "pt": "Idioma"
+  },
+  "Importe en dólares. Para pagar en soles por Yape o Plin, acuerda antes la conversión con la empresa.": {
+    "en": "Amount in US dollars. Before paying in soles with Yape or Plin, agree on conversion with the company.",
+    "pt": "Valor em dólares. Antes de pagar em soles com Yape ou Plin, combine a conversão com a empresa."
+  },
+  "Importe referencial sujeto a confirmación de la empresa. No se realiza un cobro ni una retención de garantía desde esta app.": {
+    "en": "Reference amount subject to company confirmation. This app does not charge you or place a security hold.",
+    "pt": "Valor de referência sujeito à confirmação da empresa. Este app não cobra nem bloqueia caução."
+  },
+  "Importes de demostración en soles. Se suman una vez al total; no representan precios aprobados por una empresa.": {
+    "en": "Demo charges in soles. Added once to the total; these are not prices approved by a company.",
+    "pt": "Encargos de demonstração em soles. Somados uma vez ao total; não são preços aprovados por uma empresa."
+  },
+  "Indica la entidad emisora.": {
+    "en": "Enter the issuing authority.",
+    "pt": "Informe o órgão emissor."
+  },
+  "Indica tu país.": {
+    "en": "Select your country.",
+    "pt": "Selecione seu país."
+  },
+  "Ingresa cargos válidos de cero o más.": {
+    "en": "Enter valid charges of zero or more.",
+    "pt": "Informe encargos válidos iguais ou superiores a zero."
+  },
+  "Ingresa y continúa tu viaje": {
+    "en": "Sign in and continue your journey",
+    "pt": "Entre e continue sua viagem"
+  },
+  "Ingresar empresa de recojo": {
+    "en": "Enter pickup company",
+    "pt": "Informar empresa de retirada"
+  },
+  "Iniciar sesión": {
+    "en": "Sign in",
+    "pt": "Entrar"
+  },
+  "Inicio": {
+    "en": "Home",
+    "pt": "Início"
+  },
+  "Introduce solo los últimos 4 dígitos.": {
+    "en": "Enter only the last 4 digits.",
+    "pt": "Informe apenas os últimos 4 dígitos."
+  },
+  "Introduce tu correo para recuperar la contraseña.": {
+    "en": "Enter your email to reset your password.",
+    "pt": "Informe seu e-mail para recuperar a senha."
+  },
+  "Introduce tu nombre": {
+    "en": "Enter your name",
+    "pt": "Informe seu nome"
+  },
+  "Introduce un correo válido": {
+    "en": "Enter a valid email address",
+    "pt": "Informe um e-mail válido"
+  },
+  "Kilometraje": {
+    "en": "Mileage",
+    "pt": "Quilometragem"
+  },
+  "La app no atiende ni inicia llamadas. Verifica los números y la disponibilidad del servicio en fuentes oficiales.": {
+    "en": "The app does not handle or make calls. Check numbers and service availability with official sources.",
+    "pt": "O app não atende nem inicia chamadas. Verifique números e disponibilidade em fontes oficiais."
+  },
+  "La app registra tu elección. No solicita número de tarjeta, CVV, claves bancarias ni códigos de aprobación.": {
+    "en": "The app records your choice. It does not ask for a card number, CVV, bank passwords or approval codes.",
+    "pt": "O app registra sua escolha. Não pede número do cartão, CVV, senhas bancárias ou códigos de aprovação."
+  },
+  "La búsqueda de empresas necesita Internet. Tus datos guardados siguen disponibles.": {
+    "en": "Finding companies requires internet. Your saved data remains available.",
+    "pt": "A busca de empresas precisa de internet. Seus dados salvos continuam disponíveis."
+  },
+  "La cuenta cambió en otro equipo. Actualiza los datos y vuelve a realizar la operación.": {
+    "en": "Your account changed on another device. Refresh your data and try again.",
+    "pt": "Sua conta mudou em outro dispositivo. Atualize os dados e tente novamente."
+  },
+  "La cuenta debe aceptar el resumen antes de confirmar.": {
+    "en": "You must accept the summary before confirming.",
+    "pt": "Você deve aceitar o resumo antes de confirmar."
+  },
+  "La emisión no puede ser posterior a hoy.": {
+    "en": "The issue date cannot be later than today.",
+    "pt": "A emissão não pode ser posterior a hoje."
+  },
+  "La empresa debe confirmar cobertura y deducible.": {
+    "en": "The company must confirm coverage and the deductible.",
+    "pt": "A empresa deve confirmar a cobertura e a franquia."
+  },
+  "La empresa no pertenece a tu catálogo o ya fue eliminada.": {
+    "en": "The company is not in your catalog or has been removed.",
+    "pt": "A empresa não está no seu catálogo ou foi excluída."
+  },
+  "La fecha de vencimiento debe ser posterior a la emisión.": {
+    "en": "The expiry date must be after the issue date.",
+    "pt": "A validade deve ser posterior à emissão."
+  },
+  "La foto de perfil no es válida.": {
+    "en": "The profile photo is invalid.",
+    "pt": "A foto de perfil é inválida."
+  },
+  "La foto es demasiado grande.": {
+    "en": "The photo is too large.",
+    "pt": "A foto é muito grande."
+  },
+  "La imagen no es compatible o es demasiado grande.": {
+    "en": "The image is unsupported or too large.",
+    "pt": "A imagem é incompatível ou muito grande."
+  },
+  "La licencia no pertenece a esta identidad.": {
+    "en": "The license does not belong to this identity.",
+    "pt": "A habilitação não pertence a esta identidade."
+  },
+  "La licencia pertenece a otra identidad.": {
+    "en": "The license belongs to another identity.",
+    "pt": "A habilitação pertence a outra identidade."
+  },
+  "La licencia ya no está disponible.": {
+    "en": "The license is no longer available.",
+    "pt": "A habilitação não está mais disponível."
+  },
+  "La sede no está registrada en tu catálogo.": {
+    "en": "The location is not registered in your catalog.",
+    "pt": "A sede não está cadastrada no seu catálogo."
+  },
+  "La sede publicada está vinculada a vehículos y no puede eliminarse.": {
+    "en": "This published location is linked to vehicles and cannot be removed.",
+    "pt": "Esta sede publicada está vinculada a veículos e não pode ser excluída."
+  },
+  "La solicitud ya no está pendiente.": {
+    "en": "The request is no longer pending.",
+    "pt": "A solicitação não está mais pendente."
+  },
+  "La tarjeta está vencida o la fecha no es válida.": {
+    "en": "The card has expired or its expiry date is invalid.",
+    "pt": "O cartão venceu ou a data é inválida."
+  },
+  "La tarjeta se registra como referencia con sus últimos cuatro dígitos. No queda habilitada para cobros automáticos. Las billeteras son declaradas por ti; la app no verifica su titularidad.": {
+    "en": "The card is saved as a reference using its last four digits. It cannot be charged automatically. Wallet details are declared by you; the app does not verify ownership.",
+    "pt": "O cartão é salvo como referência pelos últimos quatro dígitos. Não permite cobranças automáticas. As carteiras são declaradas por você; o app não verifica a titularidade."
+  },
+  "Las restricciones admiten hasta 500 caracteres.": {
+    "en": "Restrictions may contain up to 500 characters.",
+    "pt": "As restrições permitem até 500 caracteres."
+  },
+  "Las solicitudes anteriores conservarán la referencia registrada. El método dejará de ofrecerse para nuevas reservas.": {
+    "en": "Previous requests will keep the saved reference. This method will no longer be offered for new reservations.",
+    "pt": "Solicitações anteriores manterão a referência salva. O método não será mais oferecido para novas reservas."
+  },
+  "Latitud": {
+    "en": "Latitude",
+    "pt": "Latitude"
+  },
+  "Licencia de conducir": {
+    "en": "Driver's license",
+    "pt": "Habilitação"
+  },
+  "Licencia declarada": {
+    "en": "Declared license",
+    "pt": "Habilitação declarada"
+  },
+  "Listo": {
+    "en": "Done",
+    "pt": "Concluído"
+  },
+  "Local": {
+    "en": "Location",
+    "pt": "Local"
+  },
+  "Local de recojo": {
+    "en": "Pickup location",
+    "pt": "Local de retirada"
+  },
+  "Local ingresado por el cliente": {
+    "en": "Location entered by customer",
+    "pt": "Local informado pelo cliente"
+  },
+  "Locales guardados en este dispositivo para tu cuenta. Confirma el servicio de alquiler directamente con la empresa.": {
+    "en": "Locations saved on this device for your account. Confirm the rental service directly with the company.",
+    "pt": "Locais salvos neste dispositivo para sua conta. Confirme o aluguel diretamente com a empresa."
+  },
+  "Longitud": {
+    "en": "Longitude",
+    "pt": "Longitude"
+  },
+  "Los cambios guardados en la nube pertenecen a esta cuenta. Se conservará una copia local en este dispositivo.": {
+    "en": "Cloud changes belong to this account. A local copy will remain on this device.",
+    "pt": "Os dados salvos na nuvem pertencem a esta conta. Uma cópia local permanecerá neste dispositivo."
+  },
+  "Los cargos no pueden ser negativos.": {
+    "en": "Charges cannot be negative.",
+    "pt": "Os encargos não podem ser negativos."
+  },
+  "Los datos de la solicitud cambiaron. Revisa y acepta nuevamente el resumen.": {
+    "en": "The request details changed. Review and accept the summary again.",
+    "pt": "Os dados da solicitação mudaram. Revise e aceite o resumo novamente."
+  },
+  "Los datos del local cambiaron. Vuelve a seleccionarlo.": {
+    "en": "The location details changed. Select it again.",
+    "pt": "Os dados do local mudaram. Selecione-o novamente."
+  },
+  "MI CUENTA": {
+    "en": "MY ACCOUNT",
+    "pt": "MINHA CONTA"
+  },
+  "Manual": {
+    "en": "Manual",
+    "pt": "Manual"
+  },
+  "Mapa": {
+    "en": "Map",
+    "pt": "Mapa"
+  },
+  "Mes de vencimiento (MM)": {
+    "en": "Expiry month (MM)",
+    "pt": "Mês de validade (MM)"
+  },
+  "Mi catálogo": {
+    "en": "My catalog",
+    "pt": "Meu catálogo"
+  },
+  "Mi catálogo de empresas": {
+    "en": "My company catalog",
+    "pt": "Meu catálogo de empresas"
+  },
+  "Mi cuenta": {
+    "en": "My account",
+    "pt": "Minha conta"
+  },
+  "Mi perfil": {
+    "en": "My profile",
+    "pt": "Meu perfil"
+  },
+  "Mis licencias": {
+    "en": "My licenses",
+    "pt": "Minhas habilitações"
+  },
+  "Mis métodos de pago": {
+    "en": "My payment methods",
+    "pt": "Minhas formas de pagamento"
+  },
+  "Modo oscuro": {
+    "en": "Dark mode",
+    "pt": "Modo escuro"
+  },
+  "Mostrar contraseña": {
+    "en": "Show password",
+    "pt": "Mostrar senha"
+  },
+  "Moto": {
+    "en": "Motorcycle",
+    "pt": "Moto"
+  },
+  "Motos": {
+    "en": "Motorcycles",
+    "pt": "Motos"
+  },
+  "Mototaxi": {
+    "en": "Mototaxi",
+    "pt": "Mototáxi"
+  },
+  "Municipalidad provincial emisora": {
+    "en": "Issuing provincial municipality",
+    "pt": "Município emissor"
+  },
+  "Método": {
+    "en": "Method",
+    "pt": "Método"
+  },
+  "Método de pago": {
+    "en": "Payment method",
+    "pt": "Forma de pagamento"
+  },
+  "Método preferido": {
+    "en": "Preferred method",
+    "pt": "Método preferido"
+  },
+  "Métodos de pago": {
+    "en": "Payment methods",
+    "pt": "Formas de pagamento"
+  },
+  "No cubre todas las fechas del alquiler.": {
+    "en": "Does not cover all rental dates.",
+    "pt": "Não cobre todas as datas do aluguel."
+  },
+  "No encontramos vehiculos con esos filtros.": {
+    "en": "No vehicles match those filters.",
+    "pt": "Não encontramos veículos com esses filtros."
+  },
+  "No hay canales de atención configurados. Esta app no ofrece respuesta de una empresa.": {
+    "en": "No support channels are configured. This app does not provide a company's customer service.",
+    "pt": "Não há canais de atendimento configurados. Este app não oferece atendimento de uma empresa."
+  },
+  "No hay empresas de este tipo dentro del radio. Amplía la zona o abre Mi catálogo.": {
+    "en": "There are no companies of this type in the radius. Expand the area or open My catalog.",
+    "pt": "Não há empresas desse tipo no raio. Amplie a área ou abra Meu catálogo."
+  },
+  "No hay empresas para mostrar. Registra un local real para comenzar.": {
+    "en": "No companies to display. Register a real location to get started.",
+    "pt": "Não há empresas para mostrar. Cadastre um local real para começar."
+  },
+  "No se encontraron locales externos. Puedes usar tu catálogo sin depender de esta búsqueda.": {
+    "en": "No external locations found. You can use your catalog without this search.",
+    "pt": "Nenhum local externo encontrado. Você pode usar seu catálogo sem esta busca."
+  },
+  "No se pudieron cargar las licencias. Inténtalo de nuevo.": {
+    "en": "Could not load licenses. Try again.",
+    "pt": "Não foi possível carregar as habilitações. Tente novamente."
+  },
+  "No se pudieron cargar los datos": {
+    "en": "Could not load data",
+    "pt": "Não foi possível carregar os dados"
+  },
+  "No se pudieron leer las reservas del almacenamiento de este dispositivo. Vuelve a intentarlo.": {
+    "en": "Could not read reservations from this device. Try again.",
+    "pt": "Não foi possível ler as reservas deste dispositivo. Tente novamente."
+  },
+  "No se pudieron leer tus métodos de pago.": {
+    "en": "Could not read your payment methods.",
+    "pt": "Não foi possível ler suas formas de pagamento."
+  },
+  "No se pudo abrir el portal.": {
+    "en": "Could not open the portal.",
+    "pt": "Não foi possível abrir o portal."
+  },
+  "No se pudo abrir la foto. Comprueba el permiso de cámara o elige otra imagen.": {
+    "en": "Could not open the photo. Check camera permission or choose another image.",
+    "pt": "Não foi possível abrir a foto. Confira a permissão da câmera ou escolha outra imagem."
+  },
+  "No se pudo acceder. Revisa el correo y la contraseña.": {
+    "en": "Could not sign in. Check your email and password.",
+    "pt": "Não foi possível entrar. Confira seu e-mail e sua senha."
+  },
+  "No se pudo actualizar la búsqueda. Mostramos los locales guardados anteriormente.": {
+    "en": "Could not refresh the search. Showing previously saved locations.",
+    "pt": "Não foi possível atualizar a busca. Mostrando os locais salvos anteriormente."
+  },
+  "No se pudo buscar locales. Inténtalo nuevamente; no hay resultados guardados para esta zona.": {
+    "en": "Could not find locations. Try again; there are no saved results for this area.",
+    "pt": "Não foi possível buscar locais. Tente novamente; não há resultados salvos para esta área."
+  },
+  "No se pudo buscar locales. Revisa tu conexión.": {
+    "en": "Could not find locations. Check your connection.",
+    "pt": "Não foi possível buscar locais. Confira sua conexão."
+  },
+  "No se pudo buscar. Revisa la conexión e inténtalo de nuevo.": {
+    "en": "Could not search. Check your connection and try again.",
+    "pt": "Não foi possível buscar. Confira a conexão e tente novamente."
+  },
+  "No se pudo cargar el portal. Revisa tu conexión e inténtalo de nuevo.": {
+    "en": "Could not load the portal. Check your connection and try again.",
+    "pt": "Não foi possível carregar o portal. Confira a conexão e tente novamente."
+  },
+  "No se pudo cerrar sesión. Inténtalo otra vez.": {
+    "en": "Could not sign out. Try again.",
+    "pt": "Não foi possível sair. Tente novamente."
+  },
+  "No se pudo completar la operación. Inténtalo de nuevo.": {
+    "en": "Could not complete the operation. Try again.",
+    "pt": "Não foi possível concluir a operação. Tente novamente."
+  },
+  "No se pudo conectar al servicio de locales. Revisa Wi-Fi o datos móviles y vuelve a buscar.": {
+    "en": "Could not connect to the location service. Check Wi-Fi or mobile data and search again.",
+    "pt": "Não foi possível conectar ao serviço de locais. Confira o Wi-Fi ou os dados móveis e busque novamente."
+  },
+  "No se pudo continuar. Inténtalo de nuevo.": {
+    "en": "Could not continue. Try again.",
+    "pt": "Não foi possível continuar. Tente novamente."
+  },
+  "No se pudo eliminar la empresa.": {
+    "en": "Could not delete the company.",
+    "pt": "Não foi possível excluir a empresa."
+  },
+  "No se pudo enviar el correo. Revisa tu conexión.": {
+    "en": "Could not send the email. Check your connection.",
+    "pt": "Não foi possível enviar o e-mail. Confira sua conexão."
+  },
+  "No se pudo exportar el PDF. Inténtalo nuevamente.": {
+    "en": "Could not export the PDF. Try again.",
+    "pt": "Não foi possível exportar o PDF. Tente novamente."
+  },
+  "No se pudo guardar el cambio. Inténtalo nuevamente.": {
+    "en": "Could not save the change. Try again.",
+    "pt": "Não foi possível salvar a alteração. Tente novamente."
+  },
+  "No se pudo guardar la empresa. Inténtalo de nuevo.": {
+    "en": "Could not save the company. Try again.",
+    "pt": "Não foi possível salvar a empresa. Tente novamente."
+  },
+  "No se pudo guardar. Revisa la conexión y vuelve a intentarlo.": {
+    "en": "Could not save. Check your connection and try again.",
+    "pt": "Não foi possível salvar. Confira a conexão e tente novamente."
+  },
+  "No se pudo guardar. Vuelve a intentarlo.": {
+    "en": "Could not save. Try again.",
+    "pt": "Não foi possível salvar. Tente novamente."
+  },
+  "No se pudo leer el catálogo. Vuelve a intentarlo.": {
+    "en": "Could not read the catalog. Try again.",
+    "pt": "Não foi possível ler o catálogo. Tente novamente."
+  },
+  "No se pudo leer la imagen.": {
+    "en": "Could not read the image.",
+    "pt": "Não foi possível ler a imagem."
+  },
+  "No se pudo obtener tu ubicación. Puedes mover el mapa o escribir coordenadas.": {
+    "en": "Could not get your location. You can move the map or enter coordinates.",
+    "pt": "Não foi possível obter sua localização. Você pode mover o mapa ou informar as coordenadas."
+  },
+  "No se pudo preparar la copia de tu cuenta.": {
+    "en": "Could not prepare your account copy.",
+    "pt": "Não foi possível preparar a cópia da sua conta."
+  },
+  "No se pudo preparar tu cuenta. Comprueba la conexión y la configuración de Firestore.": {
+    "en": "Could not prepare your account. Check your connection and Firestore settings.",
+    "pt": "Não foi possível preparar sua conta. Confira a conexão e a configuração do Firestore."
+  },
+  "No se pudo sincronizar. Revisa internet y los permisos de Firestore.": {
+    "en": "Could not sync. Check your internet connection and Firestore permissions.",
+    "pt": "Não foi possível sincronizar. Confira a internet e as permissões do Firestore."
+  },
+  "No tienes métodos vigentes registrados. Agrégalos desde Perfil → Métodos de pago.": {
+    "en": "You have no valid payment methods registered. Add them in Profile → Payment methods.",
+    "pt": "Você não tem métodos válidos cadastrados. Adicione em Perfil → Formas de pagamento."
+  },
+  "Nombre completo": {
+    "en": "Full name",
+    "pt": "Nome completo"
+  },
+  "Nombre de la empresa": {
+    "en": "Company name",
+    "pt": "Nome da empresa"
+  },
+  "Nombre del titular": {
+    "en": "Cardholder name",
+    "pt": "Nome do titular"
+  },
+  "Notificaciones": {
+    "en": "Notifications",
+    "pt": "Notificações"
+  },
+  "Número de licencia": {
+    "en": "License number",
+    "pt": "Número da habilitação"
+  },
+  "Número o QR oficial del negocio": {
+    "en": "Company's official number or QR",
+    "pt": "Número ou QR oficial da empresa"
+  },
+  "Números de emergencia": {
+    "en": "Emergency numbers",
+    "pt": "Números de emergência"
+  },
+  "Ocultar contraseña": {
+    "en": "Hide password",
+    "pt": "Ocultar senha"
+  },
+  "Oscuro": {
+    "en": "Dark",
+    "pt": "Escuro"
+  },
+  "Paga en su terminal o en el enlace oficial que te proporcione.": {
+    "en": "Pay using its terminal or official link.",
+    "pt": "Pague no terminal ou no link oficial fornecido."
+  },
+  "Pago": {
+    "en": "Payment",
+    "pt": "Pagamento"
+  },
+  "Pago por coordinar": {
+    "en": "Payment to be arranged",
+    "pt": "Pagamento a combinar"
+  },
+  "Pagos": {
+    "en": "Payments",
+    "pt": "Pagamentos"
+  },
+  "País": {
+    "en": "Country",
+    "pt": "País"
+  },
+  "Pendiente de revisión": {
+    "en": "Pending review",
+    "pt": "Pendente de análise"
+  },
+  "Pendiente: solicitud guardada en este teléfono y sin confirmación de la empresa. Cancelada: solicitud cancelada. Finalizada: la fecha de entrega ya pasó; no implica confirmación de alquiler.": {
+    "en": "Pending: request saved on this device without company confirmation. Cancelled: request cancelled. Ended: return date has passed; this does not confirm a rental.",
+    "pt": "Pendente: solicitação salva neste dispositivo sem confirmação da empresa. Cancelada: solicitação cancelada. Finalizada: a data de devolução passou; isso não confirma o aluguel."
+  },
+  "Perfil": {
+    "en": "Profile",
+    "pt": "Perfil"
+  },
+  "Periodo": {
+    "en": "Period",
+    "pt": "Período"
+  },
+  "Permite el acceso a tu ubicación o escribe las coordenadas.": {
+    "en": "Allow location access or enter coordinates.",
+    "pt": "Permita o acesso à localização ou informe as coordenadas."
+  },
+  "Policía": {
+    "en": "Police",
+    "pt": "Polícia"
+  },
+  "Popular": {
+    "en": "Popular",
+    "pt": "Popular"
+  },
+  "Por completar": {
+    "en": "To be completed",
+    "pt": "A completar"
+  },
+  "Por confirmar": {
+    "en": "To be confirmed",
+    "pt": "A confirmar"
+  },
+  "Por confirmar; no incluida": {
+    "en": "To be confirmed; not included",
+    "pt": "A confirmar; não incluída"
+  },
+  "Por confirmar; no incluido": {
+    "en": "To be confirmed; not included",
+    "pt": "A confirmar; não incluído"
+  },
+  "Por coordinar": {
+    "en": "To be arranged",
+    "pt": "A combinar"
+  },
+  "Por ejemplo: Perú": {
+    "en": "For example: Peru",
+    "pt": "Por exemplo: Peru"
+  },
+  "Por ejemplo: uso de lentes": {
+    "en": "For example: corrective lenses",
+    "pt": "Por exemplo: uso de óculos"
+  },
+  "Por seguridad, este enlace no está permitido dentro del portal.": {
+    "en": "For security, this link is not allowed in the portal.",
+    "pt": "Por segurança, este link não é permitido no portal."
+  },
+  "Portal web": {
+    "en": "Web portal",
+    "pt": "Portal web"
+  },
+  "Preferido": {
+    "en": "Preferred",
+    "pt": "Preferido"
+  },
+  "Prueba otra palabra o categoría.": {
+    "en": "Try another word or category.",
+    "pt": "Tente outra palavra ou categoria."
+  },
+  "Próximo": {
+    "en": "Coming soon",
+    "pt": "Em breve"
+  },
+  "Puedes adjuntar hasta 3 fotos.": {
+    "en": "You can attach up to 3 photos.",
+    "pt": "Você pode anexar até 3 fotos."
+  },
+  "Póliza": {
+    "en": "Policy",
+    "pt": "Apólice"
+  },
+  "Quitar de favoritos": {
+    "en": "Remove from favorites",
+    "pt": "Remover dos favoritos"
+  },
+  "Realiza el pago en el local de recojo seleccionado.": {
+    "en": "Pay at the selected pickup location.",
+    "pt": "Pague no local de retirada selecionado."
+  },
+  "Recargar": {
+    "en": "Reload",
+    "pt": "Recarregar"
+  },
+  "Recojo": {
+    "en": "Pickup",
+    "pt": "Retirada"
+  },
+  "Recuperar cambios de otros equipos": {
+    "en": "Retrieve changes from other devices",
+    "pt": "Recuperar alterações de outros dispositivos"
+  },
+  "Registra los datos tal como aparecen en tu documento. La empresa debe revisarlo antes del recojo.": {
+    "en": "Enter details exactly as shown on your document. The company must review it before pickup.",
+    "pt": "Informe os dados como aparecem no documento. A empresa deve revisá-lo antes da retirada."
+  },
+  "Registra los métodos que usarás para coordinar tus alquileres. Al reservar solo aparecerán los registrados y vigentes.": {
+    "en": "Register the methods you will use to arrange your rentals. Only registered, valid methods appear when booking.",
+    "pt": "Cadastre os métodos que usará para combinar seus aluguéis. Ao reservar, só aparecem os cadastrados e válidos."
+  },
+  "Registra o selecciona una licencia compatible y vigente durante todo el alquiler.": {
+    "en": "Register or select a compatible license valid for the entire rental period.",
+    "pt": "Cadastre ou selecione uma habilitação compatível e válida por todo o aluguel."
+  },
+  "Registra un método vigente en Perfil y vuelve a revisar la reserva.": {
+    "en": "Register a valid method in Profile and review the reservation again.",
+    "pt": "Cadastre um método válido em Perfil e revise a reserva novamente."
+  },
+  "Registra un negocio real que conozcas. Sus datos no son verificados por OpenStreetMap.": {
+    "en": "Register a real business you know. Its details are not verified by OpenStreetMap.",
+    "pt": "Cadastre um negócio real que você conheça. Os dados não são verificados pelo OpenStreetMap."
+  },
+  "Registra una tarjeta o billetera": {
+    "en": "Register a card or wallet",
+    "pt": "Cadastre um cartão ou carteira"
+  },
+  "Registrada por el cliente": {
+    "en": "Registered by customer",
+    "pt": "Registrada pelo cliente"
+  },
+  "Registrado": {
+    "en": "Registered",
+    "pt": "Registrado"
+  },
+  "Registrar empresa": {
+    "en": "Register company",
+    "pt": "Cadastrar empresa"
+  },
+  "Registros anteriores por completar": {
+    "en": "Previous records to complete",
+    "pt": "Registros anteriores a completar"
+  },
+  "Reintentar": {
+    "en": "Retry",
+    "pt": "Tentar novamente"
+  },
+  "Reservas": {
+    "en": "Reservations",
+    "pt": "Reservas"
+  },
+  "Reservas, cuenta, pagos y seguro": {
+    "en": "Reservations, account, payments and insurance",
+    "pt": "Reservas, conta, pagamentos e seguro"
+  },
+  "Resumen": {
+    "en": "Summary",
+    "pt": "Resumo"
+  },
+  "Resumen del alquiler": {
+    "en": "Rental summary",
+    "pt": "Resumo do aluguel"
+  },
+  "Revisa el formato del documento.": {
+    "en": "Check the document format.",
+    "pt": "Confira o formato do documento."
+  },
+  "Revisa el número de celular.": {
+    "en": "Check the phone number.",
+    "pt": "Confira o número do celular."
+  },
+  "Revisa el reporte y adjunta como máximo tres fotos.": {
+    "en": "Check the report and attach no more than three photos.",
+    "pt": "Confira o relato e anexe no máximo três fotos."
+  },
+  "Revisa el teléfono de contacto.": {
+    "en": "Check the contact phone number.",
+    "pt": "Confira o telefone de contato."
+  },
+  "Revisa las coordenadas del local.": {
+    "en": "Check the location coordinates.",
+    "pt": "Confira as coordenadas do local."
+  },
+  "Revisa y acepta el resumen, las condiciones y el importe antes de confirmar.": {
+    "en": "Review and accept the summary, conditions and amount before confirming.",
+    "pt": "Revise e aceite o resumo, as condições e o valor antes de confirmar."
+  },
+  "Revisa y acepta tu solicitud": {
+    "en": "Review and accept your request",
+    "pt": "Revise e aceite sua solicitação"
+  },
+  "Revisar": {
+    "en": "Review",
+    "pt": "Revisar"
+  },
+  "SEGURO Y PÓLIZA": {
+    "en": "INSURANCE AND POLICY",
+    "pt": "SEGURO E APÓLICE"
+  },
+  "Se cancelará la solicitud guardada en tu cuenta. Si coordinaste el alquiler con la empresa, comunícale la cancelación directamente.": {
+    "en": "The request saved in your account will be cancelled. If you arranged the rental with the company, contact it directly to cancel.",
+    "pt": "A solicitação salva na sua conta será cancelada. Se combinou o aluguel com a empresa, avise-a diretamente."
+  },
+  "Se guardará la fecha, el importe y la versión de las condiciones aceptadas. El comprobante no es una factura tributaria.": {
+    "en": "The acceptance date, amount and terms version will be saved. The receipt is not a tax invoice.",
+    "pt": "Serão salvos a data, o valor e a versão das condições aceitas. O comprovante não é uma nota fiscal."
+  },
+  "Se propone el punto seleccionado en el mapa. Comprueba que corresponda a la entrada del local.": {
+    "en": "The selected map point is suggested. Check that it matches the location entrance.",
+    "pt": "O ponto selecionado no mapa é sugerido. Confira se corresponde à entrada do local."
+  },
+  "Sedan": {
+    "en": "Sedan",
+    "pt": "Sedã"
+  },
+  "Sede": {
+    "en": "Branch",
+    "pt": "Sede"
+  },
+  "Sede publicada · confirmar recojo": {
+    "en": "Published location · confirm pickup",
+    "pt": "Sede publicada · confirmar retirada"
+  },
+  "Seguir editando": {
+    "en": "Keep editing",
+    "pt": "Continuar editando"
+  },
+  "Seguro": {
+    "en": "Insurance",
+    "pt": "Seguro"
+  },
+  "Seguro por reserva (S/)": {
+    "en": "Insurance per reservation (S/)",
+    "pt": "Seguro por reserva (S/)"
+  },
+  "Seguro y cobertura": {
+    "en": "Insurance and coverage",
+    "pt": "Seguro e cobertura"
+  },
+  "Según el sistema": {
+    "en": "System default",
+    "pt": "Padrão do sistema"
+  },
+  "Selecciona autos, motos o ambos.": {
+    "en": "Select cars, motorcycles or both.",
+    "pt": "Selecione carros, motos ou ambos."
+  },
+  "Selecciona la categoría de tu documento.": {
+    "en": "Select your document category.",
+    "pt": "Selecione a categoria do seu documento."
+  },
+  "Selecciona la sede vinculada a este vehículo.": {
+    "en": "Select the branch linked to this vehicle.",
+    "pt": "Selecione a sede vinculada a este veículo."
+  },
+  "Selecciona salida y entrega": {
+    "en": "Select pickup and return",
+    "pt": "Selecione retirada e devolução"
+  },
+  "Selecciona tu empresa de recojo": {
+    "en": "Select your pickup company",
+    "pt": "Selecione sua empresa de retirada"
+  },
+  "Selecciona una categoría compatible.": {
+    "en": "Select a compatible category.",
+    "pt": "Selecione uma categoria compatível."
+  },
+  "Si existe una cuenta con ese correo, recibirás instrucciones.": {
+    "en": "If an account exists for that email, you will receive instructions.",
+    "pt": "Se houver uma conta com esse e-mail, você receberá instruções."
+  },
+  "Sin cobro verificado por esta constancia": {
+    "en": "No payment verified by this receipt",
+    "pt": "Nenhum pagamento verificado por este comprovante"
+  },
+  "Sin completar": {
+    "en": "Incomplete",
+    "pt": "Incompleto"
+  },
+  "Sin constancia de aceptación registrada.": {
+    "en": "No acceptance record saved.",
+    "pt": "Nenhum registro de aceitação salvo."
+  },
+  "Sin registrar": {
+    "en": "Not registered",
+    "pt": "Não cadastrado"
+  },
+  "Sin resultados": {
+    "en": "No results",
+    "pt": "Sem resultados"
+  },
+  "Sincronizar cuenta": {
+    "en": "Sync account",
+    "pt": "Sincronizar conta"
+  },
+  "Solicita a la empresa su número o QR afiliado a Plin.": {
+    "en": "Ask the company for its Plin number or QR.",
+    "pt": "Peça à empresa o número ou QR vinculado ao Plin."
+  },
+  "Solicita a la empresa su número o QR oficial.": {
+    "en": "Ask the company for its official number or QR.",
+    "pt": "Peça à empresa o número ou QR oficial."
+  },
+  "Solicita a la empresa su número o QR y verifica al destinatario.": {
+    "en": "Ask the company for its number or QR and check the recipient.",
+    "pt": "Peça à empresa o número ou QR e confira o destinatário."
+  },
+  "Solicita el comprobante correspondiente al entregar el dinero.": {
+    "en": "Ask for the receipt when handing over the cash.",
+    "pt": "Peça o comprovante ao entregar o dinheiro."
+  },
+  "Solicita el comprobante de pago directamente a la empresa.": {
+    "en": "Request the payment receipt directly from the company.",
+    "pt": "Solicite o comprovante de pagamento diretamente à empresa."
+  },
+  "Solicita las condiciones antes de aceptar el alquiler.": {
+    "en": "Request the conditions before accepting the rental.",
+    "pt": "Peça as condições antes de aceitar o aluguel."
+  },
+  "Solicitud anterior sin constancia de aceptación. No se ha marcado como aprobada.": {
+    "en": "Previous request without an acceptance record. It has not been marked as approved.",
+    "pt": "Solicitação anterior sem registro de aceitação. Não foi marcada como aprovada."
+  },
+  "Solicitud anterior sin registro": {
+    "en": "Previous request without a record",
+    "pt": "Solicitação anterior sem registro"
+  },
+  "Solicitud cancelada": {
+    "en": "Request cancelled",
+    "pt": "Solicitação cancelada"
+  },
+  "Solicitud guardada en este dispositivo. Aún no se envió a la empresa.": {
+    "en": "Request saved on this device. Not yet sent to the company.",
+    "pt": "Solicitação salva neste dispositivo. Ainda não foi enviada à empresa."
+  },
+  "Solicitud registrada": {
+    "en": "Request registered",
+    "pt": "Solicitação registrada"
+  },
+  "Son solicitudes de prueba y no se envían a la empresa ni confirman disponibilidad.": {
+    "en": "These are test requests; they are not sent to the company and do not confirm availability.",
+    "pt": "São solicitações de teste; não são enviadas à empresa nem confirmam disponibilidade."
+  },
+  "Soporte": {
+    "en": "Support",
+    "pt": "Suporte"
+  },
+  "TOTAL BASE ESTIMADO": {
+    "en": "ESTIMATED BASE TOTAL",
+    "pt": "TOTAL BASE ESTIMADO"
+  },
+  "TOTAL ESTIMADO": {
+    "en": "ESTIMATED TOTAL",
+    "pt": "TOTAL ESTIMADO"
+  },
+  "Tal como figura en tu documento": {
+    "en": "As shown on your document",
+    "pt": "Como consta no documento"
+  },
+  "Tarifa al día": {
+    "en": "Daily rate",
+    "pt": "Tarifa diária"
+  },
+  "Tarifa base publicada. Seguro, garantía y cargos adicionales: confirmar con la empresa.": {
+    "en": "Published base rate. Confirm insurance, deposit and extra charges with the company.",
+    "pt": "Tarifa base publicada. Confirme seguro, caução e encargos adicionais com a empresa."
+  },
+  "Tarifa por día": {
+    "en": "Daily rate",
+    "pt": "Tarifa por dia"
+  },
+  "Tarifas guardadas en este dispositivo.": {
+    "en": "Rates saved on this device.",
+    "pt": "Tarifas salvas neste dispositivo."
+  },
+  "Tasa de servicio": {
+    "en": "Service fee",
+    "pt": "Taxa de serviço"
+  },
+  "Tasa de servicio (S/)": {
+    "en": "Service fee (S/)",
+    "pt": "Taxa de serviço (S/)"
+  },
+  "Te enviamos instrucciones para cambiar tu contraseña.": {
+    "en": "We sent you password reset instructions.",
+    "pt": "Enviamos instruções para alterar sua senha."
+  },
+  "Teléfono": {
+    "en": "Phone",
+    "pt": "Telefone"
+  },
+  "Teléfono (opcional)": {
+    "en": "Phone (optional)",
+    "pt": "Telefone (opcional)"
+  },
+  "Tema": {
+    "en": "Theme",
+    "pt": "Tema"
+  },
+  "Tienes cambios en tu perfil que aún no se han guardado.": {
+    "en": "You have unsaved profile changes.",
+    "pt": "Você tem alterações no perfil que ainda não foram salvas."
+  },
+  "Tipo de vehículo no compatible con el módulo de licencias.": {
+    "en": "Vehicle type not supported by the license module.",
+    "pt": "Tipo de veículo incompatível com o módulo de habilitações."
+  },
+  "Toca el corazón de un vehículo. Encontrarás los guardados en la pestaña Favoritos.": {
+    "en": "Tap the heart on a vehicle. Your saved vehicles appear under Favorites.",
+    "pt": "Toque no coração de um veículo. Os veículos salvos aparecem em Favoritos."
+  },
+  "Todo el catálogo": {
+    "en": "Entire catalog",
+    "pt": "Todo o catálogo"
+  },
+  "Todos": {
+    "en": "All",
+    "pt": "Todos"
+  },
+  "Total estimado": {
+    "en": "Estimated total",
+    "pt": "Total estimado"
+  },
+  "Transmisión": {
+    "en": "Transmission",
+    "pt": "Transmissão"
+  },
+  "Tu aprobación": {
+    "en": "Your acceptance",
+    "pt": "Sua aceitação"
+  },
+  "Tu catálogo está vacío. Pulsa Registrar empresa para guardar un local real.": {
+    "en": "Your catalog is empty. Tap Register company to add a real location.",
+    "pt": "Seu catálogo está vazio. Toque em Cadastrar empresa para adicionar um local real."
+  },
+  "Tu catálogo · datos declarados": {
+    "en": "Your catalog · declared details",
+    "pt": "Seu catálogo · dados declarados"
+  },
+  "Tu cuenta": {
+    "en": "Your account",
+    "pt": "Sua conta"
+  },
+  "Tu historial supera el tamaño de sincronización. No se ha guardado el cambio; contacta con soporte.": {
+    "en": "Your history exceeds the sync size limit. The change was not saved; contact support.",
+    "pt": "Seu histórico ultrapassou o limite de sincronização. A alteração não foi salva; entre em contato com o suporte."
+  },
+  "Tu nombre y país aparecerán en tus comprobantes. La foto es opcional.": {
+    "en": "Your name and country will appear on your receipts. The photo is optional.",
+    "pt": "Seu nome e país aparecerão nos comprovantes. A foto é opcional."
+  },
+  "Tu próximo viaje\ncomienza aquí": {
+    "en": "Your next journey\nstarts here",
+    "pt": "Sua próxima viagem\ncomeça aqui"
+  },
+  "Tus favoritos": {
+    "en": "Your favorites",
+    "pt": "Seus favoritos"
+  },
+  "Tus formas de pago": {
+    "en": "Your payment methods",
+    "pt": "Suas formas de pagamento"
+  },
+  "Tus solicitudes se sincronizan con tu cuenta. Coordina directamente con la empresa; la app no envía solicitudes ni verifica pagos.": {
+    "en": "Your requests sync with your account. Arrange details directly with the company; the app does not send requests or verify payments.",
+    "pt": "Suas solicitações sincronizam com sua conta. Combine os detalhes diretamente com a empresa; o app não envia solicitações nem verifica pagamentos."
+  },
+  "Ubicación": {
+    "en": "Location",
+    "pt": "Localização"
+  },
+  "Ubicación de la empresa": {
+    "en": "Company location",
+    "pt": "Localização da empresa"
+  },
+  "Ubicación o radio inválidos.": {
+    "en": "Invalid location or radius.",
+    "pt": "Localização ou raio inválidos."
+  },
+  "Una licencia para cada camino": {
+    "en": "A license for every journey",
+    "pt": "Uma habilitação para cada caminho"
+  },
+  "Urbana": {
+    "en": "Urban",
+    "pt": "Urbana"
+  },
+  "Usa esta opción si ya conoces el negocio. Los datos son declarados por ti y no se verifican en OpenStreetMap.": {
+    "en": "Use this option if you already know the business. You provide these details and OpenStreetMap does not verify them.",
+    "pt": "Use esta opção se já conhece o negócio. Os dados são declarados por você e não são verificados pelo OpenStreetMap."
+  },
+  "Usar catálogo": {
+    "en": "Use catalog",
+    "pt": "Usar catálogo"
+  },
+  "Usar esta empresa": {
+    "en": "Use this company",
+    "pt": "Usar esta empresa"
+  },
+  "Usar este método": {
+    "en": "Use this method",
+    "pt": "Usar este método"
+  },
+  "Usar mi ubicación": {
+    "en": "Use my location",
+    "pt": "Usar minha localização"
+  },
+  "Usar ubicación": {
+    "en": "Use location",
+    "pt": "Usar localização"
+  },
+  "Vehículo": {
+    "en": "Vehicle",
+    "pt": "Veículo"
+  },
+  "Vehículos": {
+    "en": "Vehicles",
+    "pt": "Veículos"
+  },
+  "Vehículos que alquila": {
+    "en": "Vehicles offered for rent",
+    "pt": "Veículos que aluga"
+  },
+  "Vence pronto": {
+    "en": "Expires soon",
+    "pt": "Vence em breve"
+  },
+  "Vencida": {
+    "en": "Expired",
+    "pt": "Vencida"
+  },
+  "Venta de vehículos · alquiler por confirmar": {
+    "en": "Vehicle sales · rental to be confirmed",
+    "pt": "Venda de veículos · aluguel a confirmar"
+  },
+  "Venta y alquiler según OpenStreetMap": {
+    "en": "Sales and rental listed on OpenStreetMap",
+    "pt": "Venda e aluguel indicados no OpenStreetMap"
+  },
+  "Ver comprobante": {
+    "en": "View receipt",
+    "pt": "Ver comprovante"
+  },
+  "Ver detalle": {
+    "en": "View details",
+    "pt": "Ver detalhes"
+  },
+  "Ver fuente": {
+    "en": "View source",
+    "pt": "Ver fonte"
+  },
+  "Ver fuente del vehículo": {
+    "en": "View vehicle source",
+    "pt": "Ver fonte do veículo"
+  },
+  "Verifica el nombre del destinatario y el importe en Yape antes de enviar.": {
+    "en": "Check the recipient name and amount in Yape before sending.",
+    "pt": "Confira o nome do destinatário e o valor no Yape antes de enviar."
+  },
+  "Vigente según fechas": {
+    "en": "Valid according to dates",
+    "pt": "Válida conforme as datas"
+  },
+  "Volver": {
+    "en": "Back",
+    "pt": "Voltar"
+  },
+  "Volver a cargar reservas": {
+    "en": "Reload reservations",
+    "pt": "Recarregar reservas"
+  },
+  "Volver a intentar": {
+    "en": "Try again",
+    "pt": "Tentar novamente"
+  },
+  "Ya tengo una cuenta · Iniciar sesión": {
+    "en": "I have an account · Sign in",
+    "pt": "Já tenho uma conta · Entrar"
+  },
+  "del catálogo": {
+    "en": "from the catalog",
+    "pt": "do catálogo"
+  },
+  "en OpenStreetMap": {
+    "en": "on OpenStreetMap",
+    "pt": "no OpenStreetMap"
+  },
+  "por confirmar": {
+    "en": "to be confirmed",
+    "pt": "a confirmar"
+  },
+  "por día": {
+    "en": "per day",
+    "pt": "por dia"
+  },
+  "¿Aún no tienes cuenta? Crear cuenta": {
+    "en": "Don't have an account? Create one",
+    "pt": "Ainda não tem conta? Criar conta"
+  },
+  "¿Cerrar sesión?": {
+    "en": "Sign out?",
+    "pt": "Sair da conta?"
+  },
+  "¿Cómo activo el modo oscuro?": {
+    "en": "How do I enable dark mode?",
+    "pt": "Como ativo o modo escuro?"
+  },
+  "¿Cómo cancelo una reserva?": {
+    "en": "How do I cancel a reservation?",
+    "pt": "Como cancelo uma reserva?"
+  },
+  "¿Cómo guardo favoritos?": {
+    "en": "How do I save favorites?",
+    "pt": "Como salvo favoritos?"
+  },
+  "¿Cómo reservo un vehículo?": {
+    "en": "How do I request a vehicle?",
+    "pt": "Como solicito um veículo?"
+  },
+  "¿Cómo se gestionan las multas?": {
+    "en": "How are fines handled?",
+    "pt": "Como são tratadas as multas?"
+  },
+  "¿Cómo veo el historial?": {
+    "en": "How do I view my history?",
+    "pt": "Como vejo meu histórico?"
+  },
+  "¿Olvidaste tu contraseña?": {
+    "en": "Forgot your password?",
+    "pt": "Esqueceu sua senha?"
+  },
+  "¿Qué cobertura incluye el alquiler?": {
+    "en": "What coverage does the rental include?",
+    "pt": "Qual cobertura o aluguel inclui?"
+  },
+  "¿Qué métodos de pago se aceptan?": {
+    "en": "Which payment methods are accepted?",
+    "pt": "Quais formas de pagamento são aceitas?"
+  },
+  "¿Qué significan Pendiente, Cancelada y Finalizada?": {
+    "en": "What do Pending, Cancelled and Ended mean?",
+    "pt": "O que significam Pendente, Cancelada e Finalizada?"
+  },
+  "¿Qué vehículo buscas?": {
+    "en": "Which vehicle are you looking for?",
+    "pt": "Qual veículo você procura?"
+  },
+  "¿Salir sin guardar?": {
+    "en": "Leave without saving?",
+    "pt": "Sair sem salvar?"
+  },
+  "¿Se solicita garantía o depósito?": {
+    "en": "Is a deposit or security hold required?",
+    "pt": "É exigida caução ou depósito?"
+  },
+  "Últimos 4 dígitos": {
+    "en": "Last 4 digits",
+    "pt": "Últimos 4 dígitos"
+  },
+  "Selecciona tu país": {
+    "en": "Select your country",
+    "pt": "Selecione seu país"
+  },
+  "Buscar país": {
+    "en": "Search countries",
+    "pt": "Buscar país"
+  },
+  "No se pudo guardar el idioma. Revisa la conexión.": {
+    "en": "Could not save the language. Check your connection.",
+    "pt": "Não foi possível salvar o idioma. Confira a conexão."
+  },
+  "PREFERENCIAS": {
+    "en": "PREFERENCES",
+    "pt": "PREFERÊNCIAS"
+  },
+  "SOPORTE": {
+    "en": "SUPPORT",
+    "pt": "SUPORTE"
+  },
+  "Guardar": {
+    "en": "Save",
+    "pt": "Salvar"
+  },
+  "Opcional": {
+    "en": "Optional",
+    "pt": "Opcional"
+  },
+  "Isla de la Ascensión": {
+    "en": "Ascension Island",
+    "pt": "Ilha de Ascensão"
+  },
+  "Andorra": {
+    "en": "Andorra",
+    "pt": "Andorra"
+  },
+  "Emiratos Árabes Unidos": {
+    "en": "United Arab Emirates",
+    "pt": "Emirados Árabes Unidos"
+  },
+  "Afganistán": {
+    "en": "Afghanistan",
+    "pt": "Afeganistão"
+  },
+  "Antigua y Barbuda": {
+    "en": "Antigua & Barbuda",
+    "pt": "Antígua e Barbuda"
+  },
+  "Anguila": {
+    "en": "Anguilla",
+    "pt": "Anguila"
+  },
+  "Albania": {
+    "en": "Albania",
+    "pt": "Albânia"
+  },
+  "Armenia": {
+    "en": "Armenia",
+    "pt": "Armênia"
+  },
+  "Angola": {
+    "en": "Angola",
+    "pt": "Angola"
+  },
+  "Antártida": {
+    "en": "Antarctica",
+    "pt": "Antártida"
+  },
+  "Argentina": {
+    "en": "Argentina",
+    "pt": "Argentina"
+  },
+  "Samoa Americana": {
+    "en": "American Samoa",
+    "pt": "Samoa Americana"
+  },
+  "Austria": {
+    "en": "Austria",
+    "pt": "Áustria"
+  },
+  "Australia": {
+    "en": "Australia",
+    "pt": "Austrália"
+  },
+  "Aruba": {
+    "en": "Aruba",
+    "pt": "Aruba"
+  },
+  "Islas Aland": {
+    "en": "Åland Islands",
+    "pt": "Ilhas Aland"
+  },
+  "Azerbaiyán": {
+    "en": "Azerbaijan",
+    "pt": "Azerbaijão"
+  },
+  "Bosnia y Herzegovina": {
+    "en": "Bosnia & Herzegovina",
+    "pt": "Bósnia e Herzegovina"
+  },
+  "Barbados": {
+    "en": "Barbados",
+    "pt": "Barbados"
+  },
+  "Bangladés": {
+    "en": "Bangladesh",
+    "pt": "Bangladesh"
+  },
+  "Bélgica": {
+    "en": "Belgium",
+    "pt": "Bélgica"
+  },
+  "Burkina Faso": {
+    "en": "Burkina Faso",
+    "pt": "Burquina Faso"
+  },
+  "Bulgaria": {
+    "en": "Bulgaria",
+    "pt": "Bulgária"
+  },
+  "Baréin": {
+    "en": "Bahrain",
+    "pt": "Barein"
+  },
+  "Burundi": {
+    "en": "Burundi",
+    "pt": "Burundi"
+  },
+  "Benín": {
+    "en": "Benin",
+    "pt": "Benin"
+  },
+  "San Bartolomé": {
+    "en": "St. Barthélemy",
+    "pt": "São Bartolomeu"
+  },
+  "Bermudas": {
+    "en": "Bermuda",
+    "pt": "Bermudas"
+  },
+  "Brunéi": {
+    "en": "Brunei",
+    "pt": "Brunei"
+  },
+  "Bolivia": {
+    "en": "Bolivia",
+    "pt": "Bolívia"
+  },
+  "Caribe neerlandés": {
+    "en": "Caribbean Netherlands",
+    "pt": "Países Baixos Caribenhos"
+  },
+  "Brasil": {
+    "en": "Brazil",
+    "pt": "Brasil"
+  },
+  "Bahamas": {
+    "en": "Bahamas",
+    "pt": "Bahamas"
+  },
+  "Bután": {
+    "en": "Bhutan",
+    "pt": "Butão"
+  },
+  "Isla Bouvet": {
+    "en": "Bouvet Island",
+    "pt": "Ilha Bouvet"
+  },
+  "Botsuana": {
+    "en": "Botswana",
+    "pt": "Botsuana"
+  },
+  "Bielorrusia": {
+    "en": "Belarus",
+    "pt": "Bielorrússia"
+  },
+  "Belice": {
+    "en": "Belize",
+    "pt": "Belize"
+  },
+  "Canadá": {
+    "en": "Canada",
+    "pt": "Canadá"
+  },
+  "Islas Cocos": {
+    "en": "Cocos (Keeling) Islands",
+    "pt": "Ilhas Cocos (Keeling)"
+  },
+  "República Democrática del Congo": {
+    "en": "Congo - Kinshasa",
+    "pt": "Congo - Kinshasa"
+  },
+  "República Centroafricana": {
+    "en": "Central African Republic",
+    "pt": "República Centro-Africana"
+  },
+  "Congo": {
+    "en": "Congo - Brazzaville",
+    "pt": "República do Congo"
+  },
+  "Suiza": {
+    "en": "Switzerland",
+    "pt": "Suíça"
+  },
+  "Côte d’Ivoire": {
+    "en": "Côte d’Ivoire",
+    "pt": "Costa do Marfim"
+  },
+  "Islas Cook": {
+    "en": "Cook Islands",
+    "pt": "Ilhas Cook"
+  },
+  "Chile": {
+    "en": "Chile",
+    "pt": "Chile"
+  },
+  "Camerún": {
+    "en": "Cameroon",
+    "pt": "Camarões"
+  },
+  "China": {
+    "en": "China",
+    "pt": "China"
+  },
+  "Colombia": {
+    "en": "Colombia",
+    "pt": "Colômbia"
+  },
+  "Isla Clipperton": {
+    "en": "Clipperton Island",
+    "pt": "Ilha de Clipperton"
+  },
+  "Sark": {
+    "en": "Sark",
+    "pt": "Sark"
+  },
+  "Costa Rica": {
+    "en": "Costa Rica",
+    "pt": "Costa Rica"
+  },
+  "Cuba": {
+    "en": "Cuba",
+    "pt": "Cuba"
+  },
+  "Cabo Verde": {
+    "en": "Cape Verde",
+    "pt": "Cabo Verde"
+  },
+  "Curazao": {
+    "en": "Curaçao",
+    "pt": "Curaçao"
+  },
+  "Isla de Navidad": {
+    "en": "Christmas Island",
+    "pt": "Ilha Christmas"
+  },
+  "Chipre": {
+    "en": "Cyprus",
+    "pt": "Chipre"
+  },
+  "Chequia": {
+    "en": "Czechia",
+    "pt": "Tchéquia"
+  },
+  "Alemania": {
+    "en": "Germany",
+    "pt": "Alemanha"
+  },
+  "Diego García": {
+    "en": "Diego Garcia",
+    "pt": "Diego Garcia"
+  },
+  "Yibuti": {
+    "en": "Djibouti",
+    "pt": "Djibuti"
+  },
+  "Dinamarca": {
+    "en": "Denmark",
+    "pt": "Dinamarca"
+  },
+  "Dominica": {
+    "en": "Dominica",
+    "pt": "Dominica"
+  },
+  "República Dominicana": {
+    "en": "Dominican Republic",
+    "pt": "República Dominicana"
+  },
+  "Argelia": {
+    "en": "Algeria",
+    "pt": "Argélia"
+  },
+  "Ceuta y Melilla": {
+    "en": "Ceuta & Melilla",
+    "pt": "Ceuta e Melilla"
+  },
+  "Ecuador": {
+    "en": "Ecuador",
+    "pt": "Equador"
+  },
+  "Estonia": {
+    "en": "Estonia",
+    "pt": "Estônia"
+  },
+  "Egipto": {
+    "en": "Egypt",
+    "pt": "Egito"
+  },
+  "Sáhara Occidental": {
+    "en": "Western Sahara",
+    "pt": "Saara Ocidental"
+  },
+  "Eritrea": {
+    "en": "Eritrea",
+    "pt": "Eritreia"
+  },
+  "España": {
+    "en": "Spain",
+    "pt": "Espanha"
+  },
+  "Etiopía": {
+    "en": "Ethiopia",
+    "pt": "Etiópia"
+  },
+  "Unión Europea": {
+    "en": "European Union",
+    "pt": "União Europeia"
+  },
+  "zona del euro": {
+    "en": "Eurozone",
+    "pt": "zona do euro"
+  },
+  "Finlandia": {
+    "en": "Finland",
+    "pt": "Finlândia"
+  },
+  "Fiyi": {
+    "en": "Fiji",
+    "pt": "Fiji"
+  },
+  "Islas Malvinas": {
+    "en": "Falkland Islands",
+    "pt": "Ilhas Malvinas"
+  },
+  "Micronesia": {
+    "en": "Micronesia",
+    "pt": "Micronésia"
+  },
+  "Islas Feroe": {
+    "en": "Faroe Islands",
+    "pt": "Ilhas Faroé"
+  },
+  "Francia": {
+    "en": "France",
+    "pt": "França"
+  },
+  "Gabón": {
+    "en": "Gabon",
+    "pt": "Gabão"
+  },
+  "Reino Unido": {
+    "en": "United Kingdom",
+    "pt": "Reino Unido"
+  },
+  "Granada": {
+    "en": "Grenada",
+    "pt": "Granada"
+  },
+  "Georgia": {
+    "en": "Georgia",
+    "pt": "Geórgia"
+  },
+  "Guayana Francesa": {
+    "en": "French Guiana",
+    "pt": "Guiana Francesa"
+  },
+  "Guernesey": {
+    "en": "Guernsey",
+    "pt": "Guernsey"
+  },
+  "Ghana": {
+    "en": "Ghana",
+    "pt": "Gana"
+  },
+  "Gibraltar": {
+    "en": "Gibraltar",
+    "pt": "Gibraltar"
+  },
+  "Groenlandia": {
+    "en": "Greenland",
+    "pt": "Groenlândia"
+  },
+  "Gambia": {
+    "en": "Gambia",
+    "pt": "Gâmbia"
+  },
+  "Guinea": {
+    "en": "Guinea",
+    "pt": "Guiné"
+  },
+  "Guadalupe": {
+    "en": "Guadeloupe",
+    "pt": "Guadalupe"
+  },
+  "Guinea Ecuatorial": {
+    "en": "Equatorial Guinea",
+    "pt": "Guiné Equatorial"
+  },
+  "Grecia": {
+    "en": "Greece",
+    "pt": "Grécia"
+  },
+  "Islas Georgia del Sur y Sandwich del Sur": {
+    "en": "South Georgia & South Sandwich Islands",
+    "pt": "Ilhas Geórgia do Sul e Sandwich do Sul"
+  },
+  "Guatemala": {
+    "en": "Guatemala",
+    "pt": "Guatemala"
+  },
+  "Guam": {
+    "en": "Guam",
+    "pt": "Guam"
+  },
+  "Guinea-Bisáu": {
+    "en": "Guinea-Bissau",
+    "pt": "Guiné-Bissau"
+  },
+  "Guyana": {
+    "en": "Guyana",
+    "pt": "Guiana"
+  },
+  "RAE de Hong Kong (China)": {
+    "en": "Hong Kong SAR China",
+    "pt": "Hong Kong, RAE da China"
+  },
+  "Islas Heard y McDonald": {
+    "en": "Heard Island & McDonald Islands",
+    "pt": "Ilhas Heard e McDonald"
+  },
+  "Honduras": {
+    "en": "Honduras",
+    "pt": "Honduras"
+  },
+  "Croacia": {
+    "en": "Croatia",
+    "pt": "Croácia"
+  },
+  "Haití": {
+    "en": "Haiti",
+    "pt": "Haiti"
+  },
+  "Hungría": {
+    "en": "Hungary",
+    "pt": "Hungria"
+  },
+  "Canarias": {
+    "en": "Canary Islands",
+    "pt": "Ilhas Canárias"
+  },
+  "Indonesia": {
+    "en": "Indonesia",
+    "pt": "Indonésia"
+  },
+  "Irlanda": {
+    "en": "Ireland",
+    "pt": "Irlanda"
+  },
+  "Israel": {
+    "en": "Israel",
+    "pt": "Israel"
+  },
+  "Isla de Man": {
+    "en": "Isle of Man",
+    "pt": "Ilha de Man"
+  },
+  "India": {
+    "en": "India",
+    "pt": "Índia"
+  },
+  "Territorio Británico del Océano Índico": {
+    "en": "British Indian Ocean Territory",
+    "pt": "Território Britânico do Oceano Índico"
+  },
+  "Irak": {
+    "en": "Iraq",
+    "pt": "Iraque"
+  },
+  "Irán": {
+    "en": "Iran",
+    "pt": "Irã"
+  },
+  "Islandia": {
+    "en": "Iceland",
+    "pt": "Islândia"
+  },
+  "Italia": {
+    "en": "Italy",
+    "pt": "Itália"
+  },
+  "Jersey": {
+    "en": "Jersey",
+    "pt": "Jersey"
+  },
+  "Jamaica": {
+    "en": "Jamaica",
+    "pt": "Jamaica"
+  },
+  "Jordania": {
+    "en": "Jordan",
+    "pt": "Jordânia"
+  },
+  "Japón": {
+    "en": "Japan",
+    "pt": "Japão"
+  },
+  "Kenia": {
+    "en": "Kenya",
+    "pt": "Quênia"
+  },
+  "Kirguistán": {
+    "en": "Kyrgyzstan",
+    "pt": "Quirguistão"
+  },
+  "Camboya": {
+    "en": "Cambodia",
+    "pt": "Camboja"
+  },
+  "Kiribati": {
+    "en": "Kiribati",
+    "pt": "Quiribati"
+  },
+  "Comoras": {
+    "en": "Comoros",
+    "pt": "Comores"
+  },
+  "San Cristóbal y Nieves": {
+    "en": "St. Kitts & Nevis",
+    "pt": "São Cristóvão e Névis"
+  },
+  "Corea del Norte": {
+    "en": "North Korea",
+    "pt": "Coreia do Norte"
+  },
+  "Corea del Sur": {
+    "en": "South Korea",
+    "pt": "Coreia do Sul"
+  },
+  "Kuwait": {
+    "en": "Kuwait",
+    "pt": "Kuwait"
+  },
+  "Islas Caimán": {
+    "en": "Cayman Islands",
+    "pt": "Ilhas Cayman"
+  },
+  "Kazajistán": {
+    "en": "Kazakhstan",
+    "pt": "Cazaquistão"
+  },
+  "Laos": {
+    "en": "Laos",
+    "pt": "Laos"
+  },
+  "Líbano": {
+    "en": "Lebanon",
+    "pt": "Líbano"
+  },
+  "Santa Lucía": {
+    "en": "St. Lucia",
+    "pt": "Santa Lúcia"
+  },
+  "Liechtenstein": {
+    "en": "Liechtenstein",
+    "pt": "Liechtenstein"
+  },
+  "Sri Lanka": {
+    "en": "Sri Lanka",
+    "pt": "Sri Lanka"
+  },
+  "Liberia": {
+    "en": "Liberia",
+    "pt": "Libéria"
+  },
+  "Lesoto": {
+    "en": "Lesotho",
+    "pt": "Lesoto"
+  },
+  "Lituania": {
+    "en": "Lithuania",
+    "pt": "Lituânia"
+  },
+  "Luxemburgo": {
+    "en": "Luxembourg",
+    "pt": "Luxemburgo"
+  },
+  "Letonia": {
+    "en": "Latvia",
+    "pt": "Letônia"
+  },
+  "Libia": {
+    "en": "Libya",
+    "pt": "Líbia"
+  },
+  "Marruecos": {
+    "en": "Morocco",
+    "pt": "Marrocos"
+  },
+  "Mónaco": {
+    "en": "Monaco",
+    "pt": "Mônaco"
+  },
+  "Moldavia": {
+    "en": "Moldova",
+    "pt": "Moldávia"
+  },
+  "Montenegro": {
+    "en": "Montenegro",
+    "pt": "Montenegro"
+  },
+  "San Martín": {
+    "en": "St. Martin",
+    "pt": "São Martinho"
+  },
+  "Madagascar": {
+    "en": "Madagascar",
+    "pt": "Madagascar"
+  },
+  "Islas Marshall": {
+    "en": "Marshall Islands",
+    "pt": "Ilhas Marshall"
+  },
+  "Macedonia del Norte": {
+    "en": "North Macedonia",
+    "pt": "Macedônia do Norte"
+  },
+  "Mali": {
+    "en": "Mali",
+    "pt": "Mali"
+  },
+  "Myanmar (Birmania)": {
+    "en": "Myanmar (Burma)",
+    "pt": "Mianmar (Birmânia)"
+  },
+  "Mongolia": {
+    "en": "Mongolia",
+    "pt": "Mongólia"
+  },
+  "RAE de Macao (China)": {
+    "en": "Macao SAR China",
+    "pt": "Macau, RAE da China"
+  },
+  "Islas Marianas del Norte": {
+    "en": "Northern Mariana Islands",
+    "pt": "Ilhas Marianas do Norte"
+  },
+  "Martinica": {
+    "en": "Martinique",
+    "pt": "Martinica"
+  },
+  "Mauritania": {
+    "en": "Mauritania",
+    "pt": "Mauritânia"
+  },
+  "Montserrat": {
+    "en": "Montserrat",
+    "pt": "Montserrat"
+  },
+  "Malta": {
+    "en": "Malta",
+    "pt": "Malta"
+  },
+  "Mauricio": {
+    "en": "Mauritius",
+    "pt": "Maurício"
+  },
+  "Maldivas": {
+    "en": "Maldives",
+    "pt": "Maldivas"
+  },
+  "Malaui": {
+    "en": "Malawi",
+    "pt": "Malaui"
+  },
+  "México": {
+    "en": "Mexico",
+    "pt": "México"
+  },
+  "Malasia": {
+    "en": "Malaysia",
+    "pt": "Malásia"
+  },
+  "Mozambique": {
+    "en": "Mozambique",
+    "pt": "Moçambique"
+  },
+  "Namibia": {
+    "en": "Namibia",
+    "pt": "Namíbia"
+  },
+  "Nueva Caledonia": {
+    "en": "New Caledonia",
+    "pt": "Nova Caledônia"
+  },
+  "Níger": {
+    "en": "Niger",
+    "pt": "Níger"
+  },
+  "Isla Norfolk": {
+    "en": "Norfolk Island",
+    "pt": "Ilha Norfolk"
+  },
+  "Nigeria": {
+    "en": "Nigeria",
+    "pt": "Nigéria"
+  },
+  "Nicaragua": {
+    "en": "Nicaragua",
+    "pt": "Nicarágua"
+  },
+  "Países Bajos": {
+    "en": "Netherlands",
+    "pt": "Países Baixos"
+  },
+  "Noruega": {
+    "en": "Norway",
+    "pt": "Noruega"
+  },
+  "Nepal": {
+    "en": "Nepal",
+    "pt": "Nepal"
+  },
+  "Nauru": {
+    "en": "Nauru",
+    "pt": "Nauru"
+  },
+  "Niue": {
+    "en": "Niue",
+    "pt": "Niue"
+  },
+  "Nueva Zelanda": {
+    "en": "New Zealand",
+    "pt": "Nova Zelândia"
+  },
+  "Omán": {
+    "en": "Oman",
+    "pt": "Omã"
+  },
+  "Panamá": {
+    "en": "Panama",
+    "pt": "Panamá"
+  },
+  "Perú": {
+    "en": "Peru",
+    "pt": "Peru"
+  },
+  "Polinesia Francesa": {
+    "en": "French Polynesia",
+    "pt": "Polinésia Francesa"
+  },
+  "Papúa Nueva Guinea": {
+    "en": "Papua New Guinea",
+    "pt": "Papua-Nova Guiné"
+  },
+  "Filipinas": {
+    "en": "Philippines",
+    "pt": "Filipinas"
+  },
+  "Pakistán": {
+    "en": "Pakistan",
+    "pt": "Paquistão"
+  },
+  "Polonia": {
+    "en": "Poland",
+    "pt": "Polônia"
+  },
+  "San Pedro y Miquelón": {
+    "en": "St. Pierre & Miquelon",
+    "pt": "São Pedro e Miquelão"
+  },
+  "Islas Pitcairn": {
+    "en": "Pitcairn Islands",
+    "pt": "Ilhas Pitcairn"
+  },
+  "Puerto Rico": {
+    "en": "Puerto Rico",
+    "pt": "Porto Rico"
+  },
+  "Territorios Palestinos": {
+    "en": "Palestinian Territories",
+    "pt": "Territórios palestinos"
+  },
+  "Portugal": {
+    "en": "Portugal",
+    "pt": "Portugal"
+  },
+  "Palaos": {
+    "en": "Palau",
+    "pt": "Palau"
+  },
+  "Paraguay": {
+    "en": "Paraguay",
+    "pt": "Paraguai"
+  },
+  "Catar": {
+    "en": "Qatar",
+    "pt": "Catar"
+  },
+  "Territorios alejados de Oceanía": {
+    "en": "Outlying Oceania",
+    "pt": "Oceania Remota"
+  },
+  "Reunión": {
+    "en": "Réunion",
+    "pt": "Reunião"
+  },
+  "Rumanía": {
+    "en": "Romania",
+    "pt": "Romênia"
+  },
+  "Serbia": {
+    "en": "Serbia",
+    "pt": "Sérvia"
+  },
+  "Rusia": {
+    "en": "Russia",
+    "pt": "Rússia"
+  },
+  "Ruanda": {
+    "en": "Rwanda",
+    "pt": "Ruanda"
+  },
+  "Arabia Saudí": {
+    "en": "Saudi Arabia",
+    "pt": "Arábia Saudita"
+  },
+  "Islas Salomón": {
+    "en": "Solomon Islands",
+    "pt": "Ilhas Salomão"
+  },
+  "Seychelles": {
+    "en": "Seychelles",
+    "pt": "Seicheles"
+  },
+  "Sudán": {
+    "en": "Sudan",
+    "pt": "Sudão"
+  },
+  "Suecia": {
+    "en": "Sweden",
+    "pt": "Suécia"
+  },
+  "Singapur": {
+    "en": "Singapore",
+    "pt": "Singapura"
+  },
+  "Santa Elena": {
+    "en": "St. Helena, Ascension & Tristan da Cunha",
+    "pt": "Santa Helena"
+  },
+  "Eslovenia": {
+    "en": "Slovenia",
+    "pt": "Eslovênia"
+  },
+  "Svalbard y Jan Mayen": {
+    "en": "Svalbard & Jan Mayen",
+    "pt": "Svalbard e Jan Mayen"
+  },
+  "Eslovaquia": {
+    "en": "Slovakia",
+    "pt": "Eslováquia"
+  },
+  "Sierra Leona": {
+    "en": "Sierra Leone",
+    "pt": "Serra Leoa"
+  },
+  "San Marino": {
+    "en": "San Marino",
+    "pt": "San Marino"
+  },
+  "Senegal": {
+    "en": "Senegal",
+    "pt": "Senegal"
+  },
+  "Somalia": {
+    "en": "Somalia",
+    "pt": "Somália"
+  },
+  "Surinam": {
+    "en": "Suriname",
+    "pt": "Suriname"
+  },
+  "Sudán del Sur": {
+    "en": "South Sudan",
+    "pt": "Sudão do Sul"
+  },
+  "Santo Tomé y Príncipe": {
+    "en": "São Tomé & Príncipe",
+    "pt": "São Tomé e Príncipe"
+  },
+  "El Salvador": {
+    "en": "El Salvador",
+    "pt": "El Salvador"
+  },
+  "Sint Maarten": {
+    "en": "Sint Maarten",
+    "pt": "Sint Maarten"
+  },
+  "Siria": {
+    "en": "Syria",
+    "pt": "Síria"
+  },
+  "Esuatini": {
+    "en": "Eswatini",
+    "pt": "Essuatíni"
+  },
+  "Tristán de Acuña": {
+    "en": "Tristan da Cunha",
+    "pt": "Tristão da Cunha"
+  },
+  "Islas Turcas y Caicos": {
+    "en": "Turks & Caicos Islands",
+    "pt": "Ilhas Turcas e Caicos"
+  },
+  "Chad": {
+    "en": "Chad",
+    "pt": "Chade"
+  },
+  "Territorios Australes Franceses": {
+    "en": "French Southern and Antarctic Lands",
+    "pt": "Territórios Franceses do Sul"
+  },
+  "Togo": {
+    "en": "Togo",
+    "pt": "Togo"
+  },
+  "Tailandia": {
+    "en": "Thailand",
+    "pt": "Tailândia"
+  },
+  "Tayikistán": {
+    "en": "Tajikistan",
+    "pt": "Tadjiquistão"
+  },
+  "Tokelau": {
+    "en": "Tokelau",
+    "pt": "Tokelau"
+  },
+  "Timor-Leste": {
+    "en": "Timor-Leste",
+    "pt": "Timor-Leste"
+  },
+  "Turkmenistán": {
+    "en": "Turkmenistan",
+    "pt": "Turcomenistão"
+  },
+  "Túnez": {
+    "en": "Tunisia",
+    "pt": "Tunísia"
+  },
+  "Tonga": {
+    "en": "Tonga",
+    "pt": "Tonga"
+  },
+  "Turquía": {
+    "en": "Türkiye",
+    "pt": "Turquia"
+  },
+  "Trinidad y Tobago": {
+    "en": "Trinidad & Tobago",
+    "pt": "Trinidad e Tobago"
+  },
+  "Tuvalu": {
+    "en": "Tuvalu",
+    "pt": "Tuvalu"
+  },
+  "Taiwán": {
+    "en": "Taiwan",
+    "pt": "Taiwan"
+  },
+  "Tanzania": {
+    "en": "Tanzania",
+    "pt": "Tanzânia"
+  },
+  "Ucrania": {
+    "en": "Ukraine",
+    "pt": "Ucrânia"
+  },
+  "Uganda": {
+    "en": "Uganda",
+    "pt": "Uganda"
+  },
+  "Islas menores alejadas de EE. UU.": {
+    "en": "U.S. Outlying Islands",
+    "pt": "Ilhas Menores Distantes dos EUA"
+  },
+  "Naciones Unidas": {
+    "en": "United Nations",
+    "pt": "Nações Unidas"
+  },
+  "Estados Unidos": {
+    "en": "United States",
+    "pt": "Estados Unidos"
+  },
+  "Uruguay": {
+    "en": "Uruguay",
+    "pt": "Uruguai"
+  },
+  "Uzbekistán": {
+    "en": "Uzbekistan",
+    "pt": "Uzbequistão"
+  },
+  "Ciudad del Vaticano": {
+    "en": "Vatican City",
+    "pt": "Cidade do Vaticano"
+  },
+  "San Vicente y las Granadinas": {
+    "en": "St. Vincent & Grenadines",
+    "pt": "São Vicente e Granadinas"
+  },
+  "Venezuela": {
+    "en": "Venezuela",
+    "pt": "Venezuela"
+  },
+  "Islas Vírgenes Británicas": {
+    "en": "British Virgin Islands",
+    "pt": "Ilhas Virgens Britânicas"
+  },
+  "Islas Vírgenes de EE. UU.": {
+    "en": "U.S. Virgin Islands",
+    "pt": "Ilhas Virgens Americanas"
+  },
+  "Vietnam": {
+    "en": "Vietnam",
+    "pt": "Vietnã"
+  },
+  "Vanuatu": {
+    "en": "Vanuatu",
+    "pt": "Vanuatu"
+  },
+  "Wallis y Futuna": {
+    "en": "Wallis & Futuna",
+    "pt": "Wallis e Futuna"
+  },
+  "Samoa": {
+    "en": "Samoa",
+    "pt": "Samoa"
+  },
+  "Pseudoacentos": {
+    "en": "Pseudo-Accents",
+    "pt": "Pseudossotaques"
+  },
+  "Pseudobidi": {
+    "en": "Pseudo-Bidi",
+    "pt": "Pseudobidirecional"
+  },
+  "Kosovo": {
+    "en": "Kosovo",
+    "pt": "Kosovo"
+  },
+  "Yemen": {
+    "en": "Yemen",
+    "pt": "Iêmen"
+  },
+  "Mayotte": {
+    "en": "Mayotte",
+    "pt": "Mayotte"
+  },
+  "Sudáfrica": {
+    "en": "South Africa",
+    "pt": "África do Sul"
+  },
+  "Zambia": {
+    "en": "Zambia",
+    "pt": "Zâmbia"
+  },
+  "Zimbabue": {
+    "en": "Zimbabwe",
+    "pt": "Zimbábue"
+  },
+  "Región desconocida": {
+    "en": "Unknown Region",
+    "pt": "Região desconhecida"
+  },
+  "\nSolo tarifa base publicada, no incluye adicionales ni garantiza disponibilidad. Fuente: {0} · {1}\n": {
+    "en": "\nPublished base rate only, excluding extras and availability guarantees. Source: {0} · {1}\n",
+    "pt": "\nSomente tarifa base publicada, sem adicionais nem garantia de disponibilidade. Fonte: {0} · {1}\n"
+  },
+  "Aceptada por ti · {0}": {
+    "en": "Accepted by you · {0}",
+    "pt": "Aceita por você · {0}"
+  },
+  "Acepto los datos, fechas, importe estimado y forma de pago de esta solicitud. Entiendo que queda pendiente de confirmación de la empresa y que no se realizará un cobro desde la app.": {
+    "en": "I accept the details, dates, estimated amount and payment method of this request. I understand that company confirmation is pending and the app will not charge me.",
+    "pt": "Aceito os dados, as datas, o valor estimado e a forma de pagamento desta solicitação. Entendo que a confirmação da empresa está pendente e que o app não fará cobranças."
+  },
+  "Agregar licencia de {0}": {
+    "en": "Add {0} license",
+    "pt": "Adicionar habilitação de {0}"
+  },
+  "Comprobante {0}": {
+    "en": "Receipt {0}",
+    "pt": "Comprovante {0}"
+  },
+  "Copiar {0}": {
+    "en": "Copy {0}",
+    "pt": "Copiar {0}"
+  },
+  "Datos, condiciones e importe aceptados el {0} (UTC). Importe aceptado: {1}. Versión: {2}.": {
+    "en": "Details, conditions and amount accepted on {0} (UTC). Accepted amount: {1}. Version: {2}.",
+    "pt": "Dados, condições e valor aceitos em {0} (UTC). Valor aceito: {1}. Versão: {2}."
+  },
+  "Debe estar vigente del {0} al {1}. Categoría: {2}.": {
+    "en": "Must be valid from {0} to {1}. Category: {2}.",
+    "pt": "Deve ser válida de {0} a {1}. Categoria: {2}."
+  },
+  "El portal respondió con un error HTTP {0}.": {
+    "en": "The portal returned an HTTP {0} error.",
+    "pt": "O portal retornou um erro HTTP {0}."
+  },
+  "El servicio de locales respondió con error {0}. Inténtalo nuevamente.": {
+    "en": "The location service returned error {0}. Please try again.",
+    "pt": "O serviço de locais retornou o erro {0}. Tente novamente."
+  },
+  "Elige cómo coordinarás {0} con la empresa.": {
+    "en": "Choose how to arrange {0} with the company.",
+    "pt": "Escolha como combinar {0} com a empresa."
+  },
+  "Importe aceptado: {0} {1}": {
+    "en": "Accepted amount: {0} {1}",
+    "pt": "Valor aceito: {0} {1}"
+  },
+  "Importe estimado: {0}": {
+    "en": "Estimated amount: {0}",
+    "pt": "Valor estimado: {0}"
+  },
+  "Licencia para {0}": {
+    "en": "License for {0}",
+    "pt": "Habilitação para {0}"
+  },
+  "No se encontró el estado global de Renta Autos. Comprueba que la ruta se abra dentro de RentaApp.": {
+    "en": "Renta Autos global state was not found. Check that the route opens inside RentaApp.",
+    "pt": "O estado global do Renta Autos não foi encontrado. Verifique se a rota abre dentro do RentaApp."
+  },
+  "No se pudieron guardar las tarifas: {0}": {
+    "en": "Could not save charges: {0}",
+    "pt": "Não foi possível salvar os encargos: {0}"
+  },
+  "No se pudieron preparar los datos de tu cuenta. Comprueba internet y Firestore: {0}": {
+    "en": "Could not prepare your account data. Check internet and Firestore: {0}",
+    "pt": "Não foi possível preparar os dados da conta. Confira a internet e o Firestore: {0}"
+  },
+  "No se pudo guardar el favorito en este dispositivo: {0}": {
+    "en": "Could not save the favorite on this device: {0}",
+    "pt": "Não foi possível salvar o favorito neste dispositivo: {0}"
+  },
+  "No se pudo guardar el tema en este dispositivo: {0}": {
+    "en": "Could not save the theme on this device: {0}",
+    "pt": "Não foi possível salvar o tema neste dispositivo: {0}"
+  },
+  "No se pudo guardar la solicitud: {0}": {
+    "en": "Could not save the request: {0}",
+    "pt": "Não foi possível salvar a solicitação: {0}"
+  },
+  "Pago: {0} · Sin verificar": {
+    "en": "Payment: {0} · Not verified",
+    "pt": "Pagamento: {0} · Não verificado"
+  },
+  "Publicación consultada: {0}. Confirma precio, stock y sede antes del recojo.": {
+    "en": "Listing checked: {0}. Confirm price, stock and pickup location.",
+    "pt": "Publicação consultada: {0}. Confirme preço, estoque e local de retirada."
+  },
+  "Referencia de solicitud: {0}": {
+    "en": "Request reference: {0}",
+    "pt": "Referência da solicitação: {0}"
+  },
+  "Registra tu celular asociado a {0}. No se solicitan claves ni códigos de aprobación.": {
+    "en": "Register your phone linked to {0}. No passwords or approval codes are requested.",
+    "pt": "Cadastre o celular associado a {0}. Não são solicitadas senhas ou códigos de aprovação."
+  },
+  "Registrar {0}": {
+    "en": "Register {0}",
+    "pt": "Cadastrar {0}"
+  },
+  "Resumen, condiciones e importe aceptados el {0}.": {
+    "en": "Summary, conditions and amount accepted on {0}.",
+    "pt": "Resumo, condições e valor aceitos em {0}."
+  },
+  "Seguro: S/ {0} · Tasa de servicio: S/ {1}": {
+    "en": "Insurance: S/ {0} · Service fee: S/ {1}",
+    "pt": "Seguro: S/ {0} · Taxa de serviço: S/ {1}"
+  },
+  "Solo tarifa base publicada en {0}. Adicionales, garantía y disponibilidad por confirmar. Fuente: {1} · consulta {2}.": {
+    "en": "Published base rate in {0}. Extras, deposit and availability to be confirmed. Source: {1} · checked {2}.",
+    "pt": "Somente tarifa base publicada em {0}. Adicionais, caução e disponibilidade a confirmar. Fonte: {1} · consulta {2}."
+  },
+  "Total base estimado · {0} día(s)": {
+    "en": "Estimated base total · {0} day(s)",
+    "pt": "Total base estimado · {0} dia(s)"
+  },
+  "Usa al menos {0} caracteres": {
+    "en": "Use at least {0} characters",
+    "pt": "Use pelo menos {0} caracteres"
+  },
+  "Vence {0} · Pendiente de revisión": {
+    "en": "Expires {0} · Pending review",
+    "pt": "Vence em {0} · Pendente de análise"
+  },
+  "{0} al {1} ({2} días)": {
+    "en": "{0} to {1} ({2} days)",
+    "pt": "{0} a {1} ({2} dias)"
+  },
+  "{0} día(s) de alquiler": {
+    "en": "{0} rental day(s)",
+    "pt": "{0} dia(s) de aluguel"
+  },
+  "{0} figura como local de venta. Continúa solo si la empresa te confirmó que ofrece alquiler y recojo en este local.": {
+    "en": "{0} is listed as a sales location. Continue only if the company confirmed rental and pickup there.",
+    "pt": "{0} consta como local de venda. Continue somente se a empresa confirmou aluguel e retirada nesse local."
+  },
+  "{0} licencia de {1}": {
+    "en": "{0} {1} license",
+    "pt": "{0} habilitação de {1}"
+  },
+  "{0} locales {1}": {
+    "en": "{0} locations {1}",
+    "pt": "{0} locais {1}"
+  },
+  "{0} publica este local. La app no tiene convenio ni consulta stock. Confirma dirección de entrega, precio y disponibilidad antes de continuar.": {
+    "en": "{0} publishes this location. The app has no partnership and does not check stock. Confirm delivery address, price and availability.",
+    "pt": "{0} publica este local. O app não tem convênio nem consulta estoque. Confirme o endereço de entrega, o preço e a disponibilidade."
+  },
+  "{0} vehículos para tu próximo recorrido": {
+    "en": "{0} vehicles for your next journey",
+    "pt": "{0} veículos para seu próximo trajeto"
+  },
+  "{0} · {1}\nPendiente de revisión": {
+    "en": "{0} · {1}\nPending review",
+    "pt": "{0} · {1}\nPendente de análise"
+  },
+  "¿Eliminar {0} del catálogo? Los comprobantes anteriores conservarán sus datos.": {
+    "en": "Remove {0} from the catalog? Previous receipts will keep its details.",
+    "pt": "Excluir {0} do catálogo? Comprovantes anteriores manterão seus dados."
+  },
+  "¿Eliminar {0} · {1}? Las solicitudes anteriores conservarán los datos registrados.": {
+    "en": "Remove {0} · {1}? Previous requests will keep the saved details.",
+    "pt": "Excluir {0} · {1}? Solicitações anteriores manterão os dados salvos."
+  },
+  "Celular (opcional)": {
+    "en": "Phone (optional)",
+    "pt": "Celular (opcional)"
+  },
+  "Restricciones (opcional)": {
+    "en": "Restrictions (optional)",
+    "pt": "Restrições (opcional)"
+  },
+  "CATEGORÍAS": {
+    "en": "CATEGORIES",
+    "pt": "CATEGORIAS"
+  },
+  "Condiciones: {0}": {
+    "en": "Terms: {0}",
+    "pt": "Condições: {0}"
+  },
+  "Contacto: {0}": {
+    "en": "Contact: {0}",
+    "pt": "Contato: {0}"
+  },
+  "EJEMPLO — reemplaza": {
+    "en": "EXAMPLE — replace",
+    "pt": "EXEMPLO — substitua"
+  },
+  "Local: {0}": {
+    "en": "Location: {0}",
+    "pt": "Local: {0}"
+  },
+  "Titular: {0}": {
+    "en": "Cardholder: {0}",
+    "pt": "Titular: {0}"
+  },
+  "Vence: {0}": {
+    "en": "Expires: {0}",
+    "pt": "Vence em: {0}"
+  },
+  "{0} copiado": {
+    "en": "{0} copied",
+    "pt": "{0} copiado"
+  },
+  "{0} {1} / día": {
+    "en": "{0} {1} / day",
+    "pt": "{0} {1} / dia"
+  },
+  "Hola, {0}": {
+    "en": "Hello, {0}",
+    "pt": "Olá, {0}"
+  },
+  "Reserva registrada": {
+    "en": "Request registered",
+    "pt": "Solicitação registrada"
+  },
+  "Licencia para auto": {
+    "en": "Car license",
+    "pt": "Habilitação para carro"
+  },
+  "Licencia para moto": {
+    "en": "Motorcycle license",
+    "pt": "Habilitação para moto"
+  },
+  "Licencia para mototaxi": {
+    "en": "Mototaxi license",
+    "pt": "Habilitação para mototáxi"
+  },
+  "Agregar licencia de Auto": {
+    "en": "Add car license",
+    "pt": "Adicionar habilitação de carro"
+  },
+  "Agregar licencia de Moto": {
+    "en": "Add motorcycle license",
+    "pt": "Adicionar habilitação de moto"
+  },
+  "Agregar licencia de Mototaxi": {
+    "en": "Add mototaxi license",
+    "pt": "Adicionar habilitação de mototáxi"
+  },
+  "Cliente: {0} ({1})\nVehículo: {2}\nSalida: {3} · entrega: {4}\nTarifa: {5} por día · {6} día(s)\nSeguro: {7}\nTasa de servicio: {8}\nTotal base estimado: {9} {10}\nLicencia: {11} · {12}\nPendiente de revisión por la empresa.\nLocal: {13}\n{14}\n\nLa solicitud se guardará en tu cuenta. Debes coordinar directamente con la empresa; la app no envía la solicitud, confirma disponibilidad ni realiza cobros.": {
+    "en": "Customer: {0} ({1})\nVehicle: {2}\nPickup: {3} · return: {4}\nRate: {5} per day · {6} day(s)\nInsurance: {7}\nService fee: {8}\nEstimated base total: {9} {10}\nLicense: {11} · {12}\nPending company review.\nLocation: {13}\n{14}\n\nThe request will be saved to your account. Contact the company directly; the app does not send the request, confirm availability or charge you.",
+    "pt": "Cliente: {0} ({1})\nVeículo: {2}\nRetirada: {3} · devolução: {4}\nTarifa: {5} por dia · {6} dia(s)\nSeguro: {7}\nTaxa de serviço: {8}\nTotal base estimado: {9} {10}\nHabilitação: {11} · {12}\nPendente de análise da empresa.\nLocal: {13}\n{14}\n\nA solicitação será salva na sua conta. Contate a empresa diretamente; o app não envia a solicitação, confirma disponibilidade ou faz cobranças."
+  },
+  "Renta Autos": {
+    "en": "Renta Autos",
+    "pt": "Renta Autos"
+  },
+  "{0}": {
+    "en": "{0}",
+    "pt": "{0}"
+  },
+  "{0}\n{1}": {
+    "en": "{0}\n{1}",
+    "pt": "{0}\n{1}"
+  },
+  "{0} km": {
+    "en": "{0} km",
+    "pt": "{0} km"
+  },
+  "{0} {1}": {
+    "en": "{0} {1}",
+    "pt": "{0} {1}"
+  },
+  "{0} · {1}": {
+    "en": "{0} · {1}",
+    "pt": "{0} · {1}"
+  },
+  "{0} — {1}": {
+    "en": "{0} — {1}",
+    "pt": "{0} — {1}"
+  },
+  "{0}, {1}": {
+    "en": "{0}, {1}",
+    "pt": "{0}, {1}"
+  },
+  "{0}.": {
+    "en": "{0}.",
+    "pt": "{0}."
+  },
+  "{0} local(es) guardado(s)": {
+    "en": "{0} saved location(s)",
+    "pt": "{0} local(is) salvo(s)"
+  },
+  "¿A dónde vamos?": {
+    "en": "Where are we going?",
+    "pt": "Para onde vamos?"
+  },
+  "Busca por modelo, marca o empresa": {
+    "en": "Search by model, brand or company",
+    "pt": "Busque por modelo, marca ou empresa"
+  },
+  "Lugar de recojo": {
+    "en": "Pickup location",
+    "pt": "Local de retirada"
+  },
+  "Eliges la empresa al reservar": {
+    "en": "You choose the company when booking",
+    "pt": "Você escolhe a empresa ao reservar"
+  },
+  "{0} empresas": {
+    "en": "{0} companies",
+    "pt": "{0} empresas"
+  },
+  "Elige tus fechas para ver el total": {
+    "en": "Choose your dates to see the total",
+    "pt": "Escolha suas datas para ver o total"
+  },
+  "Quitar fechas": {
+    "en": "Clear dates",
+    "pt": "Limpar datas"
+  },
+  "{0} día(s)": {
+    "en": "{0} day(s)",
+    "pt": "{0} dia(s)"
+  },
+  "Autos disponibles": {
+    "en": "Available cars",
+    "pt": "Carros disponíveis"
+  },
+  "Motos disponibles": {
+    "en": "Available motorcycles",
+    "pt": "Motos disponíveis"
+  },
+  "{0} resultado(s)": {
+    "en": "{0} result(s)",
+    "pt": "{0} resultado(s)"
+  },
+  "Aún no guardas favoritos. Toca el corazón de un vehículo para verlo aquí.": {
+    "en": "No favorites yet. Tap a vehicle heart to see it here.",
+    "pt": "Ainda não há favoritos. Toque no coração de um veículo para vê-lo aqui."
+  },
+  " /día": {
+    "en": " /day",
+    "pt": " /dia"
+  },
+  "{0} {1} por {2} día(s)": {
+    "en": "{0} {1} for {2} day(s)",
+    "pt": "{0} {1} por {2} dia(s)"
+  },
+  "Plazas por confirmar": {
+    "en": "Seats to be confirmed",
+    "pt": "Lugares a confirmar"
+  },
+  "Categoría": {
+    "en": "Category",
+    "pt": "Categoria"
+  },
+  "{0} × {1} día(s)": {
+    "en": "{0} × {1} day(s)",
+    "pt": "{0} × {1} dia(s)"
+  },
+  "{0} locales en OpenStreetMap · sin flota publicada": {
+    "en": "{0} places on OpenStreetMap · no published fleet",
+    "pt": "{0} locais no OpenStreetMap · sem frota publicada"
+  },
+  "{0} locales del catálogo · toca uno para ver su flota": {
+    "en": "{0} catalog places · tap one to see its fleet",
+    "pt": "{0} locais do catálogo · toque em um para ver a frota"
+  },
+  "OpenStreetMap no devolvió locales: su servicio público suele saturarse o no tiene empresas registradas en esta zona. Tu catálogo sigue disponible con su flota.": {
+    "en": "OpenStreetMap returned no places: its public service is often overloaded or has no companies mapped here. Your catalog and its fleet are still available.",
+    "pt": "O OpenStreetMap não retornou locais: o serviço público costuma ficar sobrecarregado ou não há empresas cadastradas nesta área. Seu catálogo continua disponível com a frota."
+  },
+  "{0} vehículo(s) · desde {1} {2}/día": {
+    "en": "{0} vehicle(s) · from {1} {2}/day",
+    "pt": "{0} veículo(s) · a partir de {1} {2}/dia"
+  },
+  "Llamar a la empresa": {
+    "en": "Call the company",
+    "pt": "Ligar para a empresa"
+  },
+  "OpenStreetMap solo indica dónde está el local; no publica qué vehículos tiene. Llama a la empresa o regístrala en tu catálogo.": {
+    "en": "OpenStreetMap only shows where the place is; it does not publish its vehicles. Call the company or add it to your catalog.",
+    "pt": "O OpenStreetMap só mostra onde fica o local; não publica quais veículos ele tem. Ligue para a empresa ou cadastre-a no seu catálogo."
+  },
+  "Esta empresa aún no tiene flota publicada en la app. Consulta su disponibilidad por teléfono.": {
+    "en": "This company has no fleet published in the app yet. Ask about availability by phone.",
+    "pt": "Esta empresa ainda não tem frota publicada no app. Consulte a disponibilidade por telefone."
+  },
+  "Flota publicada": {
+    "en": "Published fleet",
+    "pt": "Frota publicada"
+  },
+  "Inicia sesión": {
+    "en": "Sign in",
+    "pt": "Entrar"
+  },
+  "Tus reservas y favoritos te esperan.": {
+    "en": "Your bookings and favorites are waiting.",
+    "pt": "Suas reservas e favoritos estão esperando."
+  },
+  "Autos en Lima y motos en Cusco, en un solo lugar": {
+    "en": "Cars in Lima and motorcycles in Cusco, all in one place",
+    "pt": "Carros em Lima e motos em Cusco, em um só lugar"
+  },
+  "Compara precios por día y envía tu solicitud a la empresa.": {
+    "en": "Compare daily prices and send your request to the company.",
+    "pt": "Compare preços por dia e envie sua solicitação à empresa."
+  },
+  "Próximas": {
+    "en": "Upcoming",
+    "pt": "Próximas"
+  },
+  "Esperando que la empresa confirme. No pagues hasta recibir la confirmación.": {
+    "en": "Waiting for the company to confirm. Do not pay until you receive confirmation.",
+    "pt": "Aguardando a confirmação da empresa. Não pague até receber a confirmação."
+  },
+  "Pendiente": {
+    "en": "Pending",
+    "pt": "Pendente"
+  },
+  "Confirmada": {
+    "en": "Confirmed",
+    "pt": "Confirmada"
+  },
+  "Rechazada": {
+    "en": "Rejected",
+    "pt": "Recusada"
+  },
+  "Revisa tu solicitud": {
+    "en": "Review your request",
+    "pt": "Revise sua solicitação"
+  },
+  "Conductor": {
+    "en": "Driver",
+    "pt": "Condutor"
+  },
+  "Cómo pagarás a la empresa": {
+    "en": "How you will pay the company",
+    "pt": "Como você pagará a empresa"
+  },
+  "Importe estimado": {
+    "en": "Estimated amount",
+    "pt": "Valor estimado"
+  },
+  "Ver resumen completo": {
+    "en": "See full summary",
+    "pt": "Ver resumo completo"
+  },
+  "Enviar solicitud": {
+    "en": "Send request",
+    "pt": "Enviar solicitação"
+  },
+  "Solicitud enviada": {
+    "en": "Request sent",
+    "pt": "Solicitação enviada"
+  },
+  "{0} revisará tu pedido del {1}. Te avisaremos cuando responda.": {
+    "en": "{0} will review your {1} request. We will let you know when they reply.",
+    "pt": "{0} vai analisar seu pedido do {1}. Avisaremos quando responder."
+  },
+  "La empresa revisa disponibilidad": {
+    "en": "The company checks availability",
+    "pt": "A empresa verifica a disponibilidade"
+  },
+  "Confirmación y pago con {0}": {
+    "en": "Confirmation and payment with {0}",
+    "pt": "Confirmação e pagamento com {0}"
+  },
+  "Recojo · {0}": {
+    "en": "Pickup · {0}",
+    "pt": "Retirada · {0}"
+  },
+  "Perfil listo para reservar": {
+    "en": "Profile ready to book",
+    "pt": "Perfil pronto para reservar"
+  },
+  "Completa tu perfil para reservar": {
+    "en": "Complete your profile to book",
+    "pt": "Complete seu perfil para reservar"
+  },
+  "{0} de {1}": {
+    "en": "{0} of {1}",
+    "pt": "{0} de {1}"
+  },
+  "Falta: {0}": {
+    "en": "Missing: {0}",
+    "pt": "Falta: {0}"
+  },
+  "Perfil completo": {
+    "en": "Profile completion",
+    "pt": "Perfil completo"
+  },
+  "Elige una empresa para ver solo sus vehículos. La sede exacta se confirma al reservar.": {
+    "en": "Choose a company to see only its vehicles. The exact branch is confirmed when booking.",
+    "pt": "Escolha uma empresa para ver só os veículos dela. A unidade exata é confirmada ao reservar."
+  },
+  "Todas las empresas": {
+    "en": "All companies",
+    "pt": "Todas as empresas"
+  },
+  "Todas las empresas ({0})": {
+    "en": "All companies ({0})",
+    "pt": "Todas as empresas ({0})"
+  },
+  "Ver sedes en el mapa": {
+    "en": "See branches on the map",
+    "pt": "Ver unidades no mapa"
+  },
+  "{0} vehículo(s)": {
+    "en": "{0} vehicle(s)",
+    "pt": "{0} veículo(s)"
+  },
+  "Buscar empresa o dirección": {
+    "en": "Search company or address",
+    "pt": "Buscar empresa ou endereço"
+  },
+  "Limpiar búsqueda": {
+    "en": "Clear search",
+    "pt": "Limpar busca"
+  },
+  "Más opciones": {
+    "en": "More options",
+    "pt": "Mais opções"
+  },
+  "Ubicación manual": {
+    "en": "Manual location",
+    "pt": "Localização manual"
+  },
+  "Zona de búsqueda": {
+    "en": "Search area",
+    "pt": "Área de busca"
+  },
+  "Radio {0} km": {
+    "en": "Radius {0} km",
+    "pt": "Raio {0} km"
+  },
+  "Verificada": {
+    "en": "Verified",
+    "pt": "Verificada"
+  },
+  "Tu catálogo": {
+    "en": "Your catalog",
+    "pt": "Seu catálogo"
+  },
+  "Ver todos los locales": {
+    "en": "See all places",
+    "pt": "Ver todos os locais"
+  },
+  "Cómo llegar": {
+    "en": "Directions",
+    "pt": "Como chegar"
+  },
+  "Elegir esta empresa": {
+    "en": "Choose this company",
+    "pt": "Escolher esta empresa"
+  },
+  "Ver detalles": {
+    "en": "See details",
+    "pt": "Ver detalhes"
+  },
+  "Ver sus autos": {
+    "en": "See its cars",
+    "pt": "Ver os carros"
+  },
+  "Ver sus motos": {
+    "en": "See its motorcycles",
+    "pt": "Ver as motos"
+  },
+  "Ningún local coincide con tu búsqueda.": {
+    "en": "No place matches your search.",
+    "pt": "Nenhum local corresponde à sua busca."
+  },
+  "Mapa © colaboradores de OpenStreetMap": {
+    "en": "Map © OpenStreetMap contributors",
+    "pt": "Mapa © colaboradores do OpenStreetMap"
+  },
+  "{0} local del catálogo · toca uno para ver su flota": {
+    "en": "{0} catalog place · tap it to see its fleet",
+    "pt": "{0} local do catálogo · toque para ver a frota"
+  },
+  "{0} local en OpenStreetMap · sin flota publicada": {
+    "en": "{0} place on OpenStreetMap · no published fleet",
+    "pt": "{0} local no OpenStreetMap · sem frota publicada"
+  },
+  "Guardando…": {
+    "en": "Saving…",
+    "pt": "Salvando…"
+  },
+  "Cambios guardados.": {
+    "en": "Changes saved.",
+    "pt": "Alterações salvas."
+  },
+  "Marca": {
+    "en": "Brand",
+    "pt": "Marca"
+  },
+  "Tu reserva": {
+    "en": "Your booking",
+    "pt": "Sua reserva"
+  },
+  "Todo listo para enviar": {
+    "en": "Ready to send",
+    "pt": "Tudo pronto para enviar"
+  },
+  "Completa los pasos": {
+    "en": "Complete the steps",
+    "pt": "Complete as etapas"
+  },
+  "Cambiar": {
+    "en": "Change",
+    "pt": "Alterar"
+  },
+  "Elegir empresa": {
+    "en": "Choose company",
+    "pt": "Escolher empresa"
+  },
+  "Ver en el mapa": {
+    "en": "See on map",
+    "pt": "Ver no mapa"
+  },
+  "Elige dónde recoger el vehículo": {
+    "en": "Choose where to pick up the vehicle",
+    "pt": "Escolha onde retirar o veículo"
+  },
+  "Puedes buscar empresas cercanas en el mapa.": {
+    "en": "You can find nearby companies on the map.",
+    "pt": "Você pode buscar empresas próximas no mapa."
+  },
+  "Sede publicada: confirma la hora de entrega con la empresa.": {
+    "en": "Published branch: confirm the handover time with the company.",
+    "pt": "Unidade publicada: confirme o horário de entrega com a empresa."
+  },
+  "Completar perfil": {
+    "en": "Complete profile",
+    "pt": "Completar perfil"
+  },
+  "Cambiar licencia": {
+    "en": "Change license",
+    "pt": "Trocar habilitação"
+  },
+  "Agregar licencia": {
+    "en": "Add license",
+    "pt": "Adicionar habilitação"
+  },
+  "Falta tu nombre y país": {
+    "en": "Your name and country are missing",
+    "pt": "Faltam seu nome e país"
+  },
+  "Datos del titular de la reserva": {
+    "en": "Booking holder details",
+    "pt": "Dados do titular da reserva"
+  },
+  "La empresa los necesita para revisar la solicitud.": {
+    "en": "The company needs them to review the request.",
+    "pt": "A empresa precisa deles para analisar a solicitação."
+  },
+  "Vigente hasta {0}": {
+    "en": "Valid until {0}",
+    "pt": "Válida até {0}"
+  },
+  "Licencia {0} · {1}": {
+    "en": "License {0} · {1}",
+    "pt": "Habilitação {0} · {1}"
+  },
+  "Licencia para {0} pendiente": {
+    "en": "{0} license pending",
+    "pt": "Habilitação para {0} pendente"
+  },
+  "Debe estar vigente hasta el {0}.": {
+    "en": "It must be valid until {0}.",
+    "pt": "Deve estar válida até {0}."
+  },
+  "Pago a la empresa": {
+    "en": "Payment to the company",
+    "pt": "Pagamento à empresa"
+  },
+  "Agrega cómo pagarás": {
+    "en": "Add how you will pay",
+    "pt": "Adicione como você vai pagar"
+  },
+  "Yape, Plin, tarjeta o efectivo. La app no realiza cobros.": {
+    "en": "Yape, Plin, card or cash. The app does not charge you.",
+    "pt": "Yape, Plin, cartão ou dinheiro. O app não faz cobranças."
+  },
+  "Tarifa · {0} × {1} día(s)": {
+    "en": "Rate · {0} × {1} day(s)",
+    "pt": "Tarifa · {0} × {1} dia(s)"
+  },
+  "La app no realiza cobros. Pagas a la empresa cuando confirme tu solicitud.": {
+    "en": "The app does not charge you. You pay the company once it confirms your request.",
+    "pt": "O app não faz cobranças. Você paga à empresa quando ela confirmar sua solicitação."
+  },
+  "Completar: {0}": {
+    "en": "Complete: {0}",
+    "pt": "Completar: {0}"
+  },
+  "Acepta las condiciones": {
+    "en": "Accept the conditions",
+    "pt": "Aceite as condições"
+  },
+  "Enviando…": {
+    "en": "Sending…",
+    "pt": "Enviando…"
+  },
+  "No se pudo enviar la solicitud: {0}": {
+    "en": "Could not send the request: {0}",
+    "pt": "Não foi possível enviar a solicitação: {0}"
+  },
+  "{0} /día": {
+    "en": "{0} /day",
+    "pt": "{0} /dia"
+  }
+}

@@ -1,7 +1,9 @@
+import 'profile_photo.dart';
 import '../repositories/rental_repository.dart';
 
 Map<String, Object?> profileToJson(RentalProfile v) => {
   'name': v.name.trim(),
+  'avatarData': v.avatarData,
   'country': v.country.trim(),
   'documentType': v.documentType,
   'documentNumber': v.documentNumber.trim(),
@@ -19,6 +21,7 @@ Map<String, Object?> profileToJson(RentalProfile v) => {
 
 RentalProfile profileFromJson(Map<String, dynamic> json) => RentalProfile(
   name: json['name'] as String? ?? '',
+  avatarData: json['avatarData'] as String? ?? '',
   country: json['country'] as String? ?? '',
   documentType: json['documentType'] as String? ?? 'DNI',
   documentNumber: json['documentNumber'] as String? ?? '',
@@ -37,6 +40,11 @@ RentalProfile profileFromJson(Map<String, dynamic> json) => RentalProfile(
 );
 
 void validateProfile(RentalProfile profile) {
+  if (profile.avatarData.isNotEmpty &&
+      ProfilePhoto.bytes(profile.avatarData) == null) {
+    throw ArgumentError('La foto de perfil no es válida.');
+  }
+
   if (profile.name.trim().length < 2 ||
       profile.name.trim().length > 100 ||
       profile.country.trim().isEmpty) {

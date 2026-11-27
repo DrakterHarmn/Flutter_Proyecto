@@ -1,3 +1,5 @@
+import '../l10n/app_strings.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -31,7 +33,7 @@ class StatusPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(99),
       ),
       child: Text(
-        label,
+        tr(context, label),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: foreground,
           fontWeight: FontWeight.w700,
@@ -43,6 +45,74 @@ class StatusPill extends StatelessWidget {
 }
 
 enum StatusKind { available, next, example }
+
+enum ReservationStatus { pending, confirmed, rejected, cancelled, finished }
+
+/// Estado de una reserva con punto y palabra, para no depender solo del color.
+class ReservationStatusBadge extends StatelessWidget {
+  const ReservationStatusBadge(this.status, {super.key});
+  final ReservationStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final (label, bg, fg, dot) = switch (status) {
+      ReservationStatus.pending => (
+        'Pendiente',
+        AppTheme.pendingBg,
+        AppTheme.pendingFg,
+        const Color(0xFFB45309),
+      ),
+      ReservationStatus.confirmed => (
+        'Confirmada',
+        AppTheme.okBg,
+        AppTheme.okFg,
+        const Color(0xFF15803D),
+      ),
+      ReservationStatus.rejected => (
+        'Rechazada',
+        AppTheme.errorBg,
+        AppTheme.errorFg,
+        const Color(0xFFB42318),
+      ),
+      ReservationStatus.cancelled => (
+        'Cancelada',
+        AppTheme.mutedBg,
+        AppTheme.mutedFg,
+        const Color(0xFF6B7A8C),
+      ),
+      ReservationStatus.finished => (
+        'Finalizada',
+        AppTheme.mutedBg,
+        AppTheme.mutedFg,
+        const Color(0xFF6B7A8C),
+      ),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: dark ? bg.withValues(alpha: .9) : bg,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            tr(context, label),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: fg, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class FadeSlideIn extends StatefulWidget {
   const FadeSlideIn({super.key, required this.child, this.index = 0});
@@ -158,10 +228,13 @@ class EmptyState extends StatelessWidget {
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
         const SizedBox(height: 8),
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          tr(context, title),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: 8),
         Text(
-          message,
+          tr(context, message),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),

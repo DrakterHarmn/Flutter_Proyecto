@@ -1,3 +1,7 @@
+import 'schema_legacy_helpers.dart';
+
+import 'package:alquiler_vehiculos/models/payment_method.dart';
+
 import 'dart:io';
 
 import 'package:alquiler_vehiculos/database/database.dart';
@@ -68,6 +72,9 @@ void main() {
       try {
         await repo.initialize(AppController.catalogoDemo);
         await repo.saveDriverLicense(document());
+        await repo.saveRegisteredPayment(
+          const RegisteredPayment(method: PaymentMethod.cash),
+        );
         final approval = ReservationApproval(
           acceptedAt: DateTime.now().toUtc(),
           totalCents: 28000,
@@ -109,6 +116,9 @@ void main() {
       try {
         await repo.initialize(AppController.catalogoDemo);
         await repo.saveDriverLicense(document());
+        await repo.saveRegisteredPayment(
+          const RegisteredPayment(method: PaymentMethod.cash),
+        );
         final acceptedAt = DateTime.now().toUtc();
         final booking = await repo.createReservation(
           vehicle: AppController.catalogoDemo.first,
@@ -164,6 +174,14 @@ void main() {
         await db.customStatement(
           'ALTER TABLE reservations DROP COLUMN approval_data',
         );
+        await db.customStatement(
+          'ALTER TABLE profiles DROP COLUMN saved_payments_data',
+        );
+        await db.customStatement(
+          'ALTER TABLE reservations DROP COLUMN saved_payment_snapshot',
+        );
+        await db.customStatement('DROP TABLE catalog_companies');
+        await removeFleetSchema(db);
         await db.customStatement('PRAGMA user_version = 3');
         await db.close();
         db = AppDatabase(NativeDatabase(file));
@@ -175,7 +193,7 @@ void main() {
           (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
             'user_version',
           ),
-          4,
+          8,
         );
       } finally {
         await db.close();
@@ -214,10 +232,7 @@ void main() {
       );
       await tester.tap(find.text('Abrir'));
       await tester.pumpAndSettle();
-      final confirm = find.widgetWithText(
-        FilledButton,
-        'Aceptar y generar comprobante',
-      );
+      final confirm = find.widgetWithText(FilledButton, 'Enviar solicitud');
       expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       await tester.ensureVisible(find.byType(CheckboxListTile).first);
       await tester.tap(find.byType(CheckboxListTile).first);

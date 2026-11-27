@@ -7,13 +7,16 @@ class ReservationApproval {
     this.termsVersion = currentTermsVersion,
   });
 
-  static const currentTermsVersion = 'request-review-v1';
+  static const currentTermsVersion = 'request-review-v2';
   static const requestTerms =
       'Acepto los datos, fechas, importe estimado y forma de pago de esta solicitud. '
       'Entiendo que queda pendiente de confirmación de la empresa y que no se realizará un cobro desde la app.';
   static const amountTerms =
-      'He revisado y acepto el importe estimado, incluidos la tarifa, el seguro y la tasa de servicio mostrados.';
+      'He revisado y acepto el importe estimado mostrado. Los conceptos indicados como por confirmar no están incluidos y requerirán mi aceptación si cambian el total.';
 
+  String get acceptedAmountTerms => termsVersion == 'request-review-v1'
+      ? 'He revisado y acepto el importe estimado, incluidos la tarifa, el seguro y la tasa de servicio mostrados.'
+      : amountTerms;
   final DateTime acceptedAt;
   final int totalCents;
   final String termsVersion;

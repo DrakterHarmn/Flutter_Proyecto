@@ -8,7 +8,7 @@ class PerfilScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final user = app.usuario;
+    final user = app.displayUser;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     var itemIndex = 0;
 
@@ -28,41 +28,63 @@ class PerfilScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
         animate(_ProfileHeader(usuario: user)),
+        const SizedBox(height: 8),
         const SizedBox(height: 16),
         animate(
-          Row(
-            children: [
-              Expanded(
-                child: _ProfileStat(
-                  value: '${app.reservas.length}',
-                  label: 'Reservas',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _ProfileStat(
-                  value: '${app.favoritos.length}',
-                  label: 'Favoritos',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _ProfileStat(
-                  value: '${app.vehiculos.length}',
-                  label: 'Vehículos',
-                ),
+          section('MI CUENTA', [
+            if (app.cloudEnabled) ...[
+              _ProfileRow(
+                icon: Icons.cloud_sync_outlined,
+                title: 'Sincronizar cuenta',
+                detail: app.synchronizing
+                    ? 'Actualizando…'
+                    : 'Recuperar cambios de otros equipos',
+                onTap: () async {
+                  try {
+                    await app.synchronizeAccount();
+                  } catch (_) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            tr(
+                              context,
+                              'No se pudo sincronizar. Revisa internet y los permisos de Firestore.',
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  }
+                },
+                trailing: const Icon(Icons.sync),
               ),
             ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        animate(
-          section('MI CUENTA', [
             _ProfileRow(
               icon: Icons.person_outline_rounded,
-              title: 'Editar perfil',
-              detail: 'Datos personales',
-              trailing: const StatusPill('Próximo', kind: StatusKind.next),
+              title: 'Datos personales',
+              detail: app.perfil == null
+                  ? 'Completa tu nombre y país'
+                  : '${app.perfil!.name} · ${app.perfil!.country}',
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CustomerProfileScreen(controller: app),
+                ),
+              ),
+            ),
+            _ProfileRow(
+              icon: Icons.storefront_outlined,
+              title: 'Catálogo de empresas',
+              detail: '${app.companyCatalog.length} local(es) guardado(s)',
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CompanyCatalogScreen(controller: app),
+                ),
+              ),
             ),
             _ProfileRow(
               icon: Icons.badge_outlined,
@@ -70,10 +92,7 @@ class PerfilScreen extends StatelessWidget {
               detail: app.licencias.isEmpty
                   ? 'Auto, moto y mototaxi'
                   : '${app.licencias.length} licencia(s) registrada(s)',
-              trailing: const StatusPill(
-                'Disponible',
-                kind: StatusKind.available,
-              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => Navigator.push<void>(
                 context,
                 MaterialPageRoute(
@@ -84,51 +103,23 @@ class PerfilScreen extends StatelessWidget {
             _ProfileRow(
               icon: Icons.credit_card_outlined,
               title: 'Métodos de pago',
-              detail:
-                  app.metodoPagoPreferido?.label ?? 'Elige tu forma de pago',
-              trailing: const StatusPill(
-                'Disponible',
-                kind: StatusKind.available,
+              detail: app.registeredPayments.isEmpty
+                  ? 'Registra una tarjeta o billetera'
+                  : '${app.registeredPayments.length} método(s) registrado(s)',
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PaymentAccountsScreen(controller: app),
+                ),
               ),
-              onTap: () async {
-                final method = await showPaymentMethodPicker(
-                  context,
-                  initial: app.metodoPagoPreferido,
-                );
-                if (method == null || !context.mounted) return;
-                try {
-                  await app.changePreferredPayment(method);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Forma de pago guardada: ${method.label}',
-                        ),
-                      ),
-                    );
-                  }
-                } catch (_) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'No se pudo guardar la forma de pago. Inténtalo de nuevo.',
-                        ),
-                      ),
-                    );
-                  }
-                }
-              },
             ),
             _ProfileRow(
               icon: Icons.history_rounded,
               title: 'Historial de reservas',
               detail: 'Consulta solicitudes anteriores',
               onTap: onOpenHistory,
-              trailing: const StatusPill(
-                'Disponible',
-                kind: StatusKind.available,
-              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
             ),
           ]),
         ),
@@ -144,12 +135,13 @@ class PerfilScreen extends StatelessWidget {
             _ProfileRow(
               icon: Icons.language_rounded,
               title: 'Idioma',
-              detail: 'Español',
+              detail: const {
+                'es': 'Español',
+                'en': 'English',
+                'pt': 'Português',
+              }[app.languageCode]!,
               onTap: () => _showLanguageSheet(context),
-              trailing: const StatusPill(
-                'Disponible',
-                kind: StatusKind.available,
-              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
             ),
             _ProfileRow(
               icon: Icons.dark_mode_outlined,
@@ -168,23 +160,26 @@ class PerfilScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 24),
             child: OutlinedButton.icon(
               icon: const Icon(Icons.logout_rounded),
-              label: const Text('Cerrar sesión'),
+              label: Text(tr(context, 'Cerrar sesión')),
               onPressed: () async {
                 final confirmed = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text('¿Cerrar sesión?'),
-                    content: const Text(
-                      'Tus datos locales se conservarán para esta cuenta en este dispositivo.',
+                    title: Text(tr(context, '¿Cerrar sesión?')),
+                    content: Text(
+                      tr(
+                        context,
+                        'Los cambios guardados en la nube pertenecen a esta cuenta. Se conservará una copia local en este dispositivo.',
+                      ),
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Cancelar'),
+                        child: Text(tr(context, 'Cancelar')),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.pop(context, true),
-                        child: const Text('Cerrar sesión'),
+                        child: Text(tr(context, 'Cerrar sesión')),
                       ),
                     ],
                   ),
@@ -195,9 +190,12 @@ class PerfilScreen extends StatelessWidget {
                 } catch (_) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         content: Text(
-                          'No se pudo cerrar sesión. Inténtalo otra vez.',
+                          tr(
+                            context,
+                            'No se pudo cerrar sesión. Inténtalo otra vez.',
+                          ),
                         ),
                       ),
                     );
@@ -228,24 +226,53 @@ class PerfilScreen extends StatelessWidget {
       showModalBottomSheet<void>(
         context: context,
         showDragHandle: true,
-        builder: (context) => SafeArea(
+        builder: (sheetContext) => SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Idioma', style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 8),
-                const ListTile(
-                  minTileHeight: 56,
-                  leading: Icon(Icons.check_circle_outline),
-                  title: Text('Español'),
-                  trailing: StatusPill(
-                    'Disponible',
-                    kind: StatusKind.available,
-                  ),
+                Text(
+                  tr(context, 'Idioma'),
+                  style: Theme.of(sheetContext).textTheme.titleLarge,
                 ),
+                for (final entry in const {
+                  'es': 'Español',
+                  'en': 'English',
+                  'pt': 'Português',
+                }.entries)
+                  ListTile(
+                    key: ValueKey('language-${entry.key}'),
+                    title: Text(tr(context, entry.value)),
+                    trailing: AppScope.of(context).languageCode == entry.key
+                        ? Icon(
+                            Icons.check,
+                            color: Theme.of(sheetContext).colorScheme.primary,
+                          )
+                        : null,
+                    onTap: () async {
+                      // El idioma cambia al instante; se guarda detrás.
+                      final app = AppScope.of(context);
+                      final messenger = ScaffoldMessenger.of(context);
+                      Navigator.pop(sheetContext);
+                      try {
+                        await app.changeLanguage(entry.key);
+                      } catch (_) {
+                        if (context.mounted) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                tr(
+                                  context,
+                                  'No se pudo guardar el idioma. Revisa la conexión.',
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                  ),
               ],
             ),
           ),
@@ -256,89 +283,142 @@ class PerfilScreen extends StatelessWidget {
 class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({required this.usuario});
   final Usuario usuario;
-
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        colors: [AppTheme.navy, AppTheme.blue],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final text = Theme.of(context).textTheme;
+    final profile = app.perfil;
+    // Lo que la empresa necesita para revisar una solicitud.
+    final checks = <(bool, String)>[
+      (
+        profile != null &&
+            profile.name.trim().isNotEmpty &&
+            profile.country.trim().isNotEmpty,
+        'nombre y país',
       ),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Row(
-      children: [
-        UserAvatar(usuario: usuario, size: 56, selected: true),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      (profile?.phone.trim().isNotEmpty == true, 'teléfono'),
+      (
+        profile?.documentNumber.trim().isNotEmpty == true,
+        'número de documento',
+      ),
+      (app.licencias.isNotEmpty, 'licencia de conducir'),
+    ];
+    final done = checks.where((c) => c.$1).length;
+    final missing = checks.where((c) => !c.$1).map((c) => c.$2).toList();
+    const soft = Color(0xFFC9D3DF);
+    void edit() => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => CustomerProfileScreen(controller: app)),
+    );
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppTheme.ink,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
+              UserAvatar(usuario: usuario, size: 58, selected: true),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      usuario.nombre,
+                      style: text.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        if (usuario.correo.trim().isNotEmpty) usuario.correo,
+                        tr(
+                          context,
+                          profile?.country.isNotEmpty == true
+                              ? profile!.country
+                              : 'Completa tu perfil',
+                        ),
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(color: soft),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: tr(context, 'Editar perfil'),
+                onPressed: edit,
+                style: IconButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Color(0xFF2E4661)),
+                ),
+                icon: const Icon(Icons.edit_outlined, size: 19),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr(
+                    context,
+                    done == checks.length
+                        ? 'Perfil listo para reservar'
+                        : 'Completa tu perfil para reservar',
+                  ),
+                  style: text.labelLarge?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
               Text(
-                usuario.nombre.trim().isEmpty ? 'Hola' : usuario.nombre,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                tr(context, '$done de ${checks.length}'),
+                style: text.labelLarge?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              if (usuario.correo.trim().isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  usuario.correo,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: Colors.white70),
-                ),
-              ] else
-                Text(
-                  'Perfil de prueba',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: Colors.white70),
-                ),
             ],
           ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _ProfileStat extends StatelessWidget {
-  const _ProfileStat({required this.value, required this.label});
-  final String value;
-  final String label;
-  @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 64),
-    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surface,
-      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          value,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
-        ),
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: 8),
+          Semantics(
+            label: tr(context, 'Perfil completo'),
+            value: '${(done * 100 / checks.length).round()}%',
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: done / checks.length,
+                minHeight: 8,
+                color: AppTheme.amber,
+                backgroundColor: const Color(0xFF2E4661),
+              ),
+            ),
+          ),
+          if (missing.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            InkWell(
+              onTap: edit,
+              child: Text(
+                tr(context, 'Falta: ${missing.join(', ')}'),
+                style: text.bodySmall?.copyWith(color: soft),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _ProfileSectionTitle extends StatelessWidget {
@@ -348,7 +428,7 @@ class _ProfileSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(left: 2),
     child: Text(
-      label,
+      tr(context, label),
       style: Theme.of(context).textTheme.labelMedium?.copyWith(
         fontSize: 13,
         letterSpacing: 1.1,
@@ -403,14 +483,14 @@ class _ProfileRow extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     minTileHeight: 56,
     contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-    leading: Icon(icon, color: AppTheme.navy, size: 21),
+    leading: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 21),
     title: Text(
-      title,
+      tr(context, title),
       style: Theme.of(context).textTheme.bodyMedium
           ?.copyWith(fontWeight: FontWeight.w500),
     ),
     subtitle: Text(
-      detail,
+      tr(context, detail),
       style: Theme.of(context).textTheme.labelSmall
           ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
     ),

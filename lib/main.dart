@@ -1,9 +1,9 @@
+import 'l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import 'dart:async';
 
-import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart' as fm;
 import 'package:latlong2/latlong.dart' as ll;
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -19,21 +19,28 @@ import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_data.dart';
-import 'firebase_options.dart';
+import 'models/driver_license.dart';
+import 'models/payment_method.dart';
 import 'data/soporte_config.dart';
 import 'data/usuario.dart';
 import 'features/web/portal_webview_screen.dart';
 import 'widgets/profile_support_widgets.dart';
 import 'widgets/user_avatar.dart';
 import 'widgets/payment_method_picker.dart';
+import 'screens/payment_accounts_screen.dart';
+import 'screens/customer_profile_screen.dart';
+import 'screens/company_catalog_screen.dart';
 import 'screens/driver_licenses_screen.dart';
 import 'services/app_analytics.dart';
 import 'widgets/analytics_screen.dart';
 import 'widgets/reservation_review.dart';
 import 'screens/auth_shell.dart';
 import 'repositories/drift_rental_repository.dart';
-
-import 'package:firebase_auth/firebase_auth.dart';
+import 'repositories/cloud_rental_repository.dart';
+import 'services/account_cloud_store.dart';
+import 'services/company_fleet_store.dart';
+import 'services/app_firebase.dart';
+import 'services/receipt_pdf.dart';
 
 part 'widgets/vehicle_artwork.dart';
 part 'screens/home_screen.dart';
@@ -45,12 +52,15 @@ part 'state/app_scope.dart';
 part 'screens/vehicles.dart';
 part 'screens/location.dart';
 part 'screens/reservations.dart';
+part 'screens/checkout_screen.dart';
 
 const _initialLima = LatLng(-12.121, -77.03);
 
+const useFirebaseEmulators = AppFirebase.emulated;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await AppStrings.load();
+  await AppFirebase.initialize();
   runApp(const AuthShell());
 }
 
@@ -70,16 +80,24 @@ class RentaApp extends StatefulWidget {
 
 class _RentaAppState extends State<RentaApp> with WidgetsBindingObserver {
   late final AppController _controller;
+  DateTime _lastResumeSync = DateTime.now();
   @override
   void initState() {
     super.initState();
     _controller = AppController(
       analytics: widget.analytics,
       usuario: widget.usuario,
-      signOut: widget.ownerId == null ? null : FirebaseAuth.instance.signOut,
+      signOut: widget.ownerId == null ? null : AppFirebase.auth.signOut,
+      fleetStore: widget.ownerId == null ? null : FirestoreCompanyFleetStore(),
       repository: widget.ownerId == null
           ? null
-          : DriftRentalRepository(ownerId: widget.ownerId!),
+          : CloudRentalRepository(
+              local: DriftRentalRepository(
+                ownerId: widget.ownerId!,
+                seedVerifiedFleet: true,
+              ),
+              cloud: FirestoreAccountStore(widget.ownerId!),
+            ),
     )..inicializar();
     WidgetsBinding.instance.addObserver(this);
   }
@@ -94,7 +112,16 @@ class _RentaAppState extends State<RentaApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && !_controller.cargando) {
-      _controller.refreshReservations();
+      // En web "resumed" llega con cada cambio de foco: como máximo una
+      // sincronización por minuto.
+      final now = DateTime.now();
+      if (now.difference(_lastResumeSync) < const Duration(minutes: 1)) return;
+      _lastResumeSync = now;
+      if (_controller.cloudEnabled) {
+        unawaited(_controller.synchronizeAccount().catchError((Object _) {}));
+      } else {
+        _controller.refreshReservations();
+      }
     }
   }
 
@@ -106,8 +133,8 @@ class _RentaAppState extends State<RentaApp> with WidgetsBindingObserver {
       child: MaterialApp(
         navigatorObservers: [_controller.analytics.routes],
         title: 'Renta Autos',
-        locale: const Locale('es', 'PE'),
-        supportedLocales: const [Locale('es', 'PE')],
+        locale: Locale(_controller.languageCode),
+        supportedLocales: const [Locale('es'), Locale('en'), Locale('pt')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         debugShowCheckedModeBanner: false,
         themeMode: switch (_controller.themeMode) {
@@ -133,12 +160,11 @@ class _InicioScreenState extends State<InicioScreen> {
   bool _offlineNoticeDismissed = false;
   int _index = 0;
   int _historyRequest = 0;
-  static const _titles = ['Inicio', 'Mapa', 'Reservas', 'Favoritos', 'Perfil'];
+  static const _titles = ['Inicio', 'Mapa', 'Reservas', 'Perfil'];
   static const _analyticsTabs = [
     AppScreen.home,
     AppScreen.map,
     AppScreen.reservations,
-    AppScreen.favorites,
     AppScreen.profile,
   ];
   void _ir(int value, {bool history = false}) {
@@ -152,10 +178,9 @@ class _InicioScreenState extends State<InicioScreen> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final pages = [
-      const CatalogoScreen(),
+      CatalogoScreen(onOpenMap: () => _ir(1)),
       const CompanyMapScreen(),
       ReservasScreen(openHistoryRequest: _historyRequest),
-      const FavoritosScreen(),
       PerfilScreen(onOpenHistory: () => _ir(2, history: true)),
     ];
     return AnalyticsScreen(
@@ -164,16 +189,16 @@ class _InicioScreenState extends State<InicioScreen> {
       child: Scaffold(
         appBar: CustomAppBar(
           title: Text(
-            _titles[_index],
+            tr(context, _index == 0 ? 'Renta Autos' : _titles[_index]),
             style: const TextStyle(fontWeight: FontWeight.w800),
           ),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: UserAvatarButton(
-                usuario: app.usuario,
-                selected: _index == 4,
-                onTap: () => _ir(4),
+                usuario: app.displayUser,
+                selected: _index == 3,
+                onTap: () => _ir(3),
               ),
             ),
           ],
@@ -186,14 +211,14 @@ class _InicioScreenState extends State<InicioScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                   child: Row(
                     children: [
-                      UserAvatar(usuario: app.usuario, size: 48),
+                      UserAvatar(usuario: app.displayUser, size: 48),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              app.usuario.nombre,
+                              tr(context, app.displayUser.nombre),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -221,11 +246,10 @@ class _InicioScreenState extends State<InicioScreen> {
                         Icons.home_outlined,
                         Icons.map_outlined,
                         Icons.calendar_month_outlined,
-                        Icons.favorite_border,
                         Icons.person_outline,
                       ][i],
                     ),
-                    title: Text(_titles[i]),
+                    title: Text(tr(context, _titles[i])),
                     selected: _index == i,
                     onTap: () {
                       Navigator.pop(context);
@@ -235,7 +259,7 @@ class _InicioScreenState extends State<InicioScreen> {
                 const Spacer(),
                 ListTile(
                   leading: const Icon(Icons.language_rounded),
-                  title: const Text('Portal web'),
+                  title: Text(tr(context, 'Portal web')),
                   minTileHeight: 56,
                   onTap: () {
                     Navigator.pop(context);
@@ -247,10 +271,10 @@ class _InicioScreenState extends State<InicioScreen> {
                     );
                   },
                 ),
-                const ListTile(
+                ListTile(
                   leading: Icon(Icons.storage_outlined),
                   title: Text(
-                    'Datos guardados en este dispositivo',
+                    tr(context, 'Datos guardados en este dispositivo'),
                     style: TextStyle(fontSize: 12),
                   ),
                 ),
@@ -262,7 +286,11 @@ class _InicioScreenState extends State<InicioScreen> {
           children: [
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 260),
-              child: app.avisoBusqueda == null || _offlineNoticeDismissed
+              // Solo si la búsqueda falló y no hay nada que mostrar.
+              child:
+                  app.avisoBusqueda == null ||
+                      app.empresas.isNotEmpty ||
+                      _offlineNoticeDismissed
                   ? const SizedBox.shrink(key: ValueKey('connected'))
                   : _OfflineNotice(
                       key: const ValueKey('offline'),
@@ -284,7 +312,13 @@ class _InicioScreenState extends State<InicioScreen> {
                     ),
             ),
             Expanded(
-              child: IndexedStack(index: _index, children: pages),
+              child: IndexedStack(
+                index: _index,
+                children: [
+                  for (var i = 0; i < pages.length; i++)
+                    HeroMode(enabled: i == _index, child: pages[i]),
+                ],
+              ),
             ),
           ],
         ),
@@ -323,9 +357,9 @@ class _OfflineNotice extends StatelessWidget {
               color: colors.onSecondaryContainer,
             ),
             const SizedBox(width: 9),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Datos guardados en este dispositivo',
+                tr(context, 'Datos guardados en este dispositivo'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 11),
@@ -335,11 +369,11 @@ class _OfflineNotice extends StatelessWidget {
               message: message ?? 'La b\u00fasqueda de empresas necesita Internet. Tus datos guardados siguen disponibles.',
               child: TextButton(
                 onPressed: onRetry,
-                child: const Text('Revisar'),
+                child: Text(tr(context, 'Revisar')),
               ),
             ),
             IconButton(
-              tooltip: 'Cerrar aviso',
+              tooltip: tr(context, 'Cerrar aviso'),
               onPressed: onDismiss,
               icon: const Icon(Icons.close, size: 18),
             ),

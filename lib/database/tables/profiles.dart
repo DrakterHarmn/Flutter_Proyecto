@@ -3,6 +3,8 @@ import 'package:drift/drift.dart';
 /// The application currently has one local identity; reserve other IDs for later.
 @DataClassName('DbProfile')
 class Profiles extends Table {
+  TextColumn get languageCode => text().withDefault(const Constant('es'))();
+  TextColumn get savedPaymentsData => text().nullable()();
   TextColumn get id => text().withLength(min: 1, max: 255)();
 
   /// Encrypted JSON supplied by LocalDataCipher, never plaintext personal data.

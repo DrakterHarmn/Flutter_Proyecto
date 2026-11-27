@@ -33,7 +33,7 @@ class _CentroAyudaScreenState extends State<CentroAyudaScreen> {
         )
         .toList();
     return Scaffold(
-      appBar: const CustomAppBar(title: Text('Centro de ayuda')),
+      appBar: CustomAppBar(title: Text(tr(context, 'Centro de ayuda'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
@@ -41,16 +41,16 @@ class _CentroAyudaScreenState extends State<CentroAyudaScreen> {
             child: TextField(
               controller: _search,
               onChanged: (_) => setState(() => _expanded = null),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 prefixIcon: Icon(Icons.search_rounded),
-                hintText: 'Buscar una duda',
+                hintText: tr(context, 'Buscar una duda'),
                 border: OutlineInputBorder(),
               ),
             ),
           ),
           const SizedBox(height: 24),
           Text(
-            'CATEGORÍAS',
+            tr(context, 'CATEGORÍAS'),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               fontSize: 13,
               letterSpacing: 1.1,
@@ -65,9 +65,9 @@ class _CentroAyudaScreenState extends State<CentroAyudaScreen> {
               children: [
                 for (final category in _categories) ...[
                   ChoiceChip(
-                    label: Text(category),
+                    label: Text(tr(context, category)),
                     selected: _category == category,
-                    selectedColor: AppTheme.navy,
+                    selectedColor: Theme.of(context).colorScheme.primary,
                     backgroundColor:
                         Theme.of(context).brightness == Brightness.light
                         ? AppTheme.paleBlue
@@ -79,7 +79,7 @@ class _CentroAyudaScreenState extends State<CentroAyudaScreen> {
                     ),
                     labelStyle: TextStyle(
                       color: _category == category
-                          ? Colors.white
+                          ? Theme.of(context).colorScheme.onPrimary
                           : Theme.of(context).brightness == Brightness.light
                           ? AppTheme.chipTextLight
                           : AppTheme.chipTextDark,
@@ -97,7 +97,7 @@ class _CentroAyudaScreenState extends State<CentroAyudaScreen> {
           ),
           const SizedBox(height: 24),
           Text(
-            _category.toUpperCase(),
+            tr(context, _category).toUpperCase(),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               fontSize: 13,
               letterSpacing: 1.1,
@@ -165,7 +165,7 @@ class _HelpQuestionTile extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      question.question,
+                      tr(context, question.question),
                       style: Theme.of(context).textTheme.bodyMedium
                           ?.copyWith(fontWeight: FontWeight.w500),
                     ),
@@ -176,7 +176,7 @@ class _HelpQuestionTile extends StatelessWidget {
                   else
                     Icon(
                       expanded ? Icons.remove_rounded : Icons.add_rounded,
-                      color: AppTheme.navy,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                 ],
               ),
@@ -195,7 +195,7 @@ class _HelpQuestionTile extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      question.answer,
+                      tr(context, question.answer),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -208,7 +208,7 @@ class _HelpQuestionTile extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'EJEMPLO — reemplaza',
+                tr(context, 'EJEMPLO — reemplaza'),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),

@@ -1,0 +1,465 @@
+{
+  "observedOn": "2026-10-29",
+  "companies": [
+    {
+      "id": "provider:rental-car-peru",
+      "name": "Rental Car Perú",
+      "phone": "+51 994622773",
+      "website": "https://rentalcarperu.com/nosotros"
+    },
+    {
+      "id": "provider:peru-moto-tours",
+      "name": "Peru Moto Tours",
+      "phone": "+51 984684014",
+      "website": "https://www.perumototours.com/en/motorcycle-rentals-cusco-peru/"
+    }
+  ],
+  "branches": [
+    {
+      "id": "branch:rental-car-la-victoria",
+      "companyId": "provider:rental-car-peru",
+      "name": "La Victoria · recojo por coordinar",
+      "address": "Av. Nicolás Arriola 314, Urb. Santa Catalina, La Victoria, Lima, Perú",
+      "latitude": -12.0878,
+      "longitude": -77.0159,
+      "coordinateNote": "Punto aproximado de la dirección publicada; confirmar entrada y recojo con la empresa.",
+      "locationSource": "https://www.dirijasehistorial.com/PE/nicolas-arriola-314-la-victoria-15034-peru",
+      "sourceUrl": "https://rentalcarperu.com/nosotros",
+      "kinds": [
+        "car"
+      ]
+    },
+    {
+      "id": "branch:peru-moto-tours-saphy",
+      "companyId": "provider:peru-moto-tours",
+      "name": "Cusco · Calle Saphy",
+      "address": "Calle Saphy 819, Cusco, Perú",
+      "latitude": -13.5113017,
+      "longitude": -71.9847586,
+      "coordinateNote": "Punto enlazado por el proveedor; confirmar el recojo antes de acudir.",
+      "locationSource": "https://goo.gl/maps/6rrEEfEQkxjijZ7x6",
+      "sourceUrl": "https://www.perumototours.com/en/motorcycle-rentals-cusco-peru/",
+      "kinds": [
+        "motorcycle"
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "fleet-rcp-picanto",
+      "name": "Kia Picanto",
+      "brand": "Kia",
+      "category": "Compacto",
+      "kind": "car",
+      "dailyRate": 89,
+      "currency": "PEN",
+      "seats": 5,
+      "transmission": "Automática",
+      "fuel": "Gasolina",
+      "image": "assets/fleet/fleet-rcp-picanto.webp"
+    },
+    {
+      "id": "fleet-rcp-yaris",
+      "name": "Toyota Yaris",
+      "brand": "Toyota",
+      "category": "Sedán",
+      "kind": "car",
+      "dailyRate": 99,
+      "currency": "PEN",
+      "seats": 5,
+      "transmission": "Automática",
+      "fuel": "Gasolina",
+      "image": "assets/fleet/fleet-rcp-yaris.webp"
+    },
+    {
+      "id": "fleet-rcp-mazda3",
+      "name": "Mazda 3",
+      "brand": "Mazda",
+      "category": "Sedán",
+      "kind": "car",
+      "dailyRate": 99,
+      "currency": "PEN",
+      "seats": 5,
+      "transmission": "Automática",
+      "fuel": "Gasolina",
+      "image": "assets/fleet/fleet-rcp-mazda3.webp"
+    },
+    {
+      "id": "fleet-rcp-versa",
+      "name": "Nissan Versa",
+      "brand": "Nissan",
+      "category": "Sedán",
+      "kind": "car",
+      "dailyRate": 99,
+      "currency": "PEN",
+      "seats": 5,
+      "transmission": "Automática",
+      "fuel": "Gasolina",
+      "image": "assets/fleet/fleet-rcp-versa.webp"
+    },
+    {
+      "id": "fleet-rcp-asx",
+      "name": "Mitsubishi ASX",
+      "brand": "Mitsubishi",
+      "category": "SUV",
+      "kind": "car",
+      "dailyRate": 99,
+      "currency": "PEN",
+      "seats": 5,
+      "transmission": "Automática",
+      "fuel": "Gasolina",
+      "image": "assets/fleet/fleet-rcp-asx.webp"
+    },
+    {
+      "id": "fleet-rcp-sonet",
+      "name": "Kia Sonet",
+      "brand": "Kia",
+      "category": "SUV",
+      "kind": "car",
+      "dailyRate": 99,
+      "currency": "PEN",
+      "seats": 5,
+      "transmission": "Automática",
+      "fuel": "Dual GLP",
+      "image": "assets/fleet/fleet-rcp-sonet.webp"
+    },
+    {
+      "id": "fleet-rcp-jetta",
+      "name": "Volkswagen Jetta",
+      "brand": "Volkswagen",
+      "category": "Sedán",
+      "kind": "car",
+      "dailyRate": 109,
+      "currency": "PEN",
+      "seats": 5,
+      "transmission": "Automática",
+      "fuel": "Gasolina",
+      "image": "assets/fleet/fleet-rcp-jetta.webp"
+    },
+    {
+      "id": "fleet-rcp-corolla-hybrid",
+      "name": "Toyota Corolla Híbrido",
+      "brand": "Toyota",
+      "category": "Sedán híbrido",
+      "kind": "car",
+      "dailyRate": 109,
+      "currency": "PEN",
+      "seats": 5,
+      "transmission": "Automática",
+      "fuel": "Híbrido",
+      "image": "assets/fleet/fleet-rcp-corolla-hybrid.webp"
+    },
+    {
+      "id": "fleet-rcp-corolla-cross",
+      "name": "Toyota Corolla Cross",
+      "brand": "Toyota",
+      "category": "SUV",
+      "kind": "car",
+      "dailyRate": 109,
+      "currency": "PEN",
+      "seats": 5,
+      "transmission": "Automática",
+      "fuel": "Gasolina",
+      "image": "assets/fleet/fleet-rcp-corolla-cross.webp"
+    },
+    {
+      "id": "fleet-rcp-sportage",
+      "name": "Kia Sportage",
+      "brand": "Kia",
+      "category": "SUV",
+      "kind": "car",
+      "dailyRate": 119,
+      "currency": "PEN",
+      "seats": 5,
+      "transmission": "Automática",
+      "fuel": "Gasolina",
+      "image": "assets/fleet/fleet-rcp-sportage.webp"
+    },
+    {
+      "id": "fleet-rcp-n400",
+      "name": "Chevrolet N400",
+      "brand": "Chevrolet",
+      "category": "Minivan",
+      "kind": "car",
+      "dailyRate": 119,
+      "currency": "PEN",
+      "seats": 8,
+      "transmission": "Manual",
+      "fuel": "Dual GLP",
+      "image": "assets/fleet/fleet-rcp-n400.webp"
+    },
+    {
+      "id": "fleet-rcp-territory",
+      "name": "Ford Territory",
+      "brand": "Ford",
+      "category": "SUV",
+      "kind": "car",
+      "dailyRate": 129,
+      "currency": "PEN",
+      "seats": 5,
+      "transmission": "Automática",
+      "fuel": "Gasolina",
+      "image": "assets/fleet/fleet-rcp-territory.webp"
+    },
+    {
+      "id": "fleet-pmt-africa-twin",
+      "name": "Honda Africa Twin CRF1000L",
+      "brand": "Honda",
+      "category": "Adventure",
+      "kind": "motorcycle",
+      "dailyRate": 180,
+      "currency": "USD",
+      "seats": 1,
+      "capacityConfirmed": false,
+      "engineCc": 998,
+      "transmission": "Manual",
+      "fuel": "Gasolina",
+      "slug": "honda-crf1000l-africa-twin",
+      "tiers": [
+        [
+          1,
+          180
+        ],
+        [
+          4,
+          170
+        ],
+        [
+          7,
+          155
+        ],
+        [
+          14,
+          150
+        ]
+      ],
+      "image": "assets/fleet/fleet-pmt-africa-twin.png"
+    },
+    {
+      "id": "fleet-pmt-transalp",
+      "name": "Honda XL750 Transalp",
+      "brand": "Honda",
+      "category": "Adventure",
+      "kind": "motorcycle",
+      "dailyRate": 170,
+      "currency": "USD",
+      "seats": 1,
+      "capacityConfirmed": false,
+      "engineCc": 755,
+      "transmission": "Manual",
+      "fuel": "Gasolina",
+      "slug": "rent-the-honda-xl750-transalp",
+      "tiers": [
+        [
+          1,
+          170
+        ],
+        [
+          4,
+          160
+        ],
+        [
+          7,
+          145
+        ],
+        [
+          14,
+          140
+        ]
+      ],
+      "image": "assets/fleet/fleet-pmt-transalp.jpg"
+    },
+    {
+      "id": "fleet-pmt-tenere",
+      "name": "Yamaha Ténéré 700",
+      "brand": "Yamaha",
+      "category": "Adventure",
+      "kind": "motorcycle",
+      "dailyRate": 170,
+      "currency": "USD",
+      "seats": 1,
+      "capacityConfirmed": false,
+      "engineCc": 689,
+      "transmission": "Manual",
+      "fuel": "Gasolina",
+      "slug": "yamaha-tenere-700",
+      "tiers": [
+        [
+          1,
+          170
+        ],
+        [
+          4,
+          160
+        ],
+        [
+          7,
+          145
+        ],
+        [
+          14,
+          140
+        ]
+      ],
+      "image": "assets/fleet/fleet-pmt-tenere.png"
+    },
+    {
+      "id": "fleet-pmt-cl500",
+      "name": "Honda CL500",
+      "brand": "Honda",
+      "category": "Scrambler",
+      "kind": "motorcycle",
+      "dailyRate": 100,
+      "currency": "USD",
+      "seats": 1,
+      "capacityConfirmed": false,
+      "engineCc": 471,
+      "transmission": "Manual",
+      "fuel": "Gasolina",
+      "slug": "honda-cl500",
+      "tiers": [
+        [
+          1,
+          100
+        ],
+        [
+          4,
+          95
+        ],
+        [
+          7,
+          90
+        ],
+        [
+          14,
+          85
+        ]
+      ],
+      "image": "assets/fleet/fleet-pmt-cl500.jpg"
+    },
+    {
+      "id": "fleet-pmt-450mt",
+      "name": "CFMOTO 450MT",
+      "brand": "CFMOTO",
+      "category": "Adventure",
+      "kind": "motorcycle",
+      "dailyRate": 95,
+      "currency": "USD",
+      "seats": 1,
+      "capacityConfirmed": false,
+      "engineCc": 450,
+      "transmission": "Manual",
+      "fuel": "Gasolina",
+      "slug": "cfmoto-450mt-in-cusco",
+      "tiers": [
+        [
+          1,
+          95
+        ],
+        [
+          4,
+          90
+        ],
+        [
+          7,
+          85
+        ],
+        [
+          14,
+          80
+        ]
+      ],
+      "image": "assets/fleet/fleet-pmt-450mt.webp"
+    },
+    {
+      "id": "fleet-pmt-390",
+      "name": "KTM 390 Adventure",
+      "brand": "KTM",
+      "category": "Adventure",
+      "kind": "motorcycle",
+      "dailyRate": 85,
+      "currency": "USD",
+      "seats": 1,
+      "capacityConfirmed": false,
+      "engineCc": 373,
+      "transmission": "Manual",
+      "fuel": "Gasolina",
+      "slug": "ktm-390-adventure",
+      "tiers": [
+        [
+          1,
+          85
+        ],
+        [
+          4,
+          80
+        ],
+        [
+          7,
+          75
+        ],
+        [
+          14,
+          70
+        ]
+      ],
+      "image": "assets/fleet/fleet-pmt-390.png"
+    },
+    {
+      "id": "fleet-pmt-crf300",
+      "name": "Honda CRF300 Rally",
+      "brand": "Honda",
+      "category": "Trail",
+      "kind": "motorcycle",
+      "dailyRate": 75,
+      "currency": "USD",
+      "seats": 1,
+      "capacityConfirmed": false,
+      "engineCc": 286,
+      "transmission": "Manual",
+      "fuel": "Gasolina",
+      "slug": "honda-crf300-rally",
+      "tiers": [
+        [
+          1,
+          75
+        ],
+        [
+          4,
+          70
+        ],
+        [
+          7,
+          65
+        ],
+        [
+          14,
+          60
+        ]
+      ],
+      "image": "assets/fleet/fleet-pmt-crf300.jpg"
+    },
+    {
+      "id": "fleet-pmt-xr150",
+      "name": "Honda XR150L",
+      "brand": "Honda",
+      "category": "Trail",
+      "kind": "motorcycle",
+      "dailyRate": 35,
+      "currency": "USD",
+      "seats": 1,
+      "capacityConfirmed": false,
+      "engineCc": 149,
+      "transmission": "Manual",
+      "fuel": "Gasolina",
+      "slug": "honda-xr-150l",
+      "tiers": [
+        [
+          1,
+          35
+        ]
+      ],
+      "image": "assets/fleet/fleet-pmt-xr150.png"
+    }
+  ]
+}

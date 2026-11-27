@@ -31,6 +31,49 @@ service cloud.firestore {
         && request.resource.data.revision == resource.data.revision + 1;
       allow delete: if false;
     }
+    match /account_data/{uid} {
+      function owner() { return request.auth != null && request.auth.uid == uid; }
+      function validAccount() {
+        return request.resource.data.keys().hasAll(['payload', 'revision', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['payload', 'revision', 'updatedAt'])
+          && request.resource.data.payload is string
+          && request.resource.data.payload.size() <= 750000
+          && request.resource.data.revision is int
+          && request.resource.data.updatedAt == request.time;
+      }
+      allow get: if owner();
+      allow create: if owner() && validAccount() && request.resource.data.revision == 1;
+      allow update: if owner() && validAccount() && request.resource.data.revision == resource.data.revision + 1;
+      allow delete, list: if false;
+    }
+    function businessOperator(companyId) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/business_members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/business_members/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/business_members/$(request.auth.uid)).data.companyId == companyId;
+    }
+    match /business_members/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow write, list: if false;
+    }
+    // Flota publicada por las empresas. La app de clientes solo la lee; la
+    // escribe un sistema aparte con Admin SDK (docs/COMPANY_FLEET_FEED.md).
+    match /company_vehicles/{vehicleId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    match /business_requests/{id} {
+      // A client may check its deterministic key even before submitting it.
+      allow get: if request.auth != null && (id.matches(request.auth.uid + '_.*')
+        || businessOperator(resource.data.companyId));
+      allow list: if request.auth != null && (resource.data.ownerId == request.auth.uid || businessOperator(resource.data.companyId));
+      allow write: if false; // Only validated server functions can transition states.
+    }
+    match /business_units/{id} {
+      allow read: if businessOperator(resource.data.companyId);
+      allow write: if false;
+    }
+    match /business_settings/{id} { allow read, write: if false; }
     match /users/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null

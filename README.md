@@ -1,3 +1,5 @@
+> Actualización: Gestión de empresa y el envío/seguimiento empresarial se retiraron de la aplicación por ahora. Se mantienen la sincronización de cuenta, la aceptación del cliente y el PDF. La documentación del módulo empresarial que aparece más abajo es una referencia futura, no una funcionalidad disponible.
+
 # Renta Autos
 
 Aplicación Flutter para Android y web con catálogo de vehículos, solicitudes de
@@ -6,6 +8,10 @@ empresas de recojo.
 
 Incluye registro e inicio de sesión con Firebase y aceptación explícita del cliente
 antes de guardar una solicitud y generar su comprobante.
+
+## Diseño de la aplicación
+
+Interfaz adaptable con barra inferior animada: azul y blanco en modo claro, y coral sobre oscuro en modo oscuro. Inicio de sesión con fondo de llaves de auto, catálogo compacto, favoritos con fotografías, reservas y perfil renovados. El perfil permite editar nombre, país, celular y foto opcional, conservando los demás datos de la cuenta. Consulta [los detalles del diseño](docs/VISUAL_REFRESH.md).
 
 ## Funcionalidades implementadas
 
@@ -18,7 +24,11 @@ antes de guardar una solicitud y generar su comprobante.
   automáticamente a un usuario nuevo.
 - Licencias para auto, moto y mototaxi, sin fotografías del frente ni reverso.
   Al reservar se selecciona una compatible y vigente durante todo el alquiler.
-- Elección de Visa, Yape, Plin o efectivo para coordinar el pago con el negocio.
+- Registro en Perfil de una referencia Visa (titular, últimos cuatro dígitos y vencimiento),
+  celulares de Yape/Plin y habilitación de efectivo. Solo los métodos registrados y
+  vigentes aparecen al reservar; se conservan cifrados por usuario.
+- Flujo de pago por pasos con resumen real, selección visual e instrucciones para
+  coordinar cada método; la preferencia se guarda al confirmar la selección.
 - Revisión del resumen y aceptación de condiciones e importe antes de confirmar.
 - Constancia de aceptación cifrada con fecha, importe en céntimos y versión de
   condiciones; visible en el comprobante y en las solicitudes.
@@ -33,20 +43,18 @@ Android se mantiene en **`com.example.alquiler_vehiculos`**.
 | --- | --- |
 | Firebase Core | Inicializa la configuración de Android o web. |
 | Firebase Authentication | Administra las cuentas y las sesiones. |
-| Cloud Firestore | Guarda el documento básico de cada cuenta en `users/{uid}`. |
+| Cloud Firestore | Guarda la cuenta, su copia sincronizada y las solicitudes empresariales. |
 | Firebase Analytics | Registra visitas a pantallas y determinadas acciones. |
 | Firebase Hosting | Sirve los archivos de la aplicación web mediante HTTPS. |
 | Drift / SQLite | Guarda las solicitudes, aceptaciones, favoritos, perfil local, licencias y preferencias. |
 
 Drift utiliza un archivo local con separación lógica por propietario (`ownerId`).
 No se crea un servidor ni un archivo de base de datos diferente por persona.
-Las reglas de Firestore permiten a cada cuenta acceder únicamente a su documento
-`users/{uid}` y conservan las reglas anteriores de la colección `rental_users`.
+Las reglas de Firestore aíslan `users/{uid}` y `account_data/{uid}` y conservan la colección histórica `rental_users`.
 
-**Las reservas y demás datos locales todavía no se sincronizan entre dispositivos.**
-Iniciar sesión con la misma cuenta en otra computadora no recupera los registros
-guardados en el teléfono. En web, cada navegador y origen conserva su almacenamiento:
-`localhost` y el dominio de Hosting tienen bases distintas.
+Las cuentas autenticadas sincronizan sus datos mediante `account_data/{uid}`, con revisión transaccional y una copia local cifrada. Se necesita conexión al entrar y al guardar. Perfil → Sincronizar cuenta recupera cambios de otros equipos. Las reglas nuevas se publicaron el 30/10/2026 en `vehiculogestoralquiler`; la nueva web todavía requiere publicación.
+
+Consulta [sincronización y configuración](docs/CLOUD_AND_BUSINESS.md) y [prueba con tus dos cuentas](docs/ACCEPTANCE_TWO_ACCOUNTS.md). Se conservan la aceptación del cliente y la exportación del comprobante a PDF. La gestión empresarial se ha retirado por ahora. El cliente coordina disponibilidad y pago directamente con la empresa.
 
 ## Ejecutar en otra máquina
 
@@ -143,11 +151,16 @@ flutter devices
 flutter run -d ID_DEL_DISPOSITIVO
 ```
 
-Android utiliza Google Maps. Configura tu clave `MAPS_API_KEY` en
-`android/local.properties`, que es un archivo local ignorado por Git. No copies las
-rutas de SDK de otra computadora. En web se utiliza OpenStreetMap sin clave de Google Maps.
-El mapa y las búsquedas nuevas de empresas requieren Internet; las búsquedas usan
-Overpass/OpenStreetMap y conservan una caché local.
+Android y web utilizan **OpenStreetMap** con `flutter_map`, sin una clave de
+Google Maps ni activar facturación de Places. El catálogo propio permite registrar,
+editar, eliminar y buscar empresas reales por tipo de vehículo y distancia.
+Se abre desde **Perfil → Catálogo de empresas** o **Mapa → Mi catálogo**.
+
+El catálogo incluye 20 modelos públicos (12 autos y 8 motos) vinculados con dos empresas y sus sedes, además de los locales propios del usuario. [Fuentes y tarifas](docs/PUBLISHED_FLEET.md). Los datos se guardan
+por identidad y se sincronizan con Firestore en las cuentas autenticadas.
+Las calles requieren Internet para cargar; el listado propio puede consultarse sin
+conexión. «Explorar OSM» es una búsqueda externa opcional con cobertura y disponibilidad
+variables. [Guía del catálogo](docs/COMPANY_CATALOG.md).
 
 ## Flujo de solicitud y aceptación
 
@@ -160,7 +173,7 @@ Overpass/OpenStreetMap y conservan una caché local.
 
 El controlador exige aceptación. Drift comprueba que el importe aceptado coincida
 con el que se guardará; si cambia, se requiere otra revisión. La solicitud y su
-aceptación se conservan localmente por usuario. Cancelar conserva la constancia
+aceptación se conservan por usuario y se sincronizan en las cuentas autenticadas. Cancelar conserva la constancia
 histórica; las solicitudes antiguas no reciben una aceptación retroactiva.
 
 La solicitud permanece pendiente de confirmación de la empresa. El documento generado
@@ -172,8 +185,7 @@ Consulta [el detalle de la aceptación del cliente](docs/RESERVATION_APPROVAL.md
 
 ## Base local y migraciones
 
-El esquema actual de Drift es **versión 4**. La última migración agrega el registro
-cifrado de aceptación y conserva las solicitudes anteriores. Los cambios futuros
+El esquema actual de Drift es **versión 7**. La última migración agrega las relaciones de empresas/sedes y conserva la moneda y fuente de las cotizaciones, sin borrar perfiles, pagos, licencias ni solicitudes anteriores. Los cambios futuros
 de estructura requieren su migración y verificación.
 
 En Android, la importación de la base anterior de sqflite conserva el archivo de
@@ -196,7 +208,7 @@ flutter build apk --debug
 
 Las pruebas cubren persistencia, separación por propietario, licencias, pagos,
 Analytics, aceptación explícita, cambios de importe y migraciones. Para comprobar
-el acceso real, crea dos cuentas de prueba y verifica que sus datos estén separados.
+el acceso real, sigue la prueba documentada con tus dos cuentas propias.
 
 ## Publicación web
 
@@ -219,8 +231,7 @@ Para publicar cambios de reglas de Firestore:
 firebase.cmd deploy --only firestore:rules --project vehiculogestoralquiler
 ```
 
-Publicar Hosting permite abrir la app desde otras redes. La sincronización de las
-reservas con la nube requiere una implementación adicional.
+Publicar Hosting permite abrir la app desde otras redes. Esta versión sincroniza la cuenta cuando se publican las nuevas reglas de Firestore. El panel empresarial requiere también las funciones desplegadas.
 
 ## Documentación y componentes anteriores
 
@@ -230,6 +241,8 @@ reservas con la nube requiere una implementación adicional.
 - [Drift, migración y pruebas](docs/DRIFT_LOCAL.md).
 - [Licencias de conducir sin fotografías](docs/DRIVER_LICENSES.md).
 - [Aceptación del cliente](docs/RESERVATION_APPROVAL.md).
+- [Flujo de métodos de pago](docs/PAYMENT_FLOW.md).
+- [Métodos registrados en Perfil](docs/WALLET.md).
 - [Búsqueda de empresas y mapas](docs/MAP_SEARCH.md).
 
 `run_phone.cmd` sigue disponible como lanzador USB. El backend anterior se inicia

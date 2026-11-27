@@ -45,7 +45,7 @@ http.Response places({bool empty = false}) => http.Response(
   200,
 );
 void main() {
-  test('stalled connections time out and abort both requests', () async {
+  test('stalled connections time out and abort every request', () async {
     final client = HangingClient();
     final search = OsmCompanySearch(
       client: client,
@@ -63,7 +63,7 @@ void main() {
           .timeout(const Duration(seconds: 2)),
       throwsA(isA<OsmSearchException>()),
     );
-    expect(client.requests, hasLength(2));
+    expect(client.requests, hasLength(OsmCompanySearch.endpoints.length));
     await Future.wait(client.requests.map((r) => r.abortTrigger!))
         .timeout(const Duration(seconds: 1));
   });

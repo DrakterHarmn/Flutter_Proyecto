@@ -1,3 +1,4 @@
+import 'package:alquiler_vehiculos/models/registered_payment.dart';
 import 'package:alquiler_vehiculos/database/database.dart';
 import 'package:alquiler_vehiculos/main.dart';
 import 'package:alquiler_vehiculos/models/payment_method.dart';
@@ -33,10 +34,20 @@ void main() {
       await tester.ensureVisible(find.text('Métodos de pago'));
       await tester.tap(find.text('Métodos de pago'));
       await tester.pumpAndSettle();
-      for (final label in ['Visa', 'Yape', 'Plin', 'Efectivo']) {
-        expect(find.text(label), findsOneWidget);
-      }
-      await tester.tap(find.text('Yape'));
+      expect(find.text('Mis métodos de pago'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('register-yape')));
+      await tester.tap(find.byKey(const ValueKey('register-yape')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('payment-phone')),
+        '987654321',
+      );
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('save-payment-account')),
+      );
+      await tester.tap(find.byKey(const ValueKey('save-payment-account')));
       await tester.pumpAndSettle();
       expect(controller.metodoPagoPreferido, PaymentMethod.yape);
       expect(await repository.preferredPayment(), PaymentMethod.yape);
@@ -62,7 +73,12 @@ void main() {
           builder: (context) => Scaffold(
             body: TextButton(
               onPressed: () async {
-                selected = await showPaymentMethodPicker(context);
+                selected = await showPaymentMethodPicker(
+                  context,
+                  accounts: const [
+                    RegisteredPayment(method: PaymentMethod.cash),
+                  ],
+                );
               },
               child: const Text('Elegir'),
             ),
@@ -74,6 +90,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Efectivo'));
     await tester.tap(find.text('Efectivo'));
+    await tester.pumpAndSettle();
+    expect(selected, isNull);
+    await tester.tap(find.byKey(const ValueKey('payment-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('payment-save')));
     await tester.pumpAndSettle();
     expect(selected, PaymentMethod.cash);
     expect(tester.takeException(), isNull);

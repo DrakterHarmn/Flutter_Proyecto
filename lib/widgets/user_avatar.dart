@@ -1,3 +1,5 @@
+import '../l10n/app_strings.dart';
+import '../services/profile_photo.dart';
 import 'avatar_image_native.dart'
     if (dart.library.js_interop) 'avatar_image_web.dart';
 
@@ -44,7 +46,7 @@ class UserAvatar extends StatelessWidget {
     color: AppTheme.navy,
     child: Center(
       child: Text(
-        _initials,
+        tr(context, _initials),
         style: TextStyle(
           color: Colors.white,
           fontSize: size * .34,
@@ -56,10 +58,14 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ring = selected ? AppTheme.blue : Colors.transparent;
+    final ring = selected
+        ? Theme.of(context).colorScheme.primary
+        : Colors.transparent;
     final image = usuario.fotoPath?.trim().isNotEmpty == true
         ? Image(
-            image: avatarImage(usuario.fotoPath!),
+            image: ProfilePhoto.bytes(usuario.fotoPath) != null
+                ? MemoryImage(ProfilePhoto.bytes(usuario.fotoPath)!)
+                : avatarImage(usuario.fotoPath!),
             width: size,
             height: size,
             fit: BoxFit.cover,
@@ -114,7 +120,7 @@ class UserAvatarButton extends StatelessWidget {
           child: Tooltip(
             message: 'Mi perfil',
             child: PressableScale(
-              semanticLabel: 'Mi perfil',
+              semanticLabel: tr(context, 'Mi perfil'),
               onPressed: onTap,
               child: UserAvatar(usuario: usuario, size: 40, selected: selected),
             ),

@@ -12,7 +12,7 @@ class SoporteScreen extends StatelessWidget {
       soporteConfig.email,
     ];
     return Scaffold(
-      appBar: const CustomAppBar(title: Text('Ayuda y soporte')),
+      appBar: CustomAppBar(title: Text(tr(context, 'Ayuda y soporte'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
@@ -29,8 +29,8 @@ class SoporteScreen extends StatelessWidget {
                 ),
                 onPressed: () => _showEmergencySheet(context),
                 icon: const Icon(Icons.sos_rounded, size: 25),
-                label: const Text(
-                  'Emergencia',
+                label: Text(
+                  tr(context, 'Emergencia'),
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -52,10 +52,13 @@ class SoporteScreen extends StatelessWidget {
                 ),
             ],
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
             child: Text(
-              'No hay canales de atención configurados. Esta app no ofrece respuesta de una empresa.',
+              tr(
+                context,
+                'No hay canales de atención configurados. Esta app no ofrece respuesta de una empresa.',
+              ),
               style: TextStyle(fontSize: 12),
             ),
           ),
@@ -89,16 +92,16 @@ class SoporteScreen extends StatelessWidget {
               ListTile(
                 minTileHeight: 56,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                leading: const Icon(
+                leading: Icon(
                   Icons.help_outline_rounded,
-                  color: AppTheme.navy,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
-                title: const Text(
-                  'Centro de ayuda',
+                title: Text(
+                  tr(context, 'Centro de ayuda'),
                   style: TextStyle(fontWeight: FontWeight.w500),
                 ),
-                subtitle: const Text(
-                  'Reservas, cuenta, pagos y seguro',
+                subtitle: Text(
+                  tr(context, 'Reservas, cuenta, pagos y seguro'),
                   style: TextStyle(fontSize: 12),
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
@@ -137,7 +140,7 @@ class SoporteScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Números de emergencia',
+                  tr(context, 'Números de emergencia'),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 8),
@@ -145,17 +148,17 @@ class SoporteScreen extends StatelessWidget {
                   ListTile(
                     minTileHeight: 64,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                    title: Text(label),
+                    title: Text(tr(context, label)),
                     subtitle: Text(
-                      number,
+                      tr(context, number),
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.navy,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                     ),
                     trailing: IconButton(
-                      tooltip: 'Copiar $number',
+                      tooltip: tr(context, 'Copiar $number'),
                       constraints: const BoxConstraints(
                         minWidth: 48,
                         minHeight: 48,
@@ -163,15 +166,20 @@ class SoporteScreen extends StatelessWidget {
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: number));
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('$number copiado')),
+                          SnackBar(
+                            content: Text(tr(context, '$number copiado')),
+                          ),
                         );
                       },
                       icon: const Icon(Icons.copy_outlined),
                     ),
                   ),
                 const SizedBox(height: 8),
-                const Text(
-                  'La app no atiende ni inicia llamadas. Verifica los números y la disponibilidad del servicio en fuentes oficiales.',
+                Text(
+                  tr(
+                    context,
+                    'La app no atiende ni inicia llamadas. Verifica los números y la disponibilidad del servicio en fuentes oficiales.',
+                  ),
                 ),
               ],
             ),
@@ -187,7 +195,7 @@ class _SupportSectionTitle extends StatelessWidget {
   final String label;
   @override
   Widget build(BuildContext context) => Text(
-    label,
+    tr(context, label),
     style: Theme.of(context).textTheme.labelMedium?.copyWith(
       fontSize: 13,
       letterSpacing: 1.1,
@@ -222,11 +230,11 @@ class _DisabledContactRow extends StatelessWidget {
     contentPadding: const EdgeInsets.symmetric(horizontal: 12),
     leading: Icon(icon, color: Theme.of(context).colorScheme.onSurfaceVariant),
     title: Text(
-      contact.label,
+      tr(context, contact.label),
       style: const TextStyle(fontWeight: FontWeight.w500),
     ),
     subtitle: Text(
-      contact.available ? contact.value : 'EJEMPLO — reemplaza',
+      tr(context, contact.available ? contact.value : 'EJEMPLO — reemplaza'),
       style: const TextStyle(fontSize: 12),
     ),
     trailing: const StatusPill('EJEMPLO', kind: StatusKind.example),
@@ -249,8 +257,11 @@ class _ExampleInfoRow extends StatelessWidget {
     minTileHeight: 56,
     contentPadding: const EdgeInsets.symmetric(horizontal: 12),
     leading: Icon(icon, color: Theme.of(context).colorScheme.onSurfaceVariant),
-    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-    subtitle: Text(detail, style: const TextStyle(fontSize: 12)),
+    title: Text(
+      tr(context, title),
+      style: const TextStyle(fontWeight: FontWeight.w500),
+    ),
+    subtitle: Text(tr(context, detail), style: const TextStyle(fontSize: 12)),
     trailing: const StatusPill('EJEMPLO', kind: StatusKind.example),
     enabled: false,
   );

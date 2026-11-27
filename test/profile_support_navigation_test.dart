@@ -26,6 +26,8 @@ void main() {
     await tester.tap(find.text('AT'));
     await tester.pumpAndSettle();
     expect(find.text('MI CUENTA'), findsOneWidget);
+    await tester.ensureVisible(find.text('Historial de reservas'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Historial de reservas'));
     await tester.pumpAndSettle();
     expect(

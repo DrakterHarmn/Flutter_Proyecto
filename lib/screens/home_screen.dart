@@ -14,105 +14,42 @@ class HomeHero extends StatelessWidget {
   final VoidCallback onClear;
   @override
   Widget build(BuildContext context) {
-    final trimmedName = userName.trim();
-    final firstName = trimmedName.isEmpty
-        ? ''
-        : trimmedName.split(RegExp(r'\s+')).first;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 9),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppTheme.navy, Color(0xFF155B99)],
-        ),
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.navy.withValues(alpha: .18),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+    final words = userName.trim().split(RegExp(r'\s+'));
+    final first = words.firstOrNull ?? '';
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'TU PRÓXIMO VIAJE EMPIEZA AQUÍ',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Colors.white70,
-                        letterSpacing: 1.2,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      firstName.isEmpty ? 'Hola' : 'Hola, $firstName',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    Text(
-                      'Encuentra tu vehículo ideal.',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.white.withValues(alpha: .82),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.route_rounded,
-                  color: Colors.white,
-                  size: 26,
-                ),
-              ),
-            ],
+          Text(
+            tr(context, first.isEmpty ? 'Hola' : 'Hola, $first'),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(color: scheme.onSurfaceVariant),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 2),
+          Text(
+            tr(context, '¿A dónde vamos?'),
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              height: 1.12,
+              letterSpacing: -.3,
+            ),
+          ),
+          const SizedBox(height: 14),
           TextField(
             controller: searchController,
             onChanged: onChanged,
-            style: const TextStyle(color: AppTheme.navy),
             decoration: InputDecoration(
-              hintText: 'Marca, modelo o categoría',
-              hintStyle: TextStyle(color: AppTheme.navy.withValues(alpha: .58)),
-              prefixIcon: const Icon(
-                Icons.search_rounded,
-                color: AppTheme.blue,
-              ),
+              hintText: tr(context, 'Busca por modelo, marca o empresa'),
+              prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: searchController.text.isEmpty
                   ? null
                   : IconButton(
                       onPressed: onClear,
                       icon: const Icon(Icons.close_rounded),
                     ),
-              filled: true,
-              fillColor: Colors.white,
               contentPadding: const EdgeInsets.symmetric(vertical: 14),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(17),
-                borderSide: BorderSide.none,
-              ),
             ),
           ),
         ],

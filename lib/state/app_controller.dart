@@ -1,6 +1,9 @@
+import '../l10n/app_strings.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import '../data/usuario.dart';
 import '../models/rental_company.dart';
@@ -8,10 +11,12 @@ import '../models/solicitud_reserva.dart';
 import '../models/vehiculo.dart';
 import '../models/support_record.dart';
 import '../repositories/drift_rental_repository.dart';
+import '../repositories/cloud_rental_repository.dart';
 import '../repositories/rental_repository.dart';
 import '../models/payment_method.dart';
 import '../models/driver_license.dart';
 import '../services/app_analytics.dart';
+import '../services/company_fleet_store.dart';
 
 class AppController extends ChangeNotifier {
   AppController({
@@ -19,24 +24,110 @@ class AppController extends ChangeNotifier {
     this.usuario = usuarioPrueba,
     AppAnalytics? analytics,
     this.signOut,
-  }) : _repository = repository ?? DriftRentalRepository(),
+    this.fleetStore,
+  }) : _repository =
+           repository ?? DriftRentalRepository(seedVerifiedFleet: true),
        analytics = analytics ?? AppAnalytics();
   final AppAnalytics analytics;
   final Future<void> Function()? signOut;
   final RentalRepository _repository;
+
+  /// Flota que las empresas publican desde su panel (null sin cuenta en la nube).
+  final CompanyFleetStore? fleetStore;
+
+  /// Lee la flota publicada por las empresas y la suma al catálogo local.
+  /// Sin conexión se conserva la última copia guardada.
+  Future<void> refreshCompanyFleet() async {
+    final store = fleetStore;
+    if (store == null) return;
+    try {
+      final published = await store.publishedVehicles();
+      final list = [
+        for (final v in published)
+          v.toVehiculo(
+            companyName: companyCatalog
+                .where((c) => c.id == v.branchId)
+                .firstOrNull
+                ?.name,
+            branchName: companyCatalog
+                .where((c) => c.id == v.branchId)
+                .firstOrNull
+                ?.branchName,
+          ),
+      ];
+      await _repository.replaceCompanyVehicles(list);
+      vehiculos = await _repository.vehicles();
+      notifyListeners();
+    } catch (_) {
+      // Se mantiene la flota local; el panel de empresa muestra sus errores.
+    }
+  }
+
   final Usuario usuario;
+  Usuario get displayUser => Usuario(
+    nombre: perfil?.name.trim().isNotEmpty == true
+        ? perfil!.name
+        : usuario.nombre,
+    correo: usuario.correo,
+    fotoPath: perfil == null
+        ? usuario.fotoPath
+        : perfil!.avatarData.isEmpty
+        ? null
+        : perfil!.avatarData,
+  );
+  bool get cloudEnabled => _repository is CloudRentalRepository;
+  bool synchronizing = false;
+  Future<void> synchronizeAccount() async {
+    if (_repository is! CloudRentalRepository || synchronizing) return;
+    synchronizing = true;
+    notifyListeners();
+    try {
+      await _repository.synchronize();
+      // Recarga en silencio: no vuelve a la pantalla de carga ni vacía la
+      // lista, así la pestaña y la pantalla abiertas se conservan al volver.
+      await _loadData();
+      await refreshCompanyFleet();
+      error = null;
+    } finally {
+      synchronizing = false;
+      notifyListeners();
+    }
+  }
 
   List<Vehiculo> vehiculos = const [];
   List<SolicitudReserva> reservas = const [];
   Set<String> favoritos = <String>{};
   List<RentalCompany> empresas = const [];
+  List<CatalogCompany> companyCatalog = const [];
   RentalCompany? empresaSeleccionada;
   RentalProfile? perfil;
   RentalPricing tarifas = const RentalPricing();
   PaymentMethod? metodoPagoPreferido;
+  List<RegisteredPayment> registeredPayments = const [];
+  List<RegisteredPayment> get availablePayments =>
+      registeredPayments.where((a) => a.validationError() == null).toList();
   List<DriverLicense> licencias = const [];
   String tipoBusqueda = 'car';
   int radioBusqueda = 3000;
+  String languageCode = 'es';
+
+  /// Cambia el idioma al instante y lo guarda en segundo plano; si no se
+  /// puede guardar, vuelve al anterior.
+  Future<void> changeLanguage(String code) async {
+    final previous = languageCode;
+    languageCode = code;
+    AppStrings.locale.value = Locale(code);
+    notifyListeners();
+    try {
+      await _repository.setLanguage(code);
+    } catch (_) {
+      languageCode = previous;
+      AppStrings.locale.value = Locale(previous);
+      notifyListeners();
+      rethrow;
+    }
+  }
+
   String themeMode = 'system';
   String? error;
   String? avisoBusqueda;
@@ -57,6 +148,21 @@ class AppController extends ChangeNotifier {
     'Dacia',
     'Motos',
   ];
+
+  List<String> get marcasDisponibles {
+    final brands =
+        vehiculos
+            .where((v) => v.tipo == 'car')
+            .map((v) => v.marca)
+            .toSet()
+            .toList()
+          ..sort();
+    return [
+      'Popular',
+      ...brands,
+      if (vehiculos.any((v) => v.tipo == 'motorcycle')) 'Motos',
+    ];
+  }
 
   List<Vehiculo> filtrar({String marca = 'Popular', String query = ''}) =>
       vehiculos.where((vehicle) {
@@ -210,41 +316,67 @@ class AppController extends ChangeNotifier {
     notifyListeners();
     try {
       await _repository.initialize(catalogoDemo);
-      vehiculos = await _repository.vehicles();
-      await refreshReservations();
-      if (errorReservas != null) throw StateError(errorReservas!);
-      favoritos = await _repository.favorites();
-      themeMode = await _repository.theme();
-      perfil = await _repository.profile();
-      licencias = await _repository.driverLicenses();
-      tarifas = await _repository.pricing();
-      metodoPagoPreferido = await _repository.preferredPayment();
+      await _loadData();
+      unawaited(refreshCompanyFleet());
     } catch (exception) {
       vehiculos = const [];
       reservas = const [];
       favoritos = {};
       licencias = const [];
+      companyCatalog = const [];
       error =
-          'No se pudieron leer los datos guardados en este dispositivo: $exception';
+          'No se pudieron preparar los datos de tu cuenta. Comprueba internet y Firestore: $exception';
     } finally {
       cargando = false;
       notifyListeners();
     }
   }
 
+  /// Lee todo del repositorio y reemplaza los datos solo cuando la lectura
+  /// termina, para que la interfaz nunca quede vacía a mitad de camino.
+  Future<void> _loadData() async {
+    final loadedVehicles = await _repository.vehicles();
+    await refreshReservations();
+    if (errorReservas != null) throw StateError(errorReservas!);
+    final loadedFavorites = await _repository.favorites();
+    final loadedTheme = await _repository.theme();
+    final loadedLanguage = await _repository.language();
+    final loadedProfile = await _repository.profile();
+    final loadedLicenses = await _repository.driverLicenses();
+    final loadedPricing = await _repository.pricing();
+    final loadedPayment = await _repository.preferredPayment();
+    final loadedAccounts = await _repository.registeredPayments();
+    final loadedCatalog = await _repository.companyCatalog();
+    vehiculos = loadedVehicles;
+    favoritos = loadedFavorites;
+    themeMode = loadedTheme;
+    languageCode = loadedLanguage;
+    AppStrings.locale.value = Locale(languageCode);
+    perfil = loadedProfile;
+    licencias = loadedLicenses;
+    tarifas = loadedPricing;
+    metodoPagoPreferido = loadedPayment;
+    registeredPayments = loadedAccounts;
+    companyCatalog = loadedCatalog;
+  }
+
+  /// El corazón cambia al instante; si no se puede guardar, se revierte.
   Future<void> alternarFavorito(String id) async {
     final shouldSave = !favoritos.contains(id);
+    final previous = favoritos;
+    favoritos = {...favoritos};
+    if (shouldSave) {
+      favoritos.add(id);
+    } else {
+      favoritos.remove(id);
+    }
+    error = null;
+    notifyListeners();
     try {
       await _repository.setFavorite(id, shouldSave);
-      favoritos = {...favoritos};
-      if (shouldSave) {
-        favoritos.add(id);
-      } else {
-        favoritos.remove(id);
-      }
       unawaited(analytics.favoriteChanged(id, shouldSave));
-      error = null;
     } catch (exception) {
+      favoritos = previous;
       error = 'No se pudo guardar el favorito en este dispositivo: $exception';
     }
     notifyListeners();
@@ -283,6 +415,7 @@ class AppController extends ChangeNotifier {
     PaymentMethod? paymentMethod,
     String? licenseId,
     ReservationApproval? approval,
+    RegisteredPayment? registeredPayment,
   }) async {
     final reading = _reservationRead;
     if (reading != null) await reading;
@@ -301,6 +434,7 @@ class AppController extends ChangeNotifier {
       paymentMethod: paymentMethod,
       licenseId: licenseId,
       approval: approval,
+      registeredPayment: registeredPayment,
     );
     reservas = [saved, ...reservas.where((item) => item.id != saved.id)];
     unawaited(analytics.reservationSaved(saved.tipo, saved.dias));
@@ -352,12 +486,17 @@ class AppController extends ChangeNotifier {
   Future<void> saveSupportRecord(SupportRecord record) =>
       _repository.saveSupportRecord(record);
 
+  /// El tema cambia al instante; se guarda en segundo plano y, si falla,
+  /// vuelve al anterior.
   Future<void> changeTheme(String value) async {
+    final previous = themeMode;
+    themeMode = value;
+    error = null;
+    notifyListeners();
     try {
       await _repository.setTheme(value);
-      themeMode = value;
-      error = null;
     } catch (exception) {
+      themeMode = previous;
       error = 'No se pudo guardar el tema en este dispositivo: $exception';
     }
     notifyListeners();
@@ -369,10 +508,75 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> refreshRegisteredPayments() async {
+    registeredPayments = await _repository.registeredPayments();
+    metodoPagoPreferido = await _repository.preferredPayment();
+    notifyListeners();
+  }
+
+  Future<void> saveRegisteredPayment(RegisteredPayment account) async {
+    await _repository.saveRegisteredPayment(account);
+    await refreshRegisteredPayments();
+  }
+
+  Future<void> deleteRegisteredPayment(PaymentMethod method) async {
+    await _repository.deleteRegisteredPayment(method);
+    await refreshRegisteredPayments();
+  }
+
   Future<void> changePreferredPayment(PaymentMethod? method) async {
     await _repository.setPreferredPayment(method);
     metodoPagoPreferido = method;
     notifyListeners();
+  }
+
+  Future<void> refreshCompanyCatalog() async {
+    companyCatalog = await _repository.companyCatalog();
+    notifyListeners();
+  }
+
+  Future<CatalogCompany> saveCatalogCompany(CatalogCompany company) async {
+    final saved = await _repository.saveCatalogCompany(company);
+    await refreshCompanyCatalog();
+    return saved;
+  }
+
+  Future<void> deleteCatalogCompany(String id) async {
+    await _repository.deleteCatalogCompany(id);
+    empresas = empresas.where((c) => c.id != id).toList();
+    if (empresaSeleccionada?.id == id) empresaSeleccionada = null;
+    await refreshCompanyCatalog();
+  }
+
+  Future<List<RentalCompany>> searchCompanyCatalog({
+    required double lat,
+    required double lng,
+    required String kind,
+    int radius = 3000,
+  }) async {
+    latitude = lat;
+    longitude = lng;
+    tipoBusqueda = kind;
+    radioBusqueda = radius;
+    avisoBusqueda = null;
+    error = null;
+    try {
+      companyCatalog = await _repository.companyCatalog();
+      empresas =
+          companyCatalog
+              .where((c) => c.kinds.contains(kind))
+              .map(
+                (c) => c.asPickup(kind, fromLatitude: lat, fromLongitude: lng),
+              )
+              .where((c) => c.distanceMeters <= radius)
+              .toList()
+            ..sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
+    } catch (_) {
+      empresas = [];
+      avisoBusqueda = 'No se pudo leer el catálogo. Vuelve a intentarlo.';
+    }
+    notifyListeners();
+    return empresas;
   }
 
   Future<List<RentalCompany>> searchCompanies({

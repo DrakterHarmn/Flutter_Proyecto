@@ -1,3 +1,5 @@
+import '../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/driver_license.dart';
@@ -50,18 +52,21 @@ class DriverLicensesScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Eliminar licencia'),
+        title: Text(tr(context, 'Eliminar licencia')),
         content: Text(
-          '¿Eliminar ${license.category} · ${license.maskedNumber}? Las solicitudes anteriores conservarán los datos registrados.',
+          tr(
+            context,
+            '¿Eliminar ${license.category} · ${license.maskedNumber}? Las solicitudes anteriores conservarán los datos registrados.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(tr(context, 'Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Eliminar'),
+            child: Text(tr(context, 'Eliminar')),
           ),
         ],
       ),
@@ -72,7 +77,7 @@ class DriverLicensesScreen extends StatelessWidget {
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('$error')));
+            .showSnackBar(SnackBar(content: Text(tr(context, '$error'))));
       }
     }
   }
@@ -88,17 +93,23 @@ class DriverLicensesScreen extends StatelessWidget {
       children: [
         const Divider(),
         Text(
-          '${license.category.isEmpty ? 'Por completar' : license.category} · ${license.maskedNumber}',
+          tr(
+            context,
+            '${license.category.isEmpty ? 'Por completar' : license.category} · ${license.maskedNumber}',
+          ),
           style: Theme.of(context).textTheme.titleMedium
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 5),
         Text(
-          license.issuer.isEmpty
-              ? 'Completa la entidad emisora'
-              : license.issuer,
+          tr(
+            context,
+            license.issuer.isEmpty
+                ? 'Completa la entidad emisora'
+                : license.issuer,
+          ),
         ),
-        Text('Vence: ${licenseDate(license.expiresAt)}'),
+        Text(tr(context, 'Vence: ${licenseDate(license.expiresAt)}')),
         const SizedBox(height: 8),
         Wrap(
           spacing: 6,
@@ -106,17 +117,17 @@ class DriverLicensesScreen extends StatelessWidget {
           children: [
             Chip(
               avatar: const Icon(Icons.event_outlined, size: 16),
-              label: Text(licenseStatus(license)),
+              label: Text(tr(context, licenseStatus(license))),
             ),
-            const Chip(
+            Chip(
               avatar: Icon(Icons.schedule, size: 16),
-              label: Text('Pendiente de revisión'),
+              label: Text(tr(context, 'Pendiente de revisión')),
             ),
           ],
         ),
         if (license.category == 'B-IIc')
-          const Text(
-            'Este mismo documento aparece en Moto y Mototaxi.',
+          Text(
+            tr(context, 'Este mismo documento aparece en Moto y Mototaxi.'),
             style: TextStyle(fontSize: 12),
           ),
         Wrap(
@@ -125,12 +136,12 @@ class DriverLicensesScreen extends StatelessWidget {
             TextButton.icon(
               onPressed: () => _edit(context, vehicle, license),
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('Editar'),
+              label: Text(tr(context, 'Editar')),
             ),
             TextButton.icon(
               onPressed: () => _delete(context, license),
               icon: const Icon(Icons.delete_outline),
-              label: const Text('Eliminar'),
+              label: Text(tr(context, 'Eliminar')),
             ),
           ],
         ),
@@ -143,19 +154,22 @@ class DriverLicensesScreen extends StatelessWidget {
     analytics: controller.analytics,
     screen: AppScreen.licenses,
     child: Scaffold(
-      appBar: AppBar(title: const Text('Mis licencias')),
+      appBar: AppBar(title: Text(tr(context, 'Mis licencias'))),
       body: AnimatedBuilder(
         animation: controller,
         builder: (context, _) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           children: [
-            const Text(
-              'Una licencia para cada camino',
+            Text(
+              tr(context, 'Una licencia para cada camino'),
               style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Registra los datos tal como aparecen en tu documento. La empresa debe revisarlo antes del recojo.',
+            Text(
+              tr(
+                context,
+                'Registra los datos tal como aparecen en tu documento. La empresa debe revisarlo antes del recojo.',
+              ),
             ),
             const SizedBox(height: 16),
             for (final vehicle in LicenseVehicle.values)
@@ -180,16 +194,19 @@ class DriverLicensesScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    vehicle.label,
+                                    tr(context, vehicle.label),
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleLarge
                                         ?.copyWith(fontWeight: FontWeight.w700),
                                   ),
                                   Text(
-                                    vehicle == LicenseVehicle.car
-                                        ? 'Clase A · uso particular'
-                                        : vehicle.categories.join(' / '),
+                                    tr(
+                                      context,
+                                      vehicle == LicenseVehicle.car
+                                          ? 'Clase A · uso particular'
+                                          : vehicle.categories.join(' / '),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -205,7 +222,10 @@ class DriverLicensesScreen extends StatelessWidget {
                           onPressed: () => _edit(context, vehicle),
                           icon: const Icon(Icons.add),
                           label: Text(
-                            'Agregar licencia de ${vehicle.label.toLowerCase()}',
+                            tr(
+                              context,
+                              'Agregar licencia de ${vehicle.label.toLowerCase()}',
+                            ),
                           ),
                         ),
                       ],
@@ -223,7 +243,7 @@ class DriverLicensesScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Registros anteriores por completar',
+                        tr(context, 'Registros anteriores por completar'),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       for (final license in controller.licencias.where(
@@ -304,7 +324,10 @@ class _DriverLicenseEditorState extends State<DriverLicenseEditor> {
       firstDate: first,
       lastDate: last,
       initialDate: initial,
-      helpText: issued ? 'Fecha de emisión' : 'Fecha de vencimiento',
+      helpText: tr(
+        context,
+        issued ? 'Fecha de emisión' : 'Fecha de vencimiento',
+      ),
     );
     if (selected != null && mounted) {
       setState(() {
@@ -356,7 +379,10 @@ class _DriverLicenseEditorState extends State<DriverLicenseEditor> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            '${widget.license == null ? 'Agregar' : 'Editar'} licencia de ${widget.vehicle.label.toLowerCase()}',
+            tr(
+              context,
+              '${widget.license == null ? 'Agregar' : 'Editar'} licencia de ${widget.vehicle.label.toLowerCase()}',
+            ),
           ),
         ),
         body: Form(
@@ -365,13 +391,16 @@ class _DriverLicenseEditorState extends State<DriverLicenseEditor> {
             padding: const EdgeInsets.all(20),
             children: [
               Text(
-                'Datos de tu licencia',
+                tr(context, 'Datos de tu licencia'),
                 style: Theme.of(context).textTheme.headlineSmall
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'El registro queda pendiente de revisión por la empresa.',
+              Text(
+                tr(
+                  context,
+                  'El registro queda pendiente de revisión por la empresa.',
+                ),
               ),
               const SizedBox(height: 20),
               TextFormField(
@@ -380,32 +409,41 @@ class _DriverLicenseEditorState extends State<DriverLicenseEditor> {
                 enabled: !_saving,
                 textCapitalization: TextCapitalization.characters,
                 maxLength: 40,
-                decoration: const InputDecoration(
-                  labelText: 'Número de licencia',
+                decoration: InputDecoration(
+                  labelText: tr(context, 'Número de licencia'),
                   prefixIcon: Icon(Icons.badge_outlined),
                 ),
-                validator: (value) => (value?.trim().length ?? 0) < 4
-                    ? 'Escribe al menos 4 caracteres.'
-                    : null,
+                validator: (value) => trNullable(
+                  context,
+                  (value?.trim().length ?? 0) < 4
+                      ? 'Escribe al menos 4 caracteres.'
+                      : null,
+                ),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 key: const ValueKey('license-category'),
                 initialValue: _category,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Clase y categoría',
+                decoration: InputDecoration(
+                  labelText: tr(context, 'Clase y categoría'),
                 ),
                 items: [
                   for (final category in widget.vehicle.categories)
-                    DropdownMenuItem(value: category, child: Text(category)),
+                    DropdownMenuItem(
+                      value: category,
+                      child: Text(tr(context, category)),
+                    ),
                 ],
                 onChanged: _saving
                     ? null
                     : (value) => setState(() => _category = value),
-                validator: (value) => value == null
-                    ? 'Selecciona la categoría de tu documento.'
-                    : null,
+                validator: (value) => trNullable(
+                  context,
+                  value == null
+                      ? 'Selecciona la categoría de tu documento.'
+                      : null,
+                ),
               ),
               const SizedBox(height: 18),
               TextFormField(
@@ -414,23 +452,29 @@ class _DriverLicenseEditorState extends State<DriverLicenseEditor> {
                 enabled: !_saving,
                 maxLength: 160,
                 decoration: InputDecoration(
-                  labelText: widget.vehicle == LicenseVehicle.car
-                      ? 'Entidad emisora'
-                      : 'Municipalidad provincial emisora',
-                  helperText: 'Tal como figura en tu documento',
+                  labelText: tr(
+                    context,
+                    widget.vehicle == LicenseVehicle.car
+                        ? 'Entidad emisora'
+                        : 'Municipalidad provincial emisora',
+                  ),
+                  helperText: tr(context, 'Tal como figura en tu documento'),
                   prefixIcon: const Icon(Icons.account_balance_outlined),
                 ),
-                validator: (value) => (value?.trim().length ?? 0) < 2
-                    ? 'Completa la entidad emisora.'
-                    : null,
+                validator: (value) => trNullable(
+                  context,
+                  (value?.trim().length ?? 0) < 2
+                      ? 'Completa la entidad emisora.'
+                      : null,
+                ),
               ),
               const SizedBox(height: 12),
               ListTile(
                 key: const ValueKey('license-issued'),
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.event_available_outlined),
-                title: const Text('Fecha de emisión'),
-                subtitle: Text(licenseDate(_issued)),
+                title: Text(tr(context, 'Fecha de emisión')),
+                subtitle: Text(tr(context, licenseDate(_issued))),
                 trailing: const Icon(Icons.edit_calendar_outlined),
                 onTap: _saving ? null : () => _pickDate(true),
               ),
@@ -438,8 +482,8 @@ class _DriverLicenseEditorState extends State<DriverLicenseEditor> {
                 key: const ValueKey('license-expires'),
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.event_outlined),
-                title: const Text('Fecha de vencimiento'),
-                subtitle: Text(licenseDate(_expires)),
+                title: Text(tr(context, 'Fecha de vencimiento')),
+                subtitle: Text(tr(context, licenseDate(_expires))),
                 trailing: const Icon(Icons.edit_calendar_outlined),
                 onTap: _saving ? null : () => _pickDate(false),
               ),
@@ -450,16 +494,16 @@ class _DriverLicenseEditorState extends State<DriverLicenseEditor> {
                 enabled: !_saving,
                 maxLength: 500,
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Restricciones (opcional)',
-                  hintText: 'Por ejemplo: uso de lentes',
+                decoration: InputDecoration(
+                  labelText: tr(context, 'Restricciones (opcional)'),
+                  hintText: tr(context, 'Por ejemplo: uso de lentes'),
                 ),
               ),
               if (_error != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 14),
                   child: Text(
-                    _error!,
+                    tr(context, _error!),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -474,7 +518,9 @@ class _DriverLicenseEditorState extends State<DriverLicenseEditor> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.save_outlined),
-                label: Text(_saving ? 'Guardando…' : 'Guardar licencia'),
+                label: Text(
+                  tr(context, _saving ? 'Guardando…' : 'Guardar licencia'),
+                ),
               ),
             ],
           ),
@@ -505,9 +551,12 @@ Future<DriverLicense?> showBookingLicensePicker(
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'No se pudieron cargar las licencias. Inténtalo de nuevo.',
+              tr(
+                context,
+                'No se pudieron cargar las licencias. Inténtalo de nuevo.',
+              ),
             ),
           ),
         );
@@ -518,6 +567,16 @@ Future<DriverLicense?> showBookingLicensePicker(
     final matching = controller.licencias
         .where((license) => license.covers(vehicle))
         .toList();
+    // Reuse a compatible document without adding another step to checkout.
+    final valid =
+        matching
+            .where((license) => license.validFor(vehicle, start, end))
+            .toList()
+          ..sort((a, b) {
+            final expiry = b.expiresAt!.compareTo(a.expiresAt!);
+            return expiry != 0 ? expiry : a.id.compareTo(b.id);
+          });
+    if (valid.isNotEmpty) return valid.first;
     final result = await showModalBottomSheet<_LicenseChoice>(
       context: context,
       showDragHandle: true,
@@ -531,19 +590,25 @@ Future<DriverLicense?> showBookingLicensePicker(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Licencia para ${vehicle.label.toLowerCase()}',
+                  tr(context, 'Licencia para ${vehicle.label.toLowerCase()}'),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Debe estar vigente del ${licenseDate(start)} al ${licenseDate(end)}. Categoría: ${vehicle.categories.join(' / ')}.',
+                  tr(
+                    context,
+                    'Debe estar vigente del ${licenseDate(start)} al ${licenseDate(end)}. Categoría: ${vehicle.categories.join(' / ')}.',
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Expanded(
                   child: matching.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Text(
-                            'Agrega una licencia compatible para continuar.',
+                            tr(
+                              context,
+                              'Agrega una licencia compatible para continuar.',
+                            ),
                           ),
                         )
                       : ListView(
@@ -553,12 +618,18 @@ Future<DriverLicense?> showBookingLicensePicker(
                                 enabled: license.validFor(vehicle, start, end),
                                 leading: Icon(licenseIcon(vehicle)),
                                 title: Text(
-                                  '${license.category} · ${license.maskedNumber}',
+                                  tr(
+                                    context,
+                                    '${license.category} · ${license.maskedNumber}',
+                                  ),
                                 ),
                                 subtitle: Text(
-                                  license.validFor(vehicle, start, end)
-                                      ? 'Vence ${licenseDate(license.expiresAt)} · Pendiente de revisión'
-                                      : license.validationError() ?? 'No cubre todas las fechas del alquiler.',
+                                  tr(
+                                    context,
+                                    license.validFor(vehicle, start, end)
+                                        ? 'Vence ${licenseDate(license.expiresAt)} · Pendiente de revisión'
+                                        : license.validationError() ?? 'No cubre todas las fechas del alquiler.',
+                                  ),
                                 ),
                                 trailing: const Icon(Icons.chevron_right),
                                 onTap: license.validFor(vehicle, start, end)
@@ -579,7 +650,12 @@ Future<DriverLicense?> showBookingLicensePicker(
                       const _LicenseChoice(manage: true),
                     ),
                     icon: const Icon(Icons.add_card),
-                    label: const Text('Gestionar mis licencias'),
+                    label: Text(
+                      tr(
+                        context,
+                        'Agregar licencia de ${vehicle.label.toLowerCase()}',
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -594,7 +670,8 @@ Future<DriverLicense?> showBookingLicensePicker(
     await Navigator.push<void>(
       context,
       MaterialPageRoute(
-        builder: (_) => DriverLicensesScreen(controller: controller),
+        builder: (_) =>
+            DriverLicenseEditor(controller: controller, vehicle: vehicle),
       ),
     );
   }

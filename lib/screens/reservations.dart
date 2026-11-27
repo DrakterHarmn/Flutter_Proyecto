@@ -29,21 +29,28 @@ class _ReservasScreenState extends State<ReservasScreen> {
                     !reservation.fin.isAfter(DateTime.now()),
         )
         .toList();
+    final upcoming = app.reservas
+        .where((r) => r.estado != 'cancelled' && r.fin.isAfter(DateTime.now()))
+        .length;
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
           child: SizedBox(
             width: double.infinity,
             child: SegmentedButton<String>(
-              segments: const [
+              showSelectedIcon: false,
+              segments: [
                 ButtonSegment(
                   value: 'active',
-                  label: Text('Activas', maxLines: 1),
+                  label: Text(
+                    '${tr(context, 'Próximas')} · $upcoming',
+                    maxLines: 1,
+                  ),
                 ),
                 ButtonSegment(
                   value: 'history',
-                  label: Text('Historial', maxLines: 1),
+                  label: Text(tr(context, 'Historial'), maxLines: 1),
                 ),
               ],
               selected: {_tab},
@@ -52,15 +59,31 @@ class _ReservasScreenState extends State<ReservasScreen> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Card(
-            child: ListTile(
-              leading: const Icon(Icons.phone_android),
-              title: const Text('Guardadas en este dispositivo'),
-              subtitle: const Text(
-                'Son solicitudes de prueba y no se envían a la empresa ni confirman disponibilidad.',
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+          child: Row(
+            children: [
+              Icon(
+                app.cloudEnabled
+                    ? Icons.cloud_done_outlined
+                    : Icons.phone_android,
+                size: 16,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
-            ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  tr(
+                    context,
+                    app.cloudEnabled
+                        ? 'Guardadas en tu cuenta'
+                        : 'Guardadas en este dispositivo',
+                  ),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -75,14 +98,17 @@ class _ReservasScreenState extends State<ReservasScreen> {
                       children: [
                         const Icon(Icons.storage_outlined, size: 40),
                         const SizedBox(height: 16),
-                        Text(app.errorReservas!, textAlign: TextAlign.center),
+                        Text(
+                          tr(context, app.errorReservas!),
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 8),
                         TextButton.icon(
                           onPressed: app.reservasCargando
                               ? null
                               : app.refreshReservations,
                           icon: const Icon(Icons.refresh),
-                          label: const Text('Volver a cargar reservas'),
+                          label: Text(tr(context, 'Volver a cargar reservas')),
                         ),
                       ],
                     ),
@@ -117,18 +143,21 @@ class _ReservasScreenState extends State<ReservasScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cancelar solicitud'),
-        content: const Text(
-          'Solo se pueden cancelar solicitudes pendientes que aun no hayan sido aceptadas.',
+        title: Text(tr(context, 'Cancelar solicitud')),
+        content: Text(
+          tr(
+            context,
+            'Se cancelará la solicitud guardada en tu cuenta. Si coordinaste el alquiler con la empresa, comunícale la cancelación directamente.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Volver'),
+            child: Text(tr(context, 'Volver')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Cancelar solicitud'),
+            child: Text(tr(context, 'Cancelar solicitud')),
           ),
         ],
       ),
@@ -139,7 +168,7 @@ class _ReservasScreenState extends State<ReservasScreen> {
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('$error')));
+            .showSnackBar(SnackBar(content: Text(tr(context, '$error'))));
       }
     }
   }
@@ -161,90 +190,190 @@ class _ReservationCard extends StatelessWidget {
   const _ReservationCard({required this.reservation, required this.onCancel});
   final SolicitudReserva reservation;
   final VoidCallback onCancel;
-
   @override
   Widget build(BuildContext context) {
-    final pending = reservation.estado == 'request_pending';
-    final statusLabel = pending
-        ? 'Pendiente'
-        : reservation.estado == 'cancelled'
-        ? 'Cancelada'
-        : 'Finalizada (demostracion)';
+    final r = reservation, scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final pending = r.estado == 'request_pending';
+    final status = pending
+        ? ReservationStatus.pending
+        : r.estado == 'cancelled'
+        ? ReservationStatus.cancelled
+        : ReservationStatus.finished;
+    // La reserva trae su propia foto: sirve aunque el vehículo ya no esté
+    // en el catálogo (archivado o retirado por la empresa).
+    final image = r.imagen.isNotEmpty
+        ? r.imagen
+        : AppScope.of(context).vehiculos
+                  .where((v) => v.id == r.vehiculoId)
+                  .firstOrNull
+                  ?.imagen ??
+              '';
+    final placeholder = ColoredBox(
+      color: scheme.surfaceContainer,
+      child: Icon(
+        r.tipo == 'motorcycle'
+            ? Icons.two_wheeler_rounded
+            : Icons.directions_car_rounded,
+        color: scheme.onSurfaceVariant,
+      ),
+    );
+    Widget date(String label, DateTime value) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr(context, label),
+            style: text.labelMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            tr(context, _date(value)),
+            style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    );
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 14),
+      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Icon(
-                  reservation.tipo == 'car'
-                      ? Icons.directions_car
-                      : Icons.two_wheeler,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 76,
+                    height: 58,
+                    child: image.isEmpty
+                        ? placeholder
+                        : Image.asset(
+                            image,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => placeholder,
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tr(context, r.vehiculoNombre),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (r.empresaNombre != null)
+                        Text(
+                          tr(context, r.empresaNombre!),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
                 const SizedBox(width: 8),
+                ReservationStatusBadge(status),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(AppTheme.radiusButton),
+              ),
+              child: Row(
+                children: [date('Recojo', r.inicio), date('Devolución', r.fin)],
+              ),
+            ),
+            if (pending) ...[
+              const SizedBox(height: 12),
+              Text(
+                tr(
+                  context,
+                  'Esperando que la empresa confirme. No pagues hasta recibir la confirmación.',
+                ),
+                style: text.bodySmall?.copyWith(height: 1.4),
+              ),
+            ],
+            const SizedBox(height: 4),
+            Text(
+              tr(
+                context,
+                'Pago: ${r.paymentMethod?.label ?? 'Por coordinar'} · Sin verificar',
+              ),
+              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
                 Expanded(
-                  child: Text(
-                    reservation.vehiculoNombre,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${r.currencySymbol} ${r.total.toStringAsFixed(2)}',
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        tr(context, '${r.dias} día(s)'),
+                        style: text.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (pending) ...[
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: scheme.error,
+                      side: BorderSide(color: scheme.outlineVariant),
+                    ),
+                    onPressed: onCancel,
+                    child: Text(tr(context, 'Cancelar')),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(48, 46),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => FacturaScreen(reserva: r),
                     ),
                   ),
+                  child: Text(tr(context, 'Comprobante')),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Chip(label: Text(statusLabel)),
-            const SizedBox(height: 8),
-            Text(
-              '${_date(reservation.inicio)} - ${_date(reservation.fin)} · ${reservation.dias} día(s)',
-            ),
-            Text('S/ ${reservation.total.toStringAsFixed(2)} estimado'),
-            if (reservation.approval != null)
-              Text(
-                'Aceptada por el cliente: ${approvalDate(reservation.approval!.acceptedAt)}',
-              ),
-            Text(
-              'Pago: ${reservation.paymentMethod?.label ?? 'Por coordinar'}',
-            ),
-            if (reservation.empresaNombre != null)
-              Text(reservation.empresaNombre!),
-            if (reservation.driverLicense != null)
-              Text(
-                'Licencia: ${reservation.driverLicense!.category} · ${reservation.driverLicense!.maskedNumber} · Pendiente de revisión',
-              ),
-            if (reservation.empresaDireccion != null &&
-                reservation.empresaDireccion!.isNotEmpty)
-              Text(reservation.empresaDireccion!),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => FacturaScreen(reserva: reservation),
-                ),
-              ),
-              icon: const Icon(Icons.receipt_long_outlined),
-              label: const Text('Ver comprobante'),
-            ),
-            TextButton.icon(
-              onPressed: reservation.lugarId.contains('/')
-                  ? () => _openCompanyInMaps(reservation)
-                  : null,
-              icon: const Icon(Icons.map_outlined),
-              label: const Text('Ver empresa en Google Maps'),
-            ),
-            if (pending)
+            if (r.empresaNombre?.isNotEmpty == true)
               Align(
-                alignment: Alignment.centerRight,
+                alignment: Alignment.centerLeft,
                 child: TextButton.icon(
-                  onPressed: onCancel,
-                  icon: const Icon(Icons.close),
-                  label: const Text('Cancelar solicitud'),
+                  onPressed: () => _openCompanyInMaps(r),
+                  icon: const Icon(Icons.location_on_outlined, size: 18),
+                  label: Text(tr(context, 'Ubicación de la empresa')),
                 ),
               ),
           ],
@@ -268,7 +397,18 @@ class FavoritosScreen extends StatelessWidget {
     }
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: [for (final vehicle in list) VehicleCard(vehicle: vehicle)],
+      children: [
+        Text(
+          tr(context, 'Tus favoritos'),
+          style: Theme.of(context).textTheme.headlineMedium
+              ?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 6),
+        Text(tr(context, '${list.length} vehículos para tu próximo recorrido')),
+        const SizedBox(height: 20),
+        for (final vehicle in list)
+          VehicleCard(vehicle: vehicle, compact: false),
+      ],
     );
   }
 }
@@ -314,7 +454,9 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
         insurance < 0 ||
         serviceFee < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ingresa cargos válidos de cero o más.')),
+        SnackBar(
+          content: Text(tr(context, 'Ingresa cargos válidos de cero o más.')),
+        ),
       );
       return;
     }
@@ -328,15 +470,21 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tarifas guardadas en este dispositivo.'),
+          SnackBar(
+            content: Text(
+              tr(context, 'Tarifas guardadas en este dispositivo.'),
+            ),
           ),
         );
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudieron guardar las tarifas: $error')),
+          SnackBar(
+            content: Text(
+              tr(context, 'No se pudieron guardar las tarifas: $error'),
+            ),
+          ),
         );
       }
     } finally {
@@ -348,12 +496,12 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Configuración')),
+      appBar: AppBar(title: Text(tr(context, 'Configuración'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Tema',
+          Text(
+            tr(context, 'Tema'),
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -362,32 +510,41 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
             onChanged: (value) {
               if (value != null) app.changeTheme(value);
             },
-            child: const Column(
+            child: Column(
               children: [
                 RadioListTile<String>(
                   value: 'system',
-                  title: Text('Según el sistema'),
+                  title: Text(tr(context, 'Según el sistema')),
                 ),
-                RadioListTile<String>(value: 'light', title: Text('Claro')),
-                RadioListTile<String>(value: 'dark', title: Text('Oscuro')),
+                RadioListTile<String>(
+                  value: 'light',
+                  title: Text(tr(context, 'Claro')),
+                ),
+                RadioListTile<String>(
+                  value: 'dark',
+                  title: Text(tr(context, 'Oscuro')),
+                ),
               ],
             ),
           ),
           const Divider(),
-          const Text(
-            'Cargos por reserva',
+          Text(
+            tr(context, 'Cargos por reserva'),
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Importes de demostración en soles. Se suman una vez al total; no representan precios aprobados por una empresa.',
+          Text(
+            tr(
+              context,
+              'Importes de demostración en soles. Se suman una vez al total; no representan precios aprobados por una empresa.',
+            ),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: _insuranceController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Seguro por reserva (S/)',
+            decoration: InputDecoration(
+              labelText: tr(context, 'Seguro por reserva (S/)'),
               prefixIcon: Icon(Icons.shield_outlined),
             ),
           ),
@@ -395,8 +552,8 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
           TextField(
             controller: _serviceFeeController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Tasa de servicio (S/)',
+            decoration: InputDecoration(
+              labelText: tr(context, 'Tasa de servicio (S/)'),
               prefixIcon: Icon(Icons.receipt_long_outlined),
             ),
           ),
@@ -410,14 +567,17 @@ class _ConfiguracionScreenState extends State<ConfiguracionScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.save_outlined),
-            label: const Text('Guardar cargos'),
+            label: Text(tr(context, 'Guardar cargos')),
           ),
           const Divider(),
-          const ListTile(
+          ListTile(
             leading: Icon(Icons.storage_outlined),
-            title: Text('Almacenamiento local'),
+            title: Text(tr(context, 'Almacenamiento local')),
             subtitle: Text(
-              'Favoritos, solicitudes, perfil, tema y tarifas se guardan en este dispositivo. No se sincronizan con otros dispositivos.',
+              tr(
+                context,
+                'Favoritos, solicitudes, perfil, tema y tarifas se guardan en este dispositivo. No se sincronizan con otros dispositivos.',
+              ),
             ),
           ),
         ],
@@ -439,7 +599,7 @@ class _EmptyState extends StatelessWidget {
         children: [
           Icon(icon, size: 48, color: Theme.of(context).colorScheme.primary),
           const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center),
+          Text(tr(context, message), textAlign: TextAlign.center),
         ],
       ),
     ),

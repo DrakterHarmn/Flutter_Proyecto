@@ -1,3 +1,7 @@
+# Firebase: configuración y operación actual
+
+La integración actual incluye Authentication, documentos de cuenta, sincronización y PDF. Sigue [la guía actualizada](CLOUD_AND_BUSINESS.md) para activación y [la prueba de dos cuentas](ACCEPTANCE_TWO_ACCOUNTS.md).
+
 # Firebase: Android y web
 
 Proyecto local: `D:\Exposicion\alquiler_vehiculos`.
@@ -71,16 +75,6 @@ Si `flutterfire` no está en PATH:
 dart pub global run flutterfire_cli:flutterfire configure --project=vehiculogestoralquiler --platforms=android,web --android-package-name=com.example.alquiler_vehiculos --web-app-id=1:97446371992:web:5493a1529dcb0ff140a6ed
 ```
 
-## Alcance
+## Alcance actual
 
-Esta integración registra e inicializa Firebase. Los perfiles, licencias,
-favoritos y reservas siguen guardándose en Drift/SQLite. No se subieron datos
-personales ni se crearon colecciones o reglas de Firestore. Tampoco se añadieron
-cuentas, autenticación, cobros o sincronización entre dispositivos.
-Analytics registra pantallas y acciones seleccionadas, sin enviar el contenido
-de las reservas o licencias. Hosting publica los archivos de la aplicación.
-
-El siguiente paso para datos compartidos es acordar el inicio de sesión y qué
-datos pasarán a Cloud Firestore, con reglas por usuario y migración explícita.
-
-Guía oficial: [Firebase para Flutter](https://firebase.google.com/docs/flutter/setup).
+La cuenta y sus datos operativos se sincronizan con Firestore cuando se publican las reglas nuevas. Gestión de empresa se retiró por ahora. Los cobros y la factura tributaria siguen pendientes.

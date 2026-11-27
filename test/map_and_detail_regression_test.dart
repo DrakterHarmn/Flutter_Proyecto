@@ -26,7 +26,7 @@ void main() {
       ),
       isEmpty,
     );
-    expect(hosts, ['overpass-api.de', 'overpass.private.coffee']);
+    expect(hosts, ['overpass-api.de', 'maps.mail.ru']);
   });
 
   test('rate limiting does not trigger another server request', () async {

@@ -1,7 +1,15 @@
 import 'package:drift/drift.dart';
 
+import 'fleet_companies.dart';
+
 @DataClassName('DbVehicle')
 class Vehicles extends Table {
+  TextColumn get branchId => text().nullable().references(
+    FleetBranches,
+    #id,
+    onDelete: KeyAction.restrict,
+  )();
+  TextColumn get referenceData => text().nullable()();
   TextColumn get id => text().withLength(min: 1, max: 128)();
   TextColumn get name => text()();
   TextColumn get brand => text()();
