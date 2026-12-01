@@ -452,4 +452,32 @@ void main() {
       await repository.close();
     }
   });
+
+  test('createReservation rejects 0 and 91 days', () async {
+    final repository = DriftRentalRepository(
+      database: AppDatabase(NativeDatabase.memory()),
+      cipher: TestCipher(),
+      legacyLoader: () async => null,
+    );
+    try {
+      await repository.initialize(AppController.catalogoDemo);
+      // 0 días (mismo inicio y fin) y 91 días.
+      for (final (start, end) in [(day(1), day(1)), (day(1), day(92))]) {
+        await expectLater(
+          repository.createReservation(
+            vehicle: AppController.catalogoDemo.first,
+            start: start,
+            end: end,
+            company: company,
+            customerName: 'Cliente',
+            country: 'Perú',
+          ),
+          throwsArgumentError,
+        );
+      }
+      expect(await repository.reservations(), isEmpty);
+    } finally {
+      await repository.close();
+    }
+  });
 }

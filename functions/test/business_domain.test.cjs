@@ -34,3 +34,10 @@ test('invalid calendar dates and duplicate unit identifiers are handled',()=>{
 });
 
 test('business calendar uses Peru even after UTC midnight',()=>{assert.equal(businessDay(Date.parse('2026-10-30T02:00:00Z')),'2026-10-29');});
+
+test('rental length boundaries: 0 and 91 days are rejected, 1 and 90 accepted',()=>{
+ assert.throws(()=>daysBetween('2026-12-01','2026-12-01'),/entre 1 y 90/); // 0 días
+ assert.throws(()=>daysBetween('2026-12-01','2027-03-02'),/entre 1 y 90/); // 91 días
+ assert.equal(daysBetween('2026-12-01','2026-12-02').length,1);           // 1 día
+ assert.equal(daysBetween('2026-12-01','2027-03-01').length,90);          // 90 días
+});
