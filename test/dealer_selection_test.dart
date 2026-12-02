@@ -14,7 +14,7 @@ import 'drift_repository_test.dart' show TestCipher;
 
 void main() {
   testWidgets(
-    'sale-only dealer is listed and requires the customer to confirm rental before pickup selection',
+    'un concesionario solo de ventas aparece y exige que el cliente confirme el alquiler antes de elegir el recojo',
     (tester) async {
       final repo = DriftRentalRepository(
         database: AppDatabase(NativeDatabase.memory()),

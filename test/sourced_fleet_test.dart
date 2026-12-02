@@ -27,7 +27,7 @@ void main() {
         const MethodChannel('plugins.flutter.io/path_provider'),
         (_) async => Directory.systemTemp.path,
       );
-  test('20 distinct published models have sources, supported currency and a valid provider/branch', () async {
+  test('los 20 modelos publicados tienen fuente, moneda admitida y proveedor/sede válidos', () async {
     final fleet = await VerifiedFleet.load();
     expect(fleet.vehicles, hasLength(20));
     expect(fleet.vehicles.where((v) => v.tipo == 'car'), hasLength(12));
@@ -62,7 +62,7 @@ void main() {
     expect(tenere.rateForDays(14), 140);
   });
 
-  test('seed is idempotent, adds public branches per owner and preserves personal entries', () async {
+  test('la carga inicial se puede repetir sin duplicar, agrega sedes públicas por dueño y conserva los datos personales', () async {
     final db = AppDatabase(NativeDatabase.memory());
     DriftRentalRepository repo(String owner) => DriftRentalRepository(
       database: db,
@@ -111,7 +111,7 @@ void main() {
     }
   });
 
-  test('wrong provider is rejected and USD tier quote is preserved through cancellation and reseeding', () async {
+  test('un proveedor incorrecto se rechaza y la cotización en USD se conserva al cancelar y recargar', () async {
     final db = AppDatabase(NativeDatabase.memory());
     final repo = DriftRentalRepository(
       database: db,
@@ -188,7 +188,7 @@ void main() {
     }
   });
 
-  test('migration v6 keeps old PEN amounts and old vehicles without deleting reservation references', () async {
+  test('la migración v6 conserva los montos antiguos en soles y los vehículos antiguos sin borrar referencias de reservas', () async {
     final dir = await Directory.systemTemp.createTemp('fleet-v6-');
     final file = File('${dir.path}/database.sqlite');
     var db = AppDatabase(NativeDatabase(file));
@@ -234,7 +234,7 @@ void main() {
   });
 
   testRealWidgets(
-    'map shows catalog branches outside the search radius with company and branch labels',
+    'el mapa muestra sedes del catálogo fuera del radio de búsqueda con nombres de empresa y sede',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -278,7 +278,7 @@ void main() {
   );
 
   testRealWidgets(
-    'linked pickup opens in Cusco and only offers the assigned motorcycle provider',
+    'el recojo vinculado abre en Cusco y solo ofrece el proveedor de motos asignado',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -326,7 +326,7 @@ void main() {
   );
 
   testWidgets(
-    'USD payment summary does not label dollars as soles or add pending charges',
+    'el resumen de pago en USD no llama soles a los dólares ni agrega cargos pendientes',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(

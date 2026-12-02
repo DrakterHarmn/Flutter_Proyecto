@@ -13,7 +13,7 @@ import 'drift_repository_test.dart' show TestCipher;
 
 void main() {
   testWidgets(
-    'profile payment choice persists and updates the visible preference',
+    'el método de pago del perfil se guarda y actualiza la preferencia visible',
     (tester) async {
       final repository = DriftRentalRepository(
         database: AppDatabase(NativeDatabase.memory()),
@@ -59,44 +59,45 @@ void main() {
     },
   );
 
-  testWidgets('payment selection fits a phone and returns the chosen method', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    PaymentMethod? selected;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () async {
-                selected = await showPaymentMethodPicker(
-                  context,
-                  accounts: const [
-                    RegisteredPayment(method: PaymentMethod.cash),
-                  ],
-                );
-              },
-              child: const Text('Elegir'),
+  testWidgets(
+    'la selección de pago cabe en un celular y devuelve el método elegido',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      PaymentMethod? selected;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () async {
+                  selected = await showPaymentMethodPicker(
+                    context,
+                    accounts: const [
+                      RegisteredPayment(method: PaymentMethod.cash),
+                    ],
+                  );
+                },
+                child: const Text('Elegir'),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.tap(find.text('Elegir'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Efectivo'));
-    await tester.tap(find.text('Efectivo'));
-    await tester.pumpAndSettle();
-    expect(selected, isNull);
-    await tester.tap(find.byKey(const ValueKey('payment-next')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('payment-save')));
-    await tester.pumpAndSettle();
-    expect(selected, PaymentMethod.cash);
-    expect(tester.takeException(), isNull);
-  });
+      );
+      await tester.tap(find.text('Elegir'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Efectivo'));
+      await tester.tap(find.text('Efectivo'));
+      await tester.pumpAndSettle();
+      expect(selected, isNull);
+      await tester.tap(find.byKey(const ValueKey('payment-next')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('payment-save')));
+      await tester.pumpAndSettle();
+      expect(selected, PaymentMethod.cash);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

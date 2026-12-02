@@ -50,36 +50,33 @@ void main() {
     await tempDirectory.delete(recursive: true);
   });
 
-  test(
-    'favorites and reservations remain after reopening the local database',
-    () async {
-      await repository.setFavorite('car-corolla', true);
-      final reservation = await repository.createReservation(
-        vehicle: AppController.catalogoDemo.first,
-        start: _dayFromNow(1),
-        end: _dayFromNow(3),
-        company: _company,
-        customerName: 'Cliente Demo',
-        country: 'Peru',
-      );
-      final databasePath =
-          '${tempDirectory.path}${Platform.pathSeparator}test.db';
-      await repository.close();
+  test('los favoritos y las reservas se mantienen al reabrir la base de datos local', () async {
+    await repository.setFavorite('car-corolla', true);
+    final reservation = await repository.createReservation(
+      vehicle: AppController.catalogoDemo.first,
+      start: _dayFromNow(1),
+      end: _dayFromNow(3),
+      company: _company,
+      customerName: 'Cliente Demo',
+      country: 'Peru',
+    );
+    final databasePath =
+        '${tempDirectory.path}${Platform.pathSeparator}test.db';
+    await repository.close();
 
-      repository = LocalRentalRepository(databasePath: databasePath);
-      await repository.initialize(AppController.catalogoDemo);
+    repository = LocalRentalRepository(databasePath: databasePath);
+    await repository.initialize(AppController.catalogoDemo);
 
-      expect(await repository.favorites(), contains('car-corolla'));
-      final reservations = await repository.reservations();
-      expect(reservations, hasLength(1));
-      expect(reservations.single.id, reservation.id);
-      expect(reservations.single.cliente, 'Cliente Demo');
-      expect(reservations.single.estado, 'request_pending');
-    },
-  );
+    expect(await repository.favorites(), contains('car-corolla'));
+    final reservations = await repository.reservations();
+    expect(reservations, hasLength(1));
+    expect(reservations.single.id, reservation.id);
+    expect(reservations.single.cliente, 'Cliente Demo');
+    expect(reservations.single.estado, 'request_pending');
+  });
 
   test(
-    'a reservation can be created without network and calculates all charges',
+    'se puede crear una reserva sin conexión y calcula todos los cargos',
     () async {
       await repository.savePricing(
         const RentalPricing(insuranceCents: 350, serviceFeeCents: 225),
@@ -101,7 +98,7 @@ void main() {
     },
   );
 
-  test('support records persist locally with encrypted payloads', () async {
+  test('los registros de soporte se guardan localmente cifrados', () async {
     final record = SupportRecord(
       id: 'local-ticket-1',
       kind: 'ticket',
@@ -130,7 +127,7 @@ void main() {
     expect(restored.single.location, record.location);
     expect(restored.single.status, 'open');
   });
-  test('profile can be saved and removed on this phone', () async {
+  test('el perfil se puede guardar y borrar en este celular', () async {
     await repository.saveProfile(
       const RentalProfile(name: 'Cliente Demo', country: 'Peru'),
     );
@@ -141,7 +138,7 @@ void main() {
   });
 
   test(
-    'a previous nearby search is available when the network fails',
+    'una búsqueda cercana anterior sigue disponible cuando falla la red',
     () async {
       await repository.close();
       final response = http.Response(

@@ -14,7 +14,7 @@ import 'drift_repository_test.dart' show TestCipher;
 void main() {
   for (final kind in ['car', 'motorcycle']) {
     test(
-      '$kind query includes sales and distinguishes rental availability',
+      '$kind: la consulta incluye ventas y distingue la disponibilidad de alquiler',
       () async {
         String? query;
         final service = OsmCompanySearch(
@@ -100,57 +100,54 @@ void main() {
     );
   }
 
-  test(
-    'fresh legacy rental-only cache does not hide sales in a new search',
-    () async {
-      var requests = 0;
-      final repo = DriftRentalRepository(
-        database: AppDatabase(NativeDatabase.memory()),
-        cipher: TestCipher(),
-        legacyLoader: () async => null,
-        companySearch: OsmCompanySearch(
-          client: MockClient((_) async {
-            requests++;
-            return http.Response(
-              '{"elements":[{"type":"node","id":99,"lat":-12.121,"lon":-77.03,"tags":{"name":"Concesionario","shop":"car"}}]}',
-              200,
-            );
-          }),
-        ),
+  test('una caché antigua solo de alquiler no oculta las ventas en una búsqueda nueva', () async {
+    var requests = 0;
+    final repo = DriftRentalRepository(
+      database: AppDatabase(NativeDatabase.memory()),
+      cipher: TestCipher(),
+      legacyLoader: () async => null,
+      companySearch: OsmCompanySearch(
+        client: MockClient((_) async {
+          requests++;
+          return http.Response(
+            '{"elements":[{"type":"node","id":99,"lat":-12.121,"lon":-77.03,"tags":{"name":"Concesionario","shop":"car"}}]}',
+            200,
+          );
+        }),
+      ),
+    );
+    try {
+      await repo.initialize(AppController.catalogoDemo);
+      await repo.database.customStatement(
+        'INSERT INTO company_searches (query_key,kind,latitude,longitude,radius_meters,fetched_at) VALUES (?, ?, ?, ?, ?, ?)',
+        [
+          'car:-12.1210:-77.0300:15000',
+          'car',
+          -12.121,
+          -77.03,
+          15000,
+          DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        ],
       );
-      try {
-        await repo.initialize(AppController.catalogoDemo);
-        await repo.database.customStatement(
-          'INSERT INTO company_searches (query_key,kind,latitude,longitude,radius_meters,fetched_at) VALUES (?, ?, ?, ?, ?, ?)',
-          [
-            'car:-12.1210:-77.0300:15000',
-            'car',
-            -12.121,
-            -77.03,
-            15000,
-            DateTime.now().millisecondsSinceEpoch ~/ 1000,
-          ],
-        );
-        final result = await repo.searchCompanies(
-          latitude: -12.121,
-          longitude: -77.03,
-          kind: 'car',
-          radiusMeters: 3000,
-        );
-        expect(requests, 1);
-        expect(result.fromCache, false);
-        expect(result.companies.single.primaryType, 'car_sales');
-        final cached = await repo.searchCompanies(
-          latitude: -12.121,
-          longitude: -77.03,
-          kind: 'car',
-          radiusMeters: 3000,
-        );
-        expect(requests, 1);
-        expect(cached.companies.single.isSalesOnly, true);
-      } finally {
-        await repo.close();
-      }
-    },
-  );
+      final result = await repo.searchCompanies(
+        latitude: -12.121,
+        longitude: -77.03,
+        kind: 'car',
+        radiusMeters: 3000,
+      );
+      expect(requests, 1);
+      expect(result.fromCache, false);
+      expect(result.companies.single.primaryType, 'car_sales');
+      final cached = await repo.searchCompanies(
+        latitude: -12.121,
+        longitude: -77.03,
+        kind: 'car',
+        radiusMeters: 3000,
+      );
+      expect(requests, 1);
+      expect(cached.companies.single.isSalesOnly, true);
+    } finally {
+      await repo.close();
+    }
+  });
 }

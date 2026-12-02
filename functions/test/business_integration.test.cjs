@@ -29,7 +29,7 @@ before(async()=>{
  for(const client of [clientA,clientB]) await db.collection('account_data').doc(client.uid).set({payload:JSON.stringify({version:1,ownerId:client.uid,tables:{reservations:[row(client.uid,'reservation-demo')]}}),revision:1});
 });
 after(async()=>{await deleteApp(app);});
-test('authenticated client submit, operator approval, overlap rejection and cancellation release the unit',async()=>{
+test('envío del cliente autenticado, aprobación del operador, rechazo por superposición y liberación de la unidad al cancelar',async()=>{
  assert.equal((await call(clientA,'saveRentalUnit',{companyId:'provider:rental-car-peru',vehicleId:'fleet-rcp-picanto',label:'DEMO-001',active:true})).status,403);
  assert.equal((await call(operator,'saveRentalUnit',{companyId:'provider:rental-car-peru',vehicleId:'fleet-rcp-picanto',label:'DEMO-001',active:true})).status,200);
  const requestA=`${clientA.uid}_reservation-demo`,requestB=`${clientB.uid}_reservation-demo`,unitId=unitKey('provider:rental-car-peru','DEMO-001');

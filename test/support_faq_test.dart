@@ -7,13 +7,13 @@ void main() {
     SupportFaq('Seguro', 'Reportar siniestro', 'EJEMPLO de seguro'),
   ];
 
-  test('filters FAQ by case-insensitive question and answer text', () {
+  test('filtra las preguntas frecuentes por texto de pregunta y respuesta sin importar mayúsculas', () {
     expect(SupportFaq.filter(items, query: 'SINIESTRO'), hasLength(1));
     expect(SupportFaq.filter(items, query: 'ejemplo de'), hasLength(2));
     expect(SupportFaq.filter(items, query: 'ninguno'), isEmpty);
   });
 
-  test('filters FAQ by group', () {
+  test('filtra las preguntas frecuentes por grupo', () {
     expect(
       SupportFaq.filter(items, group: 'Seguro').single.question,
       'Reportar siniestro',

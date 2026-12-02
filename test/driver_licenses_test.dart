@@ -26,69 +26,78 @@ DriverLicense document({
 );
 
 void main() {
-  test('categories include the appropriate private vehicle classes', () {
-    for (final category in LicenseVehicle.car.categories) {
-      expect(document(category: category).covers(LicenseVehicle.car), true);
-      expect(
-        document(category: category).covers(LicenseVehicle.motorcycle),
-        false,
-      );
-    }
-    expect(document(category: 'B-IIb').covers(LicenseVehicle.motorcycle), true);
-    expect(document(category: 'B-IIb').covers(LicenseVehicle.mototaxi), false);
-    expect(document(category: 'B-IIc').covers(LicenseVehicle.motorcycle), true);
-    expect(document(category: 'B-IIc').covers(LicenseVehicle.mototaxi), true);
-    expect(
-      document(category: 'B-IIa').covers(LicenseVehicle.motorcycle),
-      false,
-    );
-  });
   test(
-    'validity includes delivery day and requires complete coherent dates',
+    'las categorías incluyen las clases de vehículos particulares adecuadas',
     () {
+      for (final category in LicenseVehicle.car.categories) {
+        expect(document(category: category).covers(LicenseVehicle.car), true);
+        expect(
+          document(category: category).covers(LicenseVehicle.motorcycle),
+          false,
+        );
+      }
       expect(
-        document(expiry: 3).validFor(LicenseVehicle.car, day(1), day(3)),
+        document(category: 'B-IIb').covers(LicenseVehicle.motorcycle),
         true,
       );
       expect(
-        document(expiry: 2).validFor(LicenseVehicle.car, day(1), day(3)),
+        document(category: 'B-IIb').covers(LicenseVehicle.mototaxi),
         false,
       );
-      expect(document(issuer: '').validationError(), isNotNull);
       expect(
-        DriverLicense(
-          number: '1234',
-          category: 'A-I',
-          issuer: 'MTC',
-          issuedAt: day(1),
-          expiresAt: day(3),
-        ).validationError(),
-        contains('emisión'),
+        document(category: 'B-IIc').covers(LicenseVehicle.motorcycle),
+        true,
       );
+      expect(document(category: 'B-IIc').covers(LicenseVehicle.mototaxi), true);
       expect(
-        DriverLicense(
-          number: '1234',
-          category: 'A-I',
-          issuer: 'MTC',
-          issuedAt: null,
-          expiresAt: null,
-        ).validationError(),
-        contains('fechas'),
-      );
-      expect(
-        DriverLicense(
-          number: '1234',
-          category: 'A-I',
-          issuer: 'MTC',
-          issuedAt: day(-1),
-          expiresAt: day(-2),
-        ).validationError(),
-        contains('posterior'),
+        document(category: 'B-IIa').covers(LicenseVehicle.motorcycle),
+        false,
       );
     },
   );
+  test('la vigencia incluye el día de devolución y exige fechas completas y coherentes', () {
+    expect(
+      document(expiry: 3).validFor(LicenseVehicle.car, day(1), day(3)),
+      true,
+    );
+    expect(
+      document(expiry: 2).validFor(LicenseVehicle.car, day(1), day(3)),
+      false,
+    );
+    expect(document(issuer: '').validationError(), isNotNull);
+    expect(
+      DriverLicense(
+        number: '1234',
+        category: 'A-I',
+        issuer: 'MTC',
+        issuedAt: day(1),
+        expiresAt: day(3),
+      ).validationError(),
+      contains('emisión'),
+    );
+    expect(
+      DriverLicense(
+        number: '1234',
+        category: 'A-I',
+        issuer: 'MTC',
+        issuedAt: null,
+        expiresAt: null,
+      ).validationError(),
+      contains('fechas'),
+    );
+    expect(
+      DriverLicense(
+        number: '1234',
+        category: 'A-I',
+        issuer: 'MTC',
+        issuedAt: day(-1),
+        expiresAt: day(-2),
+      ).validationError(),
+      contains('posterior'),
+    );
+  });
   test(
-    'normalization, masking and serialization contain no license photos',
+    'normalizar, enmascarar y serializar no incluye fotos de la licencia',
     () {
       final license = document(
         category: ' b-iic ',
@@ -102,7 +111,7 @@ void main() {
       expect(jsonEncode(license.toJson()), isNot(contains('photo')));
     },
   );
-  group('registered licenses', () {
+  group('licencias registradas', () {
     late DriftRentalRepository repo;
     setUp(() async {
       repo = DriftRentalRepository(
@@ -113,7 +122,7 @@ void main() {
       await repo.initialize(AppController.catalogoDemo);
     });
     tearDown(() => repo.close());
-    test('multiple encrypted documents survive profile updates and forgetting customer details', () async {
+    test('varios documentos cifrados sobreviven a cambios del perfil y al borrar los datos del cliente', () async {
       await repo.saveDriverLicense(document());
       await repo.saveDriverLicense(
         document(category: 'B-IIc', issuer: 'Municipalidad de Lima'),
@@ -130,7 +139,7 @@ void main() {
       expect(await repo.driverLicenses(), hasLength(2));
     });
     test(
-      'same document cannot be added again under a different category',
+      'el mismo documento no se puede agregar otra vez con otra categoría',
       () async {
         await repo.saveDriverLicense(
           document(category: 'B-IIc', issuer: 'Municipalidad de Lima'),
@@ -148,7 +157,7 @@ void main() {
         expect(await repo.driverLicenses(), hasLength(1));
       },
     );
-    test('owners cannot read, overwrite, delete or book with another identity document', () async {
+    test('un usuario no puede leer, sobrescribir, borrar ni reservar con el documento de otro', () async {
       final license = await repo.saveDriverLicense(document());
       final other = DriftRentalRepository(
         database: repo.database,
@@ -181,7 +190,7 @@ void main() {
       expect(await repo.driverLicenses(), hasLength(1));
     });
     test(
-      'booking rejects missing, incompatible and expired documents',
+      'la reserva rechaza documentos faltantes, incompatibles y vencidos',
       () async {
         Future<void> book([String? id]) async {
           await repo.createReservation(
@@ -209,7 +218,7 @@ void main() {
         expect(await repo.reservations(), isEmpty);
       },
     );
-    test('booking snapshot stays encrypted and unchanged after editing or deleting license', () async {
+    test('los datos de la reserva siguen cifrados e intactos al editar o borrar la licencia', () async {
       final license = await repo.saveDriverLicense(document(expiry: 3));
       final booking = await repo.createReservation(
         vehicle: AppController.catalogoDemo.first,

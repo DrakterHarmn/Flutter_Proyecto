@@ -52,71 +52,77 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   });
 
-  test('Drift cache serves repeated and offline company searches', () async {
-    var offline = false;
-    var calls = 0;
-    final repository = DriftRentalRepository(
-      database: AppDatabase(NativeDatabase.memory()),
-      cipher: TestCipher(),
-      legacyLoader: () async => null,
-      companySearch: OsmCompanySearch(
-        client: MockClient((_) async {
-          calls++;
-          if (offline) throw http.ClientException('offline');
-          return http.Response(
-            jsonEncode({
-              'elements': [
-                {
-                  'type': 'node',
-                  'id': 123,
-                  'lat': -12.1,
-                  'lon': -77.0,
-                  'tags': {'name': 'Empresa original', 'amenity': 'car_rental'},
-                },
-              ],
-            }),
-            200,
-          );
-        }),
-      ),
-    );
-    try {
-      await repository.initialize(AppController.catalogoDemo);
-      final first = await repository.searchCompanies(
-        latitude: -12.1,
-        longitude: -77,
-        kind: 'car',
-        radiusMeters: 3000,
+  test(
+    'la caché de Drift responde búsquedas de empresas repetidas y sin conexión',
+    () async {
+      var offline = false;
+      var calls = 0;
+      final repository = DriftRentalRepository(
+        database: AppDatabase(NativeDatabase.memory()),
+        cipher: TestCipher(),
+        legacyLoader: () async => null,
+        companySearch: OsmCompanySearch(
+          client: MockClient((_) async {
+            calls++;
+            if (offline) throw http.ClientException('offline');
+            return http.Response(
+              jsonEncode({
+                'elements': [
+                  {
+                    'type': 'node',
+                    'id': 123,
+                    'lat': -12.1,
+                    'lon': -77.0,
+                    'tags': {
+                      'name': 'Empresa original',
+                      'amenity': 'car_rental',
+                    },
+                  },
+                ],
+              }),
+              200,
+            );
+          }),
+        ),
       );
-      expect(first.fromCache, false);
-      expect(first.companies.single.id, 'node/123');
-      await repository.searchCompanies(
-        latitude: -12.1,
-        longitude: -77,
-        kind: 'car',
-        radiusMeters: 3000,
-      );
-      expect(calls, 1);
-      await repository.database.customStatement(
-        'UPDATE company_searches SET fetched_at = 0',
-      );
-      offline = true;
-      final cached = await repository.searchCompanies(
-        latitude: -12.1,
-        longitude: -77,
-        kind: 'car',
-        radiusMeters: 3000,
-      );
-      expect(cached.fromCache, true);
-      expect(cached.companies.single.id, 'node/123');
-      expect(cached.notice, contains('guardados'));
-    } finally {
-      await repository.close();
-    }
-  });
+      try {
+        await repository.initialize(AppController.catalogoDemo);
+        final first = await repository.searchCompanies(
+          latitude: -12.1,
+          longitude: -77,
+          kind: 'car',
+          radiusMeters: 3000,
+        );
+        expect(first.fromCache, false);
+        expect(first.companies.single.id, 'node/123');
+        await repository.searchCompanies(
+          latitude: -12.1,
+          longitude: -77,
+          kind: 'car',
+          radiusMeters: 3000,
+        );
+        expect(calls, 1);
+        await repository.database.customStatement(
+          'UPDATE company_searches SET fetched_at = 0',
+        );
+        offline = true;
+        final cached = await repository.searchCompanies(
+          latitude: -12.1,
+          longitude: -77,
+          kind: 'car',
+          radiusMeters: 3000,
+        );
+        expect(cached.fromCache, true);
+        expect(cached.companies.single.id, 'node/123');
+        expect(cached.notice, contains('guardados'));
+      } finally {
+        await repository.close();
+      }
+    },
+  );
 
   test(
-    'startup failure blocks the catalog and retries without fabricated data',
+    'un fallo al iniciar bloquea el catálogo y reintenta sin inventar datos',
     () async {
       var fail = true;
       final repository = DriftRentalRepository(
@@ -146,7 +152,7 @@ void main() {
     },
   );
 
-  test('real sqflite file imports all personal history once, without modifying the source', () async {
+  test('un archivo sqflite real importa todo el historial personal una sola vez, sin modificar el original', () async {
     final directory = await Directory.systemTemp.createTemp('renta-migrate-');
     final oldPath = '${directory.path}/old.db';
     final newFile = File('${directory.path}/new.sqlite');
@@ -261,7 +267,7 @@ void main() {
     }
   });
 
-  test('failed import rolls back marker and rows and can be retried', () async {
+  test('una importación fallida deshace la marca y las filas y se puede reintentar', () async {
     var invalid = true;
     final tables = <String, List<Map<String, Object?>>>{
       'vehicles': [
@@ -346,61 +352,58 @@ void main() {
     }
   });
 
-  test(
-    'repository scopes preferences, favorites, profile and requests by owner',
-    () async {
-      final db = AppDatabase(NativeDatabase.memory());
-      final guest = DriftRentalRepository(
-        database: db,
-        cipher: TestCipher(),
-        legacyLoader: () async => null,
+  test('el repositorio separa preferencias, favoritos, perfil y solicitudes por dueño', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    final guest = DriftRentalRepository(
+      database: db,
+      cipher: TestCipher(),
+      legacyLoader: () async => null,
+    );
+    final ana = DriftRentalRepository(
+      database: db,
+      ownerId: 'user:ana',
+      cipher: TestCipher(),
+      legacyLoader: () async => null,
+    );
+    try {
+      await guest.initialize(AppController.catalogoDemo);
+      await ana.initialize(AppController.catalogoDemo);
+      await guest.saveDriverLicense(
+        DriverLicense(
+          number: 'Q12345678',
+          category: 'A-I',
+          issuer: 'MTC',
+          issuedAt: day(-365),
+          expiresAt: day(3650),
+        ),
       );
-      final ana = DriftRentalRepository(
-        database: db,
-        ownerId: 'user:ana',
-        cipher: TestCipher(),
-        legacyLoader: () async => null,
+      await guest.setFavorite('car-corolla', true);
+      await guest.saveProfile(
+        const RentalProfile(name: 'Invitado', country: 'Perú'),
       );
-      try {
-        await guest.initialize(AppController.catalogoDemo);
-        await ana.initialize(AppController.catalogoDemo);
-        await guest.saveDriverLicense(
-          DriverLicense(
-            number: 'Q12345678',
-            category: 'A-I',
-            issuer: 'MTC',
-            issuedAt: day(-365),
-            expiresAt: day(3650),
-          ),
-        );
-        await guest.setFavorite('car-corolla', true);
-        await guest.saveProfile(
-          const RentalProfile(name: 'Invitado', country: 'Perú'),
-        );
-        await guest.setPreferredPayment(PaymentMethod.yape);
-        final booking = await guest.createReservation(
-          vehicle: AppController.catalogoDemo.first,
-          start: day(1),
-          end: day(3),
-          company: company,
-          customerName: 'Invitado',
-          country: 'Perú',
-        );
-        expect(await ana.favorites(), isEmpty);
-        expect(await ana.profile(), isNull);
-        expect(await ana.preferredPayment(), isNull);
-        expect(await ana.reservations(), isEmpty);
-        await expectLater(ana.cancelReservation(booking.id), throwsStateError);
-        await ana.clearProfile();
-        expect((await guest.profile())!.name, 'Invitado');
-      } finally {
-        await guest.close();
-        await ana.close();
-      }
-    },
-  );
+      await guest.setPreferredPayment(PaymentMethod.yape);
+      final booking = await guest.createReservation(
+        vehicle: AppController.catalogoDemo.first,
+        start: day(1),
+        end: day(3),
+        company: company,
+        customerName: 'Invitado',
+        country: 'Perú',
+      );
+      expect(await ana.favorites(), isEmpty);
+      expect(await ana.profile(), isNull);
+      expect(await ana.preferredPayment(), isNull);
+      expect(await ana.reservations(), isEmpty);
+      await expectLater(ana.cancelReservation(booking.id), throwsStateError);
+      await ana.clearProfile();
+      expect((await guest.profile())!.name, 'Invitado');
+    } finally {
+      await guest.close();
+      await ana.close();
+    }
+  });
 
-  test('all payment methods persist and price/payment snapshots survive settings changes', () async {
+  test('todos los métodos de pago se guardan y los datos de precio y pago sobreviven a cambios de configuración', () async {
     final repository = DriftRentalRepository(
       database: AppDatabase(NativeDatabase.memory()),
       cipher: TestCipher(),
@@ -453,7 +456,7 @@ void main() {
     }
   });
 
-  test('createReservation rejects 0 and 91 days', () async {
+  test('createReservation rechaza alquileres de 0 y 91 días', () async {
     final repository = DriftRentalRepository(
       database: AppDatabase(NativeDatabase.memory()),
       cipher: TestCipher(),

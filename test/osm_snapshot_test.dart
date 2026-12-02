@@ -8,7 +8,7 @@ import 'package:alquiler_vehiculos/services/osm_company_search.dart';
 void main() {
   final snapshot = File('assets/data/osm_snapshot.json').readAsStringSync();
 
-  test('Lima uses the bundled OpenStreetMap copy without network', () async {
+  test('Lima usa la copia incluida de OpenStreetMap sin conexión', () async {
     var requests = 0;
     final search = OsmCompanySearch(
       client: MockClient((_) async {
@@ -34,7 +34,7 @@ void main() {
     );
   });
 
-  test('Cusco motorcycles come from the copy too', () async {
+  test('las motos de Cusco también salen de la copia', () async {
     final search = OsmCompanySearch(
       client: MockClient((_) async => http.Response('down', 502)),
       snapshotLoader: () async => snapshot,
@@ -49,7 +49,7 @@ void main() {
     expect(companies, isNotEmpty);
   });
 
-  test('outside the copied areas it still searches live', () async {
+  test('fuera de las zonas copiadas sigue buscando en línea', () async {
     final hosts = <String>[];
     final search = OsmCompanySearch(
       client: MockClient((request) async {

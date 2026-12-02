@@ -12,7 +12,7 @@ import 'drift_repository_test.dart' show TestCipher;
 void main() {
   // Drift hace trabajo asíncrono real: todo corre fuera del reloj simulado.
   testWidgets(
-    'pickup row lists companies, filters and opens the map',
+    'la fila de recojo lista empresas, filtra y abre el mapa',
     (tester) => tester.runAsync(() async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;

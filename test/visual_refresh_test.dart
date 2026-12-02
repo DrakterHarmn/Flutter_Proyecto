@@ -39,7 +39,7 @@ void main() {
       ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
     await icons.load();
   });
-  test('profile photo is bounded, portable JPEG; copy preserves other profile fields', () async {
+  test('la foto de perfil es un JPEG portátil de tamaño limitado; la copia conserva los demás datos del perfil', () async {
     final source = img.Image(width: 420, height: 300);
     img.fill(source, color: img.ColorRgb8(80, 140, 200));
     final data = await ProfilePhoto.prepare(
@@ -68,7 +68,7 @@ void main() {
     expect(roundtrip.copyWith(avatarData: '').avatarData, isEmpty);
   });
   testWidgets(
-    'four-tab navigation marks the selected tab with the amber pill',
+    'la navegación de cuatro pestañas marca la pestaña elegida con la píldora ámbar',
     (tester) async {
       for (final dark in [false, true]) {
         int selected = 0;
@@ -99,7 +99,7 @@ void main() {
       }
     },
   );
-  testWidgets('responsive design screenshots and no layout overflow', (
+  testWidgets('capturas del diseño adaptable y sin desbordes en pantalla', (
     tester,
   ) async {
     final repo = DriftRentalRepository(

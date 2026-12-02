@@ -46,7 +46,7 @@ Future<void> openDialog(
 }
 
 void main() {
-  testWidgets('known company needs confirmation and valid coordinates', (
+  testWidgets('una empresa conocida exige confirmación y coordenadas válidas', (
     tester,
   ) async {
     RentalCompany? result;
@@ -85,7 +85,7 @@ void main() {
     expect(result!.primaryType, 'manual_car_rental');
   });
 
-  testWidgets('cancelling does not return a company', (tester) async {
+  testWidgets('cancelar no devuelve ninguna empresa', (tester) async {
     var closed = false;
     RentalCompany? result;
     await openDialog(tester, (value) {
@@ -98,7 +98,7 @@ void main() {
     expect(result, isNull);
   });
 
-  test('external lookup failure does not prevent saving an explicitly entered company', () async {
+  test('un fallo de la búsqueda externa no impide guardar una empresa ingresada a mano', () async {
     final repo = DriftRentalRepository(
       ownerId: 'firebase-uid',
       database: AppDatabase(NativeDatabase.memory()),
@@ -154,7 +154,7 @@ void main() {
   });
 
   testWidgets(
-    'lookup failure remains visible without a duplicate snackbar and offers a real-company fallback',
+    'el fallo de búsqueda se muestra sin avisos duplicados y ofrece una empresa real como alternativa',
     (tester) async {
       final repo = DriftRentalRepository(
         database: AppDatabase(NativeDatabase.memory()),

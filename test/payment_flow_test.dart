@@ -40,7 +40,7 @@ void main() {
   for (final brightness in Brightness.values) {
     for (final method in PaymentMethod.values) {
       testWidgets(
-        '${method.id} uses a real quote and requires final selection in $brightness',
+        '${method.id} usa una cotización real y exige la selección final en $brightness',
         (tester) async {
           phone(tester);
           PaymentMethod? result;
@@ -99,7 +99,7 @@ void main() {
   }
 
   testWidgets(
-    'back preserves selection; closing does not return a payment choice',
+    'volver conserva la selección; cerrar no devuelve ningún método de pago',
     (tester) async {
       phone(tester);
       PaymentMethod? result;
@@ -147,7 +147,7 @@ void main() {
   );
 
   testWidgets(
-    'cancelled request has no pending-payment status and keeps its real reference',
+    'una solicitud cancelada no queda con pago pendiente y conserva su referencia real',
     (tester) async {
       await tester.pumpWidget(
         const MaterialApp(

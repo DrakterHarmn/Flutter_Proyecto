@@ -72,7 +72,7 @@ void main() {
         ),
         cloud: cloud,
       );
-  test('account moves between devices with different encryption keys, preserving approvals and private methods', () async {
+  test('la cuenta pasa entre dispositivos con distintas claves de cifrado y conserva aceptaciones y métodos privados', () async {
     final store = MemoryCloud();
     final a = device('ana', 'phone', store),
         b = device('ana', 'browser', store),
@@ -145,7 +145,7 @@ void main() {
       await other.close();
     }
   });
-  test('stale devices pull latest changes and conflicts or network failures do not leave false local saves', () async {
+  test('los dispositivos desactualizados descargan los últimos cambios y los conflictos o fallos de red no dejan guardados falsos', () async {
     final cloud = MemoryCloud();
     final a = device('ana', 'a', cloud), b = device('ana', 'b', cloud);
     try {
@@ -177,67 +177,60 @@ void main() {
       await b.close();
     }
   });
-  test(
-    'portable imports reject another owner and unknown columns atomically',
-    () async {
-      final a = device('ana', 'a', MemoryCloud());
-      try {
-        await a.initialize([]);
-        await a.saveProfile(
-          const RentalProfile(name: 'Ana original', country: 'Perú'),
-        );
-        final data = await a.local.exportAccount();
-        final wrong = clone(data)..['ownerId'] = 'luis';
-        await expectLater(a.local.importAccount(wrong), throwsStateError);
-        final invalid = clone(data);
-        (invalid['tables']['profiles'][0] as Map)['unexpected_column'] = 'bad';
-        await expectLater(a.local.importAccount(invalid), throwsStateError);
-        expect((await a.profile())!.name, 'Ana original');
-      } finally {
-        await a.close();
-      }
-    },
-  );
-  test(
-    'saving several changes does not download the account each time',
-    () async {
-      final cloud = MemoryCloud();
-      final a = device('ana', 'a', cloud);
-      try {
-        await a.initialize([]);
-        final readsAfterStart = cloud.reads;
-        await a.setTheme('dark');
-        await a.setLanguage('en');
-        await a.saveProfile(const RentalProfile(name: 'Ana', country: 'Perú'));
-        expect(
-          cloud.reads,
-          readsAfterStart,
-          reason: 'known revision is reused',
-        );
-        expect(cloud.copy!.revision, 4);
-        expect(await a.theme(), 'dark');
-      } finally {
-        await a.close();
-      }
-    },
-  );
-
-  test('theme changes instantly and reverts when it cannot be saved', () async {
-    final cloud = MemoryCloud();
-    final repo = device('ana', 'a', cloud);
-    final app = AppController(repository: repo);
+  test('las importaciones rechazan por completo datos de otro dueño o columnas desconocidas', () async {
+    final a = device('ana', 'a', MemoryCloud());
     try {
-      await app.inicializar();
-      cloud.failWrite = true;
-      final saving = app.changeTheme('dark');
-      expect(app.themeMode, 'dark', reason: 'UI updates before the network');
-      await saving;
-      expect(app.themeMode, 'system');
-      expect(app.error, isNotNull);
-      expect(await repo.theme(), 'system');
+      await a.initialize([]);
+      await a.saveProfile(
+        const RentalProfile(name: 'Ana original', country: 'Perú'),
+      );
+      final data = await a.local.exportAccount();
+      final wrong = clone(data)..['ownerId'] = 'luis';
+      await expectLater(a.local.importAccount(wrong), throwsStateError);
+      final invalid = clone(data);
+      (invalid['tables']['profiles'][0] as Map)['unexpected_column'] = 'bad';
+      await expectLater(a.local.importAccount(invalid), throwsStateError);
+      expect((await a.profile())!.name, 'Ana original');
     } finally {
-      app.dispose();
-      await repo.close();
+      await a.close();
     }
   });
+  test('guardar varios cambios no descarga la cuenta cada vez', () async {
+    final cloud = MemoryCloud();
+    final a = device('ana', 'a', cloud);
+    try {
+      await a.initialize([]);
+      final readsAfterStart = cloud.reads;
+      await a.setTheme('dark');
+      await a.setLanguage('en');
+      await a.saveProfile(const RentalProfile(name: 'Ana', country: 'Perú'));
+      expect(cloud.reads, readsAfterStart, reason: 'known revision is reused');
+      expect(cloud.copy!.revision, 4);
+      expect(await a.theme(), 'dark');
+    } finally {
+      await a.close();
+    }
+  });
+
+  test(
+    'el tema cambia al instante y se revierte si no se puede guardar',
+    () async {
+      final cloud = MemoryCloud();
+      final repo = device('ana', 'a', cloud);
+      final app = AppController(repository: repo);
+      try {
+        await app.inicializar();
+        cloud.failWrite = true;
+        final saving = app.changeTheme('dark');
+        expect(app.themeMode, 'dark', reason: 'UI updates before the network');
+        await saving;
+        expect(app.themeMode, 'system');
+        expect(app.error, isNotNull);
+        expect(await repo.theme(), 'system');
+      } finally {
+        app.dispose();
+        await repo.close();
+      }
+    },
+  );
 }

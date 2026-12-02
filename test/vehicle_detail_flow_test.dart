@@ -82,7 +82,7 @@ void main() {
     await repo.close();
   });
 
-  testRealWidgets('valid license is reused without showing a picker', (
+  testRealWidgets('una licencia válida se reutiliza sin mostrar el selector', (
     tester,
   ) async {
     final saved = await license('A-I');
@@ -114,7 +114,7 @@ void main() {
   });
 
   testRealWidgets(
-    'moto license cannot bypass car requirements; editor is for car',
+    'una licencia de moto no puede saltarse los requisitos de auto; el editor es para auto',
     (tester) async {
       await license('B-IIb');
       await mount(
@@ -150,39 +150,40 @@ void main() {
     },
   );
 
-  testRealWidgets('license expiring before return still requires correction', (
-    tester,
-  ) async {
-    await license('A-I', expiry: 2);
-    await mount(
-      tester,
-      Builder(
-        builder: (context) => Scaffold(
-          body: TextButton(
-            child: const Text('Continuar'),
-            onPressed: () => showBookingLicensePicker(
-              context,
-              controller: app,
-              vehicleKind: 'car',
-              start: start,
-              end: end,
+  testRealWidgets(
+    'una licencia que vence antes de la devolución sigue exigiendo corrección',
+    (tester) async {
+      await license('A-I', expiry: 2);
+      await mount(
+        tester,
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              child: const Text('Continuar'),
+              onPressed: () => showBookingLicensePicker(
+                context,
+                controller: app,
+                vehicleKind: 'car',
+                start: start,
+                end: end,
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.tap(find.text('Continuar'));
-    await tester.pumpAndSettle();
-    expect(find.text('Licencia para auto'), findsOneWidget);
-    expect(
-      find.text('No cubre todas las fechas del alquiler.'),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      );
+      await tester.tap(find.text('Continuar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Licencia para auto'), findsOneWidget);
+      expect(
+        find.text('No cubre todas las fechas del alquiler.'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testRealWidgets(
-    'profile uses account name, requires country and preserves other fields',
+    'el perfil usa el nombre de la cuenta, exige país y conserva los demás datos',
     (tester) async {
       await mount(tester, const Scaffold(body: SizedBox()));
       final context = tester.element(find.byType(Scaffold));
@@ -222,7 +223,7 @@ void main() {
   );
 
   testRealWidgets(
-    'detail proceeds to company without customer dialog and receipt snapshots profile',
+    'el detalle pasa a la empresa sin diálogo del cliente y el comprobante guarda los datos del perfil',
     (tester) async {
       await license('A-I');
       await app.saveProfile(

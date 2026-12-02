@@ -21,7 +21,7 @@ void main() {
     method: PaymentMethod.yape,
     phone: '987654321',
   );
-  test('card references validate expiry and accept only four card digits', () {
+  test('las tarjetas validan el vencimiento y solo aceptan cuatro dígitos', () {
     RegisteredPayment card(String last4, int year) => RegisteredPayment(
       method: PaymentMethod.visa,
       holder: 'Cliente Prueba',
@@ -45,7 +45,7 @@ void main() {
     expect(yape.description, contains('987 *** 321'));
   });
 
-  test('encrypted wallet survives reopening, owner switching, edits and profile clearing', () async {
+  test('la billetera cifrada sobrevive al reabrir, cambiar de dueño, editar y borrar el perfil', () async {
     final directory = await Directory.systemTemp.createTemp('renta-wallet-');
     final file = File('${directory.path}/db.sqlite');
     DriftRentalRepository open(String owner) => DriftRentalRepository(
@@ -85,60 +85,63 @@ void main() {
     }
   });
 
-  test('reservation requires registered payment and retains its snapshot after deletion', () async {
-    final repo = DriftRentalRepository(
-      ownerId: 'uid-a',
-      database: AppDatabase(NativeDatabase.memory()),
-      cipher: TestCipher(),
-      legacyLoader: () async => null,
-    );
-    try {
-      await repo.initialize(AppController.catalogoDemo);
-      await repo.saveDriverLicense(document());
-      Future<dynamic> book({RegisteredPayment? snapshot}) =>
-          repo.createReservation(
-            vehicle: AppController.catalogoDemo.first,
-            start: day(1),
-            end: day(3),
-            company: company,
-            customerName: 'Cliente',
-            country: 'Peru',
-            paymentMethod: PaymentMethod.yape,
-            registeredPayment: snapshot,
-            approval: ReservationApproval(
-              acceptedAt: DateTime.now().toUtc(),
-              totalCents: 28000,
+  test(
+    'la reserva exige un pago registrado y conserva sus datos aunque se borre',
+    () async {
+      final repo = DriftRentalRepository(
+        ownerId: 'uid-a',
+        database: AppDatabase(NativeDatabase.memory()),
+        cipher: TestCipher(),
+        legacyLoader: () async => null,
+      );
+      try {
+        await repo.initialize(AppController.catalogoDemo);
+        await repo.saveDriverLicense(document());
+        Future<dynamic> book({RegisteredPayment? snapshot}) =>
+            repo.createReservation(
+              vehicle: AppController.catalogoDemo.first,
+              start: day(1),
+              end: day(3),
+              company: company,
+              customerName: 'Cliente',
+              country: 'Peru',
+              paymentMethod: PaymentMethod.yape,
+              registeredPayment: snapshot,
+              approval: ReservationApproval(
+                acceptedAt: DateTime.now().toUtc(),
+                totalCents: 28000,
+              ),
+            );
+        await expectLater(book(), throwsStateError);
+        await repo.saveRegisteredPayment(yape);
+        await expectLater(
+          book(
+            snapshot: const RegisteredPayment(
+              method: PaymentMethod.yape,
+              phone: '912345678',
             ),
-          );
-      await expectLater(book(), throwsStateError);
-      await repo.saveRegisteredPayment(yape);
-      await expectLater(
-        book(
-          snapshot: const RegisteredPayment(
-            method: PaymentMethod.yape,
-            phone: '912345678',
           ),
-        ),
-        throwsStateError,
-      );
-      await book(snapshot: yape);
-      final row = await repo.database
-          .select(repo.database.reservations)
-          .getSingle();
-      expect(row.savedPaymentSnapshot, startsWith('enc:v1:'));
-      await repo.deleteRegisteredPayment(PaymentMethod.yape);
-      expect(
-        (await repo.reservations()).single.registeredPayment!.phone,
-        yape.phone,
-      );
-      await expectLater(book(snapshot: yape), throwsStateError);
-      expect(await repo.reservations(), hasLength(1));
-    } finally {
-      await repo.close();
-    }
-  });
+          throwsStateError,
+        );
+        await book(snapshot: yape);
+        final row = await repo.database
+            .select(repo.database.reservations)
+            .getSingle();
+        expect(row.savedPaymentSnapshot, startsWith('enc:v1:'));
+        await repo.deleteRegisteredPayment(PaymentMethod.yape);
+        expect(
+          (await repo.reservations()).single.registeredPayment!.phone,
+          yape.phone,
+        );
+        await expectLater(book(snapshot: yape), throwsStateError);
+        expect(await repo.reservations(), hasLength(1));
+      } finally {
+        await repo.close();
+      }
+    },
+  );
 
-  test('schema 4 migration keeps old requests and does not invent registered cards', () async {
+  test('la migración al esquema 4 conserva las solicitudes antiguas y no inventa tarjetas', () async {
     final directory = await Directory.systemTemp.createTemp(
       'wallet-migration-',
     );
@@ -176,34 +179,35 @@ void main() {
     }
   });
 
-  testWidgets('booking shows only registered accounts and masks details', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              child: const Text('Abrir'),
-              onPressed: () =>
-                  showPaymentMethodPicker(context, accounts: const [yape]),
+  testWidgets(
+    'la reserva muestra solo cuentas registradas y oculta sus datos',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                child: const Text('Abrir'),
+                onPressed: () =>
+                    showPaymentMethodPicker(context, accounts: const [yape]),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.tap(find.text('Abrir'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('payment-method-yape')), findsOneWidget);
-    for (final id in ['visa', 'plin', 'cash']) {
-      expect(find.byKey(ValueKey('payment-method-$id')), findsNothing);
-    }
-    expect(find.text(yape.description), findsOneWidget);
-    expect(find.textContaining('987654321'), findsNothing);
-  });
+      );
+      await tester.tap(find.text('Abrir'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('payment-method-yape')), findsOneWidget);
+      for (final id in ['visa', 'plin', 'cash']) {
+        expect(find.byKey(ValueKey('payment-method-$id')), findsNothing);
+      }
+      expect(find.text(yape.description), findsOneWidget);
+      expect(find.textContaining('987654321'), findsNothing);
+    },
+  );
 
   testWidgets(
-    'empty wallet offers no unregistered methods and cannot continue',
+    'una billetera vacía no ofrece métodos sin registrar y no deja continuar',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(

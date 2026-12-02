@@ -11,7 +11,7 @@ import 'drift_repository_test.dart' show TestCipher;
 
 void main() {
   testWidgets(
-    'Visa reference can be registered and removed from Profile on a phone',
+    'una tarjeta Visa se puede registrar y eliminar desde el Perfil en un celular',
     (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;

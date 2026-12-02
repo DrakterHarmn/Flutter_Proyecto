@@ -30,7 +30,7 @@ Future<void> reserve(AppDatabase db, String owner) => db.customStatement(
 );
 
 void main() {
-  group('constraints', () {
+  group('restricciones', () {
     late AppDatabase db;
     setUp(() async {
       db = AppDatabase(NativeDatabase.memory());
@@ -39,7 +39,7 @@ void main() {
     tearDown(() => db.close());
 
     test(
-      'favorites are unique per owner and reject missing references',
+      'los favoritos son únicos por dueño y rechazan referencias inexistentes',
       () async {
         for (final owner in ['guest', 'user:ana']) {
           await db.customStatement(
@@ -69,7 +69,7 @@ void main() {
       },
     );
 
-    test('reservation retains invoice, company and integer amounts per identity', () async {
+    test('la reserva conserva factura, empresa y montos enteros por identidad', () async {
       await reserve(db, 'guest');
       await reserve(db, 'user:ana');
       await expectLater(reserve(db, 'guest'), throwsException);
@@ -117,65 +117,59 @@ void main() {
       expect(ana.status, 'request_pending');
     });
 
-    test(
-      'personal fields keep encrypted envelopes and licenses belong to owners',
-      () async {
-        await expectLater(
-          db.customStatement(
-            "UPDATE profiles SET private_data = 'Nombre privado'",
-          ),
-          throwsException,
-        );
-        await db.customStatement(
-          "UPDATE profiles SET private_data = 'enc:v1:profile' WHERE id = 'guest'",
-        );
-        await db.customStatement(
-          "INSERT INTO driver_licenses VALUES ('license-1', 'guest', 'enc:v1:license')",
-        );
-        await expectLater(
-          db.customStatement(
-            "INSERT INTO driver_licenses VALUES ('license-1', 'guest', 'enc:v1:duplicate')",
-          ),
-          throwsException,
-        );
-        await expectLater(
-          db.customStatement(
-            "INSERT INTO driver_licenses VALUES ('license-2', 'user:ana', 'Numero sin cifrar')",
-          ),
-          throwsException,
-        );
-        await db.customStatement(
-          "INSERT INTO support_records (owner_id, id, payload) VALUES ('guest', 'ticket-1', 'enc:v1:report')",
-        );
-        await db.customStatement("DELETE FROM profiles WHERE id = 'guest'");
-        expect(await db.select(db.driverLicenses).get(), isEmpty);
-        expect(await db.select(db.supportRecords).get(), isEmpty);
-      },
-    );
+    test('los datos personales se guardan cifrados y las licencias pertenecen a su dueño', () async {
+      await expectLater(
+        db.customStatement(
+          "UPDATE profiles SET private_data = 'Nombre privado'",
+        ),
+        throwsException,
+      );
+      await db.customStatement(
+        "UPDATE profiles SET private_data = 'enc:v1:profile' WHERE id = 'guest'",
+      );
+      await db.customStatement(
+        "INSERT INTO driver_licenses VALUES ('license-1', 'guest', 'enc:v1:license')",
+      );
+      await expectLater(
+        db.customStatement(
+          "INSERT INTO driver_licenses VALUES ('license-1', 'guest', 'enc:v1:duplicate')",
+        ),
+        throwsException,
+      );
+      await expectLater(
+        db.customStatement(
+          "INSERT INTO driver_licenses VALUES ('license-2', 'user:ana', 'Numero sin cifrar')",
+        ),
+        throwsException,
+      );
+      await db.customStatement(
+        "INSERT INTO support_records (owner_id, id, payload) VALUES ('guest', 'ticket-1', 'enc:v1:report')",
+      );
+      await db.customStatement("DELETE FROM profiles WHERE id = 'guest'");
+      expect(await db.select(db.driverLicenses).get(), isEmpty);
+      expect(await db.select(db.supportRecords).get(), isEmpty);
+    });
 
-    test(
-      'company cache requires a search and cascades expired searches',
-      () async {
-        await db.customStatement(
-          "INSERT INTO company_searches VALUES ('car:lima', 'car', -12.121, -77.03, 3000, 100)",
-        );
-        await db.customStatement(
-          "INSERT INTO cached_companies VALUES ('car:lima', 'node/123', 'Local', 'Lima', -12.121, -77.03, 'car_rental')",
-        );
-        await expectLater(
-          db.customStatement(
-            "INSERT INTO cached_companies VALUES ('missing', 'node/456', 'Local', 'Lima', -12.121, -77.03, 'car_rental')",
-          ),
-          throwsException,
-        );
-        await db.customStatement('DELETE FROM company_searches');
-        expect(await db.select(db.cachedCompanies).get(), isEmpty);
-      },
-    );
+    test('la caché de empresas exige una búsqueda y borra en cascada las búsquedas vencidas', () async {
+      await db.customStatement(
+        "INSERT INTO company_searches VALUES ('car:lima', 'car', -12.121, -77.03, 3000, 100)",
+      );
+      await db.customStatement(
+        "INSERT INTO cached_companies VALUES ('car:lima', 'node/123', 'Local', 'Lima', -12.121, -77.03, 'car_rental')",
+      );
+      await expectLater(
+        db.customStatement(
+          "INSERT INTO cached_companies VALUES ('missing', 'node/456', 'Local', 'Lima', -12.121, -77.03, 'car_rental')",
+        ),
+        throwsException,
+      );
+      await db.customStatement('DELETE FROM company_searches');
+      expect(await db.select(db.cachedCompanies).get(), isEmpty);
+    });
   });
 
   test(
-    'schema 1 upgrades to 8 without losing existing profile preferences',
+    'el esquema 1 se actualiza al 8 sin perder las preferencias del perfil',
     () async {
       final database = AppDatabase(
         NativeDatabase.memory(
@@ -205,7 +199,7 @@ void main() {
     },
   );
 
-  test('schema 2 preserves encrypted old licenses and existing reservations', () async {
+  test('el esquema 2 conserva las licencias cifradas antiguas y las reservas existentes', () async {
     final database = AppDatabase(
       NativeDatabase.memory(
         setup: (sqlite) {
@@ -258,7 +252,7 @@ void main() {
     }
   });
 
-  test('SQLite data and schema survive closing and reopening a file', () async {
+  test('los datos y el esquema de SQLite sobreviven al cerrar y reabrir el archivo', () async {
     final directory = await Directory.systemTemp.createTemp(
       'alquiler-drift-test-',
     );

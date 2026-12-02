@@ -18,51 +18,48 @@ import 'drift_repository_test.dart' show TestCipher, company, day;
 import 'drift_database_test.dart' show seed, reserve;
 
 void main() {
-  test(
-    'controller and signed account cannot save without user acceptance',
-    () async {
-      final repo = DriftRentalRepository(
-        ownerId: 'firebase-uid-a',
-        database: AppDatabase(NativeDatabase.memory()),
-        cipher: TestCipher(),
-        legacyLoader: () async => null,
+  test('ni el controlador ni una cuenta con sesión pueden guardar sin la aceptación del usuario', () async {
+    final repo = DriftRentalRepository(
+      ownerId: 'firebase-uid-a',
+      database: AppDatabase(NativeDatabase.memory()),
+      cipher: TestCipher(),
+      legacyLoader: () async => null,
+    );
+    final controller = AppController(repository: repo);
+    try {
+      await controller.inicializar();
+      await controller.saveLicense(document());
+      await expectLater(
+        controller.createReservation(
+          vehicle: AppController.catalogoDemo.first,
+          start: day(1),
+          end: day(3),
+          company: company,
+          customerName: 'Cliente',
+          country: 'Peru',
+        ),
+        throwsStateError,
       );
-      final controller = AppController(repository: repo);
-      try {
-        await controller.inicializar();
-        await controller.saveLicense(document());
-        await expectLater(
-          controller.createReservation(
-            vehicle: AppController.catalogoDemo.first,
-            start: day(1),
-            end: day(3),
-            company: company,
-            customerName: 'Cliente',
-            country: 'Peru',
-          ),
-          throwsStateError,
-        );
-        await expectLater(
-          repo.createReservation(
-            vehicle: AppController.catalogoDemo.first,
-            start: day(1),
-            end: day(3),
-            company: company,
-            customerName: 'Cliente',
-            country: 'Peru',
-          ),
-          throwsStateError,
-        );
-        expect(await repo.reservations(), isEmpty);
-      } finally {
-        controller.dispose();
-        await repo.close();
-      }
-    },
-  );
+      await expectLater(
+        repo.createReservation(
+          vehicle: AppController.catalogoDemo.first,
+          start: day(1),
+          end: day(3),
+          company: company,
+          customerName: 'Cliente',
+          country: 'Peru',
+        ),
+        throwsStateError,
+      );
+      expect(await repo.reservations(), isEmpty);
+    } finally {
+      controller.dispose();
+      await repo.close();
+    }
+  });
 
   test(
-    'changed charges require fresh acceptance and do not create a request',
+    'si cambian los cargos se exige nueva aceptación y no se crea la solicitud',
     () async {
       final repo = DriftRentalRepository(
         database: AppDatabase(NativeDatabase.memory()),
@@ -100,7 +97,7 @@ void main() {
   );
 
   test(
-    'encrypted acceptance survives reopening, cancellation and owner changes',
+    'la aceptación cifrada sobrevive al reabrir, cancelar y cambiar de dueño',
     () async {
       final directory = await Directory.systemTemp.createTemp(
         'request-acceptance-',
@@ -161,7 +158,7 @@ void main() {
   );
 
   test(
-    'schema 3 migration preserves history without inventing acceptance',
+    'la migración al esquema 3 conserva el historial sin inventar aceptaciones',
     () async {
       final directory = await Directory.systemTemp.createTemp(
         'approval-migration-',
@@ -203,7 +200,7 @@ void main() {
   );
 
   testWidgets(
-    'both boxes are initially unchecked; only explicit consent returns approval',
+    'ambas casillas empiezan desmarcadas; solo el consentimiento explícito da la aceptación',
     (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;

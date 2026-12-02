@@ -44,70 +44,70 @@ class FailedFavoriteRepository extends DriftRentalRepository {
 }
 
 void main() {
-  test('analytics failure never throws into the business operation', () async {
-    final sink = RecordedAnalytics()..fail = true;
-    final analytics = AppAnalytics(sink: sink);
-    await analytics.screen(AppScreen.home);
-    await analytics.favoriteChanged('car-corolla', true);
-    await analytics.reservationSaved('car', 2);
-  });
   test(
-    'events follow successful writes and exclude customer and license data',
+    'un fallo de Analytics nunca interrumpe la operación del negocio',
     () async {
-      final sink = RecordedAnalytics();
+      final sink = RecordedAnalytics()..fail = true;
       final analytics = AppAnalytics(sink: sink);
-      final repo = DriftRentalRepository(
-        database: AppDatabase(NativeDatabase.memory()),
-        cipher: TestCipher(),
-        legacyLoader: () async => null,
-      );
-      final controller = AppController(repository: repo, analytics: analytics);
-      try {
-        await controller.inicializar();
-        await controller.saveLicense(document());
-        await controller.alternarFavorito('car-corolla');
-        await controller.alternarFavorito('car-corolla');
-        final booking = await controller.createReservation(
-          vehicle: AppController.catalogoDemo.first,
-          approval: ReservationApproval(
-            acceptedAt: DateTime.now().toUtc(),
-            totalCents: 28000,
-          ),
-          start: day(1),
-          end: day(3),
-          company: company,
-          customerName: 'PRIVATE CUSTOMER',
-          country: 'PRIVATE COUNTRY',
-        );
-        await controller.cancelReservation(booking.id);
-        expect(sink.events.map((e) => e['event']), [
-          'favorite_added',
-          'favorite_removed',
-          'reservation_request_saved',
-          'reservation_request_cancelled',
-        ]);
-        expect(sink.events[2], {
-          'event': 'reservation_request_saved',
-          'vehicle_type': 'car',
-          'rental_days': 2,
-        });
-        final encoded = jsonEncode(sink.events);
-        for (final value in [
-          'PRIVATE CUSTOMER',
-          'PRIVATE COUNTRY',
-          'Q12345678',
-          booking.id,
-          company.name,
-        ]) {
-          expect(encoded, isNot(contains(value)));
-        }
-      } finally {
-        controller.dispose();
-        await repo.close();
-      }
+      await analytics.screen(AppScreen.home);
+      await analytics.favoriteChanged('car-corolla', true);
+      await analytics.reservationSaved('car', 2);
     },
   );
-  test('a failed write produces no success event', () async {
+  test('los eventos se registran tras guardar con éxito y excluyen datos del cliente y de la licencia', () async {
+    final sink = RecordedAnalytics();
+    final analytics = AppAnalytics(sink: sink);
+    final repo = DriftRentalRepository(
+      database: AppDatabase(NativeDatabase.memory()),
+      cipher: TestCipher(),
+      legacyLoader: () async => null,
+    );
+    final controller = AppController(repository: repo, analytics: analytics);
+    try {
+      await controller.inicializar();
+      await controller.saveLicense(document());
+      await controller.alternarFavorito('car-corolla');
+      await controller.alternarFavorito('car-corolla');
+      final booking = await controller.createReservation(
+        vehicle: AppController.catalogoDemo.first,
+        approval: ReservationApproval(
+          acceptedAt: DateTime.now().toUtc(),
+          totalCents: 28000,
+        ),
+        start: day(1),
+        end: day(3),
+        company: company,
+        customerName: 'PRIVATE CUSTOMER',
+        country: 'PRIVATE COUNTRY',
+      );
+      await controller.cancelReservation(booking.id);
+      expect(sink.events.map((e) => e['event']), [
+        'favorite_added',
+        'favorite_removed',
+        'reservation_request_saved',
+        'reservation_request_cancelled',
+      ]);
+      expect(sink.events[2], {
+        'event': 'reservation_request_saved',
+        'vehicle_type': 'car',
+        'rental_days': 2,
+      });
+      final encoded = jsonEncode(sink.events);
+      for (final value in [
+        'PRIVATE CUSTOMER',
+        'PRIVATE COUNTRY',
+        'Q12345678',
+        booking.id,
+        company.name,
+      ]) {
+        expect(encoded, isNot(contains(value)));
+      }
+    } finally {
+      controller.dispose();
+      await repo.close();
+    }
+  });
+  test('un guardado fallido no genera un evento de éxito', () async {
     final repo = FailedFavoriteRepository();
     final sink = RecordedAnalytics();
     final controller = AppController(
@@ -124,7 +124,7 @@ void main() {
       await repo.close();
     }
   });
-  test('reservation remains saved if Analytics is unavailable', () async {
+  test('la reserva se guarda aunque Analytics no esté disponible', () async {
     final repo = DriftRentalRepository(
       database: AppDatabase(NativeDatabase.memory()),
       cipher: TestCipher(),
@@ -157,7 +157,7 @@ void main() {
     }
   });
   testWidgets(
-    'screen tracking follows selected tabs, detail and back, without rebuild duplicates',
+    'el registro de pantallas sigue las pestañas, el detalle y el regreso, sin duplicados al redibujar',
     (tester) async {
       final sink = RecordedAnalytics();
       final analytics = AppAnalytics(sink: sink);

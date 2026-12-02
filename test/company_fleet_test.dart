@@ -36,41 +36,38 @@ class _FakeStore implements CompanyFleetStore {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test(
-    'published company vehicles join the catalog and hidden ones are archived',
-    () async {
-      final repo = DriftRentalRepository(
-        database: AppDatabase(NativeDatabase.memory()),
-        seedVerifiedFleet: true,
-        cipher: TestCipher(),
-        legacyLoader: () async => null,
-      );
-      final store = _FakeStore();
-      final app = AppController(repository: repo, fleetStore: store);
-      addTearDown(() async {
-        app.dispose();
-        await repo.close();
-      });
-      await app.inicializar();
-      await app.refreshCompanyFleet();
-      final accent = app.vehiculos.singleWhere((v) => v.id == 'cv:doc1');
-      expect(accent.companyName, 'Rental Car Perú');
-      expect(accent.branchId, _branch);
-      expect(accent.precioDiario, 95);
-      // Se puede reservar y guardar como favorito: existe en la base local.
-      await app.alternarFavorito('cv:doc1');
-      expect(app.favoritos, contains('cv:doc1'));
+  test('los vehículos publicados por la empresa se agregan al catálogo y los ocultos se archivan', () async {
+    final repo = DriftRentalRepository(
+      database: AppDatabase(NativeDatabase.memory()),
+      seedVerifiedFleet: true,
+      cipher: TestCipher(),
+      legacyLoader: () async => null,
+    );
+    final store = _FakeStore();
+    final app = AppController(repository: repo, fleetStore: store);
+    addTearDown(() async {
+      app.dispose();
+      await repo.close();
+    });
+    await app.inicializar();
+    await app.refreshCompanyFleet();
+    final accent = app.vehiculos.singleWhere((v) => v.id == 'cv:doc1');
+    expect(accent.companyName, 'Rental Car Perú');
+    expect(accent.branchId, _branch);
+    expect(accent.precioDiario, 95);
+    // Se puede reservar y guardar como favorito: existe en la base local.
+    await app.alternarFavorito('cv:doc1');
+    expect(app.favoritos, contains('cv:doc1'));
 
-      store.published = [_accent(available: false)];
-      await app.refreshCompanyFleet();
-      expect(app.vehiculos.where((v) => v.id == 'cv:doc1'), isEmpty);
-      // Los modelos del catálogo publicado siguen ahí.
-      expect(app.vehiculos.where((v) => v.tipo == 'car'), hasLength(12));
-    },
-  );
+    store.published = [_accent(available: false)];
+    await app.refreshCompanyFleet();
+    expect(app.vehiculos.where((v) => v.id == 'cv:doc1'), isEmpty);
+    // Los modelos del catálogo publicado siguen ahí.
+    expect(app.vehiculos.where((v) => v.tipo == 'car'), hasLength(12));
+  });
 
   test(
-    'unknown branches are ignored instead of breaking the catalog',
+    'las sedes desconocidas se ignoran en lugar de romper el catálogo',
     () async {
       final repo = DriftRentalRepository(
         database: AppDatabase(NativeDatabase.memory()),

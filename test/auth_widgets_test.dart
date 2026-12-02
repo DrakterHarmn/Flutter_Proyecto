@@ -6,18 +6,19 @@ import 'package:google_fonts/google_fonts.dart';
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('login validates fields before contacting Firebase', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
-    await tester.tap(find.text('Iniciar sesión'));
-    await tester.pump();
-    expect(find.text('Introduce un correo válido'), findsOneWidget);
-    expect(find.text('Usa al menos 1 caracteres'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'el inicio de sesión valida los campos antes de contactar a Firebase',
+    (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+      await tester.tap(find.text('Iniciar sesión'));
+      await tester.pump();
+      expect(find.text('Introduce un correo válido'), findsOneWidget);
+      expect(find.text('Usa al menos 1 caracteres'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('registration requires a name and a stronger password', (
+  testWidgets('el registro exige nombre y una contraseña más segura', (
     tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
@@ -32,7 +33,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('password reset requires email and does not need a password', (
+  testWidgets('recuperar la contraseña exige correo y no pide contraseña', (
     tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: LoginScreen()));

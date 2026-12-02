@@ -34,7 +34,7 @@ CatalogCompany entry({
 );
 
 void main() {
-  test('catalog validates coordinates, types and phone and round-trips without losing data', () {
+  test('el catálogo valida coordenadas, tipos y teléfono, y se guarda y recupera sin perder datos', () {
     final company = entry(kinds: {'car', 'motorcycle'});
     expect(company.validationError(), isNull);
     expect(company.distanceFrom(-12.121, -77.03), 0);
@@ -50,7 +50,7 @@ void main() {
     );
   });
 
-  test('encrypted catalog is isolated by owner, prevents duplicates and supports safe edits', () async {
+  test('el catálogo cifrado se separa por dueño, evita duplicados y permite ediciones seguras', () async {
     final db = AppDatabase(NativeDatabase.memory());
     final ana = DriftRentalRepository(
       database: db,
@@ -99,7 +99,7 @@ void main() {
     }
   });
 
-  test('nearby catalog search is local, filters radius and kind and sorts by distance', () async {
+  test('la búsqueda cercana en el catálogo es local, filtra por radio y tipo y ordena por distancia', () async {
     var externalCalls = 0;
     final repo = DriftRentalRepository(
       database: AppDatabase(NativeDatabase.memory()),
@@ -147,65 +147,62 @@ void main() {
     }
   });
 
-  test(
-    'migration from v5 retains existing profiles and reservation snapshots',
-    () async {
-      final dir = await Directory.systemTemp.createTemp('catalog-migration-');
-      final file = File('${dir.path}/catalog.sqlite');
-      var db = AppDatabase(NativeDatabase(file));
-      try {
-        await seed(db);
-        await reserve(db, 'guest');
-        await db.customStatement('DROP TABLE catalog_companies');
-        await removeFleetSchema(db);
-        await db.customStatement('PRAGMA user_version = 5');
-        await db.close();
-        db = AppDatabase(NativeDatabase(file));
-        expect(await db.select(db.catalogCompanies).get(), isEmpty);
-        expect(
-          (await db.select(db.reservations).get()).single.companyName,
-          'Local de prueba',
-        );
-        expect(await db.select(db.profiles).get(), hasLength(2));
-        expect(
-          (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
-            'user_version',
-          ),
-          8,
-        );
-        final repo = DriftRentalRepository(
-          database: db,
-          ownerId: 'guest',
-          cipher: TestCipher(),
-          legacyLoader: () async => null,
-        );
-        await repo.initialize(AppController.catalogoDemo);
-        await repo.saveCatalogCompany(entry());
-        await db.close();
-        db = AppDatabase(NativeDatabase(file));
-        final reopened = DriftRentalRepository(
-          database: db,
-          ownerId: 'guest',
-          cipher: TestCipher(),
-          legacyLoader: () async => null,
-        );
-        await reopened.initialize(AppController.catalogoDemo);
-        expect(
-          (await reopened.companyCatalog()).single.name,
-          'Empresa de prueba',
-        );
-      } finally {
-        await db.close();
-        for (final f in await dir.list().toList()) {
-          await f.delete();
-        }
-        await dir.delete();
+  test('la migración desde v5 conserva los perfiles y los datos guardados de las reservas', () async {
+    final dir = await Directory.systemTemp.createTemp('catalog-migration-');
+    final file = File('${dir.path}/catalog.sqlite');
+    var db = AppDatabase(NativeDatabase(file));
+    try {
+      await seed(db);
+      await reserve(db, 'guest');
+      await db.customStatement('DROP TABLE catalog_companies');
+      await removeFleetSchema(db);
+      await db.customStatement('PRAGMA user_version = 5');
+      await db.close();
+      db = AppDatabase(NativeDatabase(file));
+      expect(await db.select(db.catalogCompanies).get(), isEmpty);
+      expect(
+        (await db.select(db.reservations).get()).single.companyName,
+        'Local de prueba',
+      );
+      expect(await db.select(db.profiles).get(), hasLength(2));
+      expect(
+        (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
+          'user_version',
+        ),
+        8,
+      );
+      final repo = DriftRentalRepository(
+        database: db,
+        ownerId: 'guest',
+        cipher: TestCipher(),
+        legacyLoader: () async => null,
+      );
+      await repo.initialize(AppController.catalogoDemo);
+      await repo.saveCatalogCompany(entry());
+      await db.close();
+      db = AppDatabase(NativeDatabase(file));
+      final reopened = DriftRentalRepository(
+        database: db,
+        ownerId: 'guest',
+        cipher: TestCipher(),
+        legacyLoader: () async => null,
+      );
+      await reopened.initialize(AppController.catalogoDemo);
+      expect(
+        (await reopened.companyCatalog()).single.name,
+        'Empresa de prueba',
+      );
+    } finally {
+      await db.close();
+      for (final f in await dir.list().toList()) {
+        await f.delete();
       }
-    },
-  );
+      await dir.delete();
+    }
+  });
 
   testRealWidgets(
-    'a company can be registered, selected for pickup and deleted without losing receipt data',
+    'una empresa se puede registrar, elegir para el recojo y borrar sin perder datos del comprobante',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;

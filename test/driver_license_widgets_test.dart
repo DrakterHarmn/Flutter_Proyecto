@@ -38,7 +38,7 @@ void main() {
     await repository.close();
   });
   testWidgets(
-    'profile opens all three license sections without photography controls',
+    'el perfil abre las tres secciones de licencias sin controles de foto',
     (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;
@@ -67,7 +67,7 @@ void main() {
     },
   );
   testWidgets(
-    'edit updates issuer and number; B-IIc is one document in two sections',
+    'editar actualiza emisor y número; B-IIc es un solo documento en dos secciones',
     (tester) async {
       final license = await tester.runAsync(
         () => controller.saveLicense(
@@ -135,7 +135,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
-  testWidgets('new form requires dates and never asks for photos', (
+  testWidgets('el formulario nuevo exige fechas y nunca pide fotos', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -177,7 +177,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets(
-    'booking automatically reuses eligible document and ignores insufficient validity',
+    'la reserva reutiliza sola el documento válido e ignora los de vigencia insuficiente',
     (tester) async {
       await tester.runAsync(
         () => controller.saveLicense(document(number: 'Q11111111', expiry: 2)),
@@ -218,7 +218,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
-  testWidgets('delete confirmation removes the document from both sections', (
+  testWidgets('confirmar el borrado elimina el documento de ambas secciones', (
     tester,
   ) async {
     await tester.runAsync(
