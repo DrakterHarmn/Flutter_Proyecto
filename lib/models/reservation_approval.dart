@@ -5,6 +5,7 @@ class ReservationApproval {
     required this.acceptedAt,
     required this.totalCents,
     this.termsVersion = currentTermsVersion,
+    this.verifiedByDevice = false,
   });
 
   static const currentTermsVersion = 'request-review-v2';
@@ -21,6 +22,10 @@ class ReservationApproval {
   final int totalCents;
   final String termsVersion;
 
+  /// true si el cliente confirmó con la huella, el rostro o el PIN del
+  /// teléfono. La app solo recibe sí o no, nunca la huella.
+  final bool verifiedByDevice;
+
   void validate({required int expectedTotalCents}) {
     if (termsVersion != currentTermsVersion ||
         totalCents != expectedTotalCents ||
@@ -36,6 +41,7 @@ class ReservationApproval {
     'acceptedAt': acceptedAt.toUtc().toIso8601String(),
     'totalCents': totalCents,
     'termsVersion': termsVersion,
+    if (verifiedByDevice) 'verifiedByDevice': true,
   };
 
   factory ReservationApproval.fromJson(Map<String, dynamic> json) =>
@@ -43,5 +49,6 @@ class ReservationApproval {
         acceptedAt: DateTime.parse(json['acceptedAt'] as String),
         totalCents: json['totalCents'] as int,
         termsVersion: json['termsVersion'] as String,
+        verifiedByDevice: json['verifiedByDevice'] as bool? ?? false,
       );
 }

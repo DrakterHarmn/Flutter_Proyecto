@@ -186,6 +186,30 @@ Future<void> _openCompanyInMaps(SolicitudReserva reservation) async {
   );
 }
 
+/// Abre el seguimiento en vivo hacia la sede de recojo de la reserva.
+void _openPickupRoute(BuildContext context, SolicitudReserva r) {
+  final app = AppScope.of(context);
+  final catalog = app.companyCatalog
+      .where((c) => c.id == r.lugarId)
+      .firstOrNull;
+  final found = app.empresas.where((c) => c.id == r.lugarId).firstOrNull;
+  final location = catalog != null
+      ? ll.LatLng(catalog.latitude, catalog.longitude)
+      : found != null
+      ? ll.LatLng(found.latitude, found.longitude)
+      : null;
+  Navigator.push<void>(
+    context,
+    MaterialPageRoute(
+      builder: (_) => PickupRouteScreen(
+        companyName: r.empresaNombre ?? 'Empresa de recojo',
+        companyAddress: r.empresaDireccion,
+        companyLocation: location,
+      ),
+    ),
+  );
+}
+
 class _ReservationCard extends StatelessWidget {
   const _ReservationCard({required this.reservation, required this.onCancel});
   final SolicitudReserva reservation;
@@ -367,15 +391,41 @@ class _ReservationCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (r.empresaNombre?.isNotEmpty == true)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () => _openCompanyInMaps(r),
-                  icon: const Icon(Icons.location_on_outlined, size: 18),
-                  label: Text(tr(context, 'Ubicación de la empresa')),
-                ),
-              ),
+            Wrap(
+              spacing: 4,
+              children: [
+                if (r.empresaNombre?.isNotEmpty == true)
+                  TextButton.icon(
+                    onPressed: () => _openCompanyInMaps(r),
+                    icon: const Icon(Icons.location_on_outlined, size: 18),
+                    label: Text(tr(context, 'Ubicación de la empresa')),
+                  ),
+                if (r.estado != 'cancelled' &&
+                    r.fin.isAfter(DateTime.now()) &&
+                    r.empresaNombre?.isNotEmpty == true)
+                  TextButton.icon(
+                    onPressed: () => _openPickupRoute(context, r),
+                    icon: const Icon(Icons.navigation_outlined, size: 18),
+                    label: Text(tr(context, 'Cómo llegar en vivo')),
+                  ),
+                if (r.estado != 'cancelled' && VehicleInspectionStore.supported)
+                  TextButton.icon(
+                    onPressed: () => Navigator.push<void>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => VehicleInspectionScreen(
+                          reservation: r,
+                          store: VehicleInspectionStore(
+                            ownerId: AppScope.of(context).ownerId,
+                          ),
+                        ),
+                      ),
+                    ),
+                    icon: const Icon(Icons.fact_check_outlined, size: 18),
+                    label: Text(tr(context, 'Entrega y devolución')),
+                  ),
+              ],
+            ),
           ],
         ),
       ),

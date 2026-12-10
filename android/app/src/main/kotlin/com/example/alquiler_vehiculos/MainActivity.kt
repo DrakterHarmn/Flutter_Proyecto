@@ -1,6 +1,8 @@
 package com.example.alquiler_vehiculos
 
+import android.content.Context
 import android.content.pm.PackageManager
+import android.os.BatteryManager
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.security.KeyStore
@@ -11,11 +13,12 @@ import javax.crypto.spec.GCMParameterSpec
 import android.util.Base64
 import java.io.File
 import java.util.UUID
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+// FlutterFragmentActivity: local_auth muestra el diálogo de huella como fragmento.
+class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "renta/secure_storage")
@@ -49,7 +52,24 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+        // Canal propio: Dart pregunta el nivel de batería antes del seguimiento en vivo.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "renta/device")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "getBatteryLevel") {
+                    val nivel = readBatteryLevel()
+                    if (nivel in 0..100) result.success(nivel)
+                    else result.error("SIN_BATERIA", "No se pudo leer la batería.", null)
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
+
+    private fun readBatteryLevel(): Int {
+        val manager = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        return manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+    }
+
     private fun secureImageDirectory(): File = File(filesDir, "secure_license_photos").apply { mkdirs() }
 
     private fun saveEncryptedImage(base64: String): String {

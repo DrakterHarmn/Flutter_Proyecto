@@ -218,6 +218,27 @@ class _ReservationCheckoutScreenState extends State<ReservationCheckoutScreen> {
     if (_sending || registered == null || profile == null) return;
     setState(() => _sending = true);
     try {
+      // Firma de la aceptación con huella o PIN. Si el teléfono no tiene
+      // bloqueo (o es la web) se envía sin la marca de verificación.
+      final auth = await DeviceAuth.instance.verify(
+        'Confirma con tu huella o PIN la solicitud de ${vehicle.nombre}',
+      );
+      if (auth.status == DeviceAuthStatus.cancelled ||
+          auth.status == DeviceAuthStatus.failed) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                tr(
+                  context,
+                  '${auth.message ?? 'Verificación no completada.'} La solicitud no se envió.',
+                ),
+              ),
+            ),
+          );
+        }
+        return;
+      }
       final saved = await app.createReservation(
         vehicle: vehicle,
         start: _range.start,
@@ -231,6 +252,7 @@ class _ReservationCheckoutScreenState extends State<ReservationCheckoutScreen> {
         approval: ReservationApproval(
           acceptedAt: DateTime.now().toUtc(),
           totalCents: _totalCents,
+          verifiedByDevice: auth.verified,
         ),
       );
       if (!mounted) return;

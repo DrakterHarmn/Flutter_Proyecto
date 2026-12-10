@@ -25,11 +25,15 @@ class AppController extends ChangeNotifier {
     AppAnalytics? analytics,
     this.signOut,
     this.fleetStore,
+    this.ownerId = 'guest',
   }) : _repository =
            repository ?? DriftRentalRepository(seedVerifiedFleet: true),
        analytics = analytics ?? AppAnalytics();
   final AppAnalytics analytics;
   final Future<void> Function()? signOut;
+
+  /// Cuenta activa; separa los datos guardados solo en este dispositivo.
+  final String ownerId;
   final RentalRepository _repository;
 
   /// Flota que las empresas publican desde su panel (null sin cuenta en la nube).

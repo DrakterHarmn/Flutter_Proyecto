@@ -107,12 +107,7 @@ class PerfilScreen extends StatelessWidget {
                   ? 'Registra una tarjeta o billetera'
                   : '${app.registeredPayments.length} método(s) registrado(s)',
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => Navigator.push<void>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => PaymentAccountsScreen(controller: app),
-                ),
-              ),
+              onTap: () => _openPaymentsProtected(context, app),
             ),
             _ProfileRow(
               icon: Icons.history_rounded,
@@ -496,5 +491,32 @@ class _ProfileRow extends StatelessWidget {
     ),
     trailing: trailing,
     onTap: onTap,
+  );
+}
+
+/// Los métodos de pago son una zona protegida: se pide la huella o el PIN
+/// del teléfono. Si el teléfono no tiene bloqueo (o es la web), se abre igual.
+Future<void> _openPaymentsProtected(
+  BuildContext context,
+  AppController app,
+) async {
+  final auth = await DeviceAuth.instance.verify(
+    'Confirma tu identidad para ver tus métodos de pago',
+  );
+  if (!context.mounted) return;
+  if (auth.status == DeviceAuthStatus.cancelled ||
+      auth.status == DeviceAuthStatus.failed) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          tr(context, auth.message ?? 'Verificación no completada.'),
+        ),
+      ),
+    );
+    return;
+  }
+  await Navigator.push<void>(
+    context,
+    MaterialPageRoute(builder: (_) => PaymentAccountsScreen(controller: app)),
   );
 }

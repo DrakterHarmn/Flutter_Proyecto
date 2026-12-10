@@ -41,6 +41,10 @@ import 'services/account_cloud_store.dart';
 import 'services/company_fleet_store.dart';
 import 'services/app_firebase.dart';
 import 'services/receipt_pdf.dart';
+import 'services/device_auth.dart';
+import 'services/vehicle_inspection_store.dart';
+import 'screens/vehicle_inspection_screen.dart';
+import 'screens/pickup_route_screen.dart';
 
 part 'widgets/vehicle_artwork.dart';
 part 'screens/home_screen.dart';
@@ -87,6 +91,7 @@ class _RentaAppState extends State<RentaApp> with WidgetsBindingObserver {
     _controller = AppController(
       analytics: widget.analytics,
       usuario: widget.usuario,
+      ownerId: widget.ownerId ?? 'guest',
       signOut: widget.ownerId == null ? null : AppFirebase.auth.signOut,
       fleetStore: widget.ownerId == null ? null : FirestoreCompanyFleetStore(),
       repository: widget.ownerId == null

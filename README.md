@@ -33,6 +33,34 @@ Interfaz adaptable con barra inferior animada: azul y blanco en modo claro, y co
 - Constancia de aceptación cifrada con fecha, importe en céntimos y versión de
   condiciones; visible en el comprobante y en las solicitudes.
 - Analytics para pantallas y acciones seleccionadas, y configuración de Hosting.
+- Confirmación de la solicitud con la huella o el PIN del teléfono; el comprobante
+  y el PDF indican cuando la aceptación quedó verificada por el dispositivo.
+- Métodos de pago como zona protegida: Perfil → Métodos de pago pide huella o PIN.
+- Acta de entrega y devolución por reserva: huella → foto → ubicación y hora →
+  registro. Si se cancela un paso no se guarda nada.
+- «Cómo llegar en vivo»: seguimiento de la posición hacia la sede de recojo, con
+  aviso de batería baja leído desde Kotlin.
+
+## Capacidades nativas
+
+| Función | Paquete o canal | Archivo principal |
+| --- | --- | --- |
+| Huella / PIN | `local_auth` 3.x | `lib/services/device_auth.dart` |
+| Acta con foto, ubicación y hora | `image_picker`, `geolocator` | `lib/screens/vehicle_inspection_screen.dart` |
+| Seguimiento en vivo | `geolocator` (`getPositionStream`), `flutter_map` | `lib/screens/pickup_route_screen.dart` |
+| Batería | Canal propio `renta/device` (`getBatteryLevel`) | `MainActivity.kt`, `lib/services/device_battery.dart` |
+
+- `MainActivity` extiende `FlutterFragmentActivity` (el diálogo de huella usa
+  fragmentos) y `LaunchTheme` usa `Theme.AppCompat.DayNight.NoActionBar`.
+- El Manifest declara `USE_BIOMETRIC` además de los permisos de ubicación.
+- Las actas se guardan solo en el dispositivo: la lista cifrada con el Android
+  Keystore en `vehicle_inspections/<uid>.enc` y cada foto cifrada aparte.
+- En la web no hay huella: la solicitud se envía sin la marca de verificación y
+  el acta no se muestra.
+- Para probar en el emulador: configurar PIN, registrar una huella
+  (⋯ → Fingerprint), fijar una ubicación o reproducir una ruta (⋯ → Location) y
+  cambiar el nivel de batería (⋯ → Battery). Después de cambiar Kotlin o el
+  Manifest, detener y volver a ejecutar `flutter run`.
 
 ## Datos locales y servicios de Firebase
 

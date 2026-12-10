@@ -1163,6 +1163,13 @@ class FacturaScreen extends StatelessWidget {
                           'Resumen, condiciones e importe aceptados el ${approvalDate(approval.acceptedAt)}.',
                         ),
                       ),
+                      if (approval.verifiedByDevice)
+                        Text(
+                          tr(
+                            context,
+                            'Confirmada con la huella o el PIN del dispositivo.',
+                          ),
+                        ),
                       Text(
                         tr(
                           context,

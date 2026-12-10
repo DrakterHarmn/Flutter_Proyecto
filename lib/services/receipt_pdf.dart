@@ -167,7 +167,7 @@ class ReceiptPdf {
             local(
               r.approval == null
                   ? 'Sin constancia de aceptación registrada.'
-                  : 'Datos, condiciones e importe aceptados el ${r.approval!.acceptedAt.toUtc().toIso8601String()} (UTC). Importe aceptado: ${money(r.approval!.totalCents / 100)}. Versión: ${r.approval!.termsVersion}.',
+                  : 'Datos, condiciones e importe aceptados el ${r.approval!.acceptedAt.toUtc().toIso8601String()} (UTC). Importe aceptado: ${money(r.approval!.totalCents / 100)}. Versión: ${r.approval!.termsVersion}.${r.approval!.verifiedByDevice ? ' Confirmada con la huella o el PIN del dispositivo.' : ''}',
             ),
             style: const pw.TextStyle(fontSize: 10),
           ),
