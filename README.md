@@ -2,6 +2,8 @@
 
 # Renta Autos
 
+[![CI](https://github.com/DrakterHarmn/Flutter_Proyecto/actions/workflows/ci.yml/badge.svg)](https://github.com/DrakterHarmn/Flutter_Proyecto/actions/workflows/ci.yml)
+
 Aplicación Flutter para Android y web con catálogo de vehículos, solicitudes de
 alquiler, favoritos, perfil, licencias de conducir, formas de pago y búsqueda de
 empresas de recojo.
@@ -88,6 +90,41 @@ cambiar con `GEMINI_MODEL` en `gemini.env`. La clave queda dentro de la app
 compilada: es adecuado para la demostración académica, pero **no se debe publicar
 en Firebase Hosting una build web compilada con la clave**. Para producción, la
 llamada debe pasar por Firebase AI Logic o una Cloud Function.
+
+## CI/CD con GitHub Actions
+
+| Workflow | Cuándo corre | Qué hace |
+| --- | --- | --- |
+| `.github/workflows/ci.yml` | Push a `main`, cada Pull Request o manual | `flutter analyze` → `flutter test` → APK de depuración (artefacto `apk-debug`). El build solo corre si las pruebas pasan. |
+| `.github/workflows/release.yml` | Tag `v*` (por ejemplo `v1.0.0`) | Pruebas → keystore desde Secrets → AAB y APK firmados y ofuscados → GitHub Release. |
+
+Ambos usan Flutter 3.47.6 (la misma versión local) y Java 17.
+
+Firma: `android/app/build.gradle.kts` lee `android/key.properties` si existe; si no,
+el build de release usa la firma de depuración. `key.properties` y `*.jks` están
+en `android/.gitignore`. El keystore se guarda fuera del proyecto.
+
+Secrets del repositorio (Settings → Secrets and variables → Actions):
+
+| Secret | Obligatorio | Valor |
+| --- | --- | --- |
+| `KEYSTORE_BASE64` | Sí | Keystore convertido a base64 (una sola línea) |
+| `KEYSTORE_PASSWORD` | Sí | Contraseña del keystore |
+| `KEY_PASSWORD` | Sí | La misma contraseña (formato PKCS12) |
+| `KEY_ALIAS` | Sí | `upload` |
+| `MAPS_API_KEY` | No | Clave de Google Maps |
+| `GEMINI_API_KEY` | No | Activa Renta Bot en el APK publicado (la clave queda dentro del APK) |
+
+Publicar una versión:
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+El identificador `com.example.alquiler_vehiculos` sirve para instalar el APK, pero
+Play Store no acepta `com.example`: para publicar allí hay que cambiar el
+`applicationId` y registrar la nueva app Android en Firebase.
 
 ## Datos locales y servicios de Firebase
 

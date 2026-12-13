@@ -1,3 +1,4 @@
+import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
@@ -14,6 +15,16 @@ val mapsProperties = Properties().apply {
     rootProject.file("local.properties" ).takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 val mapsApiKey = mapsProperties.getProperty("MAPS_API_KEY", "" ).trim()
+
+// Firma de release (taller CI/CD). key.properties NO se sube a git: en GitHub
+// Actions lo crea el workflow desde los Secrets. Sin él, release usa la firma
+// de depuración para que `flutter run --release` siga funcionando en la PC.
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+val hasReleaseKey = keystorePropertiesFile.exists()
 
 android {
     namespace = "com.example.alquiler_vehiculos"
@@ -41,11 +52,24 @@ android {
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                keyAlias = keystoreProperties["keyAlias"] as String?
+                keyPassword = keystoreProperties["keyPassword"] as String?
+                storeFile = keystoreProperties["storeFile"]?.let { file(it) }
+                storePassword = keystoreProperties["storePassword"] as String?
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKey) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
