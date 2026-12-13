@@ -1,0 +1,102 @@
+# Release firmado · Renta Autos
+# Se ejecuta al subir un tag de versión:
+#   git tag v1.0.0
+#   git push origin v1.0.0
+# Pruebas → llave desde Secrets → AAB y APK firmados → GitHub Release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # necesario para crear el Release
+
+env:
+  FLUTTER_VERSION: "3.47.6"
+
+jobs:
+  release:
+    name: Compilar y publicar
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Instalar SQLite
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+      # La llave se escribe FUERA del proyecto (carpeta temporal del runner)
+      # y nunca se imprime en el log.
+      - name: Preparar keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Faltan Secrets de firma (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+          cat > android/key.properties <<EOF
+          storePassword=$KEYSTORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=$RUNNER_TEMP/upload-keystore.jks
+          EOF
+
+      # Opcionales. Si no existen, la app se compila igual:
+      # - MAPS_API_KEY: Google Maps (sin ella se usa el mapa de OpenStreetMap).
+      # - GEMINI_API_KEY: Renta Bot. OJO: queda dentro del APK publicado.
+      - name: Claves opcionales
+        env:
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$MAPS_API_KEY" ]; then
+            echo "MAPS_API_KEY=$MAPS_API_KEY" >> android/local.properties
+          fi
+          : > "$RUNNER_TEMP/gemini.env"
+          if [ -n "$GEMINI_API_KEY" ]; then
+            echo "GEMINI_API_KEY=$GEMINI_API_KEY" >> "$RUNNER_TEMP/gemini.env"
+            echo "Renta Bot: activado"
+          else
+            echo "Renta Bot: sin clave (el chat mostrará el aviso de configuración)"
+          fi
+
+      - name: Compilar AAB y APK firmados
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          ARGS="--release --obfuscate --split-debug-info=build/symbols --build-name=$VERSION --build-number=${{ github.run_number }} --dart-define-from-file=$RUNNER_TEMP/gemini.env"
+          flutter build appbundle $ARGS
+          flutter build apk $ARGS
+
+      - name: Verificar firma del APK
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -E "Signer #1 certificate DN"
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          name: Renta Autos ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            build/app/outputs/bundle/release/app-release.aab
+            build/app/outputs/flutter-apk/app-release.apk

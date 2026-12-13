@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "97446371992",
+    "project_id": "vehiculogestoralquiler",
+    "storage_bucket": "vehiculogestoralquiler.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:97446371992:android:5a3afaa9724cd28440a6ed",
+        "android_client_info": {
+          "package_name": "com.example.alquiler_vehiculos"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDErAALIoLXssyra2XU_oGA8F7w6_Bhayk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:97446371992:android:5e4e1dc5a581d8b040a6ed",
+        "android_client_info": {
+          "package_name": "com.example.flutter_application_1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDErAALIoLXssyra2XU_oGA8F7w6_Bhayk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,57 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "vehiculogestoralquiler",
+          "appId": "1:97446371992:android:5a3afaa9724cd28440a6ed",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "vehiculogestoralquiler",
+          "configurations": {
+            "android": "1:97446371992:android:5a3afaa9724cd28440a6ed",
+            "web": "1:97446371992:web:5493a1529dcb0ff140a6ed"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "site": "vehiculogestoralquiler",
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "/sqlite3.wasm",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/wasm"
+          }
+        ]
+      },
+      {
+        "source": "/@(index.html|main.dart.js|flutter_bootstrap.js|flutter_service_worker.js|version.json)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  }
+}

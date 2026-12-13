@@ -1,4 +1,8 @@
+import '../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// Configure with --dart-define=WEB_PORTAL_URL=https://portal.example.com
@@ -25,7 +29,11 @@ class _PortalWebViewScreenState extends State<PortalWebViewScreen> {
     super.initState();
     final parsed = Uri.tryParse(_portalAddress.trim());
     _initialUri =
-        parsed != null && parsed.scheme == 'https' && parsed.host.isNotEmpty
+        parsed != null &&
+            parsed.scheme == 'https' &&
+            parsed.host.isNotEmpty &&
+            parsed.port == 443 &&
+            parsed.userInfo.isEmpty
         ? parsed
         : null;
     final configured = _allowedHosts
@@ -38,7 +46,7 @@ class _PortalWebViewScreenState extends State<PortalWebViewScreen> {
       ...configured,
       if (initialUri != null) initialUri.host.toLowerCase(),
     };
-    if (initialUri == null) {
+    if (initialUri == null || kIsWeb) {
       return;
     }
 
@@ -84,9 +92,12 @@ class _PortalWebViewScreenState extends State<PortalWebViewScreen> {
                 _hosts.contains(uri.host.toLowerCase());
             if (!allowed && mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
+                SnackBar(
                   content: Text(
-                    'Por seguridad, este enlace no est\u00e1 permitido dentro del portal.',
+                    tr(
+                      context,
+                      'Por seguridad, este enlace no est\u00e1 permitido dentro del portal.',
+                    ),
                   ),
                 ),
               );
@@ -107,10 +118,10 @@ class _PortalWebViewScreenState extends State<PortalWebViewScreen> {
     final initialUri = _initialUri;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Portal web'),
+        title: Text(tr(context, 'Portal web')),
         actions: [
           IconButton(
-            tooltip: 'Recargar',
+            tooltip: tr(context, 'Recargar'),
             onPressed: controller == null
                 ? null
                 : () {
@@ -123,6 +134,41 @@ class _PortalWebViewScreenState extends State<PortalWebViewScreen> {
       ),
       body: initialUri == null
           ? const _PortalConfigurationMessage()
+          : kIsWeb
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.open_in_browser, size: 48),
+                    const SizedBox(height: 16),
+                    Text(tr(context, 'Abre el portal en una pestaña nueva.')),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: () async {
+                        final opened = await launchUrl(
+                          initialUri,
+                          mode: LaunchMode.externalApplication,
+                          webOnlyWindowName: '_blank',
+                        );
+                        if (!opened && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                tr(context, 'No se pudo abrir el portal.'),
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.open_in_new),
+                      label: Text(tr(context, 'Abrir portal')),
+                    ),
+                  ],
+                ),
+              ),
+            )
           : Column(
               children: [
                 if (_progress < 100 && _error == null)
@@ -146,7 +192,10 @@ class _PortalWebViewScreenState extends State<PortalWebViewScreen> {
                                   children: [
                                     const Icon(Icons.wifi_off, size: 42),
                                     const SizedBox(height: 12),
-                                    Text(_error!, textAlign: TextAlign.center),
+                                    Text(
+                                      tr(context, _error!),
+                                      textAlign: TextAlign.center,
+                                    ),
                                     const SizedBox(height: 12),
                                     FilledButton.icon(
                                       onPressed: () {
@@ -154,7 +203,7 @@ class _PortalWebViewScreenState extends State<PortalWebViewScreen> {
                                         controller.reload();
                                       },
                                       icon: const Icon(Icons.refresh),
-                                      label: const Text('Reintentar'),
+                                      label: Text(tr(context, 'Reintentar')),
                                     ),
                                   ],
                                 ),
@@ -175,7 +224,7 @@ class _PortalConfigurationMessage extends StatelessWidget {
   const _PortalConfigurationMessage();
 
   @override
-  Widget build(BuildContext context) => const Center(
+  Widget build(BuildContext context) => Center(
     child: Padding(
       padding: EdgeInsets.all(28),
       child: Column(
@@ -184,12 +233,15 @@ class _PortalConfigurationMessage extends StatelessWidget {
           Icon(Icons.language, size: 48),
           SizedBox(height: 14),
           Text(
-            'Falta configurar el portal',
+            tr(context, 'Falta configurar el portal'),
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 8),
           Text(
-            'Define WEB_PORTAL_URL con la direcci\u00f3n HTTPS de tu sitio. Los inicios de sesi\u00f3n y pagos deben usar dominios autorizados antes de habilitarse.',
+            tr(
+              context,
+              'Define WEB_PORTAL_URL con la direcci\u00f3n HTTPS de tu sitio. Los inicios de sesi\u00f3n y pagos deben usar dominios autorizados antes de habilitarse.',
+            ),
             textAlign: TextAlign.center,
           ),
         ],

@@ -1,25 +1,31 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $project
 
-$ipv4 = ipconfig | ForEach-Object {
-  if ($_ -match ':\s*((?:\d{1,3}\.){3}\d{1,3})\s*$') { $Matches[1] }
-} | Where-Object { $_ -notlike '127.*' -and $_ -notlike '169.254.*' } | Select-Object -First 1
-if (-not $ipv4) {
-  throw 'No se encontro una IPv4 de red. Conecta la PC y el telefono a la misma Wi-Fi.'
+$adb = (Get-Command adb.exe -ErrorAction SilentlyContinue).Source
+if (-not $adb) {
+  $candidateAdb = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
+  if (Test-Path $candidateAdb) { $adb = $candidateAdb }
 }
 
-$env:RENTAL_BIND_HOST = '0.0.0.0'
-$healthUrl = 'http://127.0.0.1:8787/health'
-try {
-  $health = Invoke-RestMethod -Uri $healthUrl -TimeoutSec 2
-} catch {
-  $dart = 'C:\flutter\bin\cache\dart-sdk\bin\dart.exe'
-  if (-not (Test-Path $dart)) { throw 'No se encontro Dart en C:\flutter. Inicia el backend manualmente con dart run backend/server.dart.' }
-  Start-Process -FilePath $dart -ArgumentList 'backend/server.dart' -WorkingDirectory $project -WindowStyle Hidden | Out-Null
-  Start-Sleep -Seconds 2
-  $health = Invoke-RestMethod -Uri $healthUrl -TimeoutSec 5
+$serial = $null
+if ($adb) {
+  $device = & $adb devices | Where-Object { $_ -match '^\S+\s+device$' } | Select-Object -First 1
+  if ($device) { $serial = ($device -split '\s+')[0] }
 }
-
-Write-Host "Backend listo. Iniciando Flutter para http://${ipv4}:8787"
-flutter run --dart-define="API_BASE_URL=http://${ipv4}:8787"
+if ($serial) {
+  Write-Host "Iniciando la app en el dispositivo Android $serial"
+  Write-Host 'Catalogo, favoritos, solicitudes, perfil y tema usan la base privada del telefono.'
+  $geminiEnv = Join-Path $project 'gemini.env'
+  if (Test-Path $geminiEnv) {
+    Write-Host 'Renta Bot: usando la clave de gemini.env'
+    flutter run -d $serial --dart-define-from-file=$geminiEnv
+  } else {
+    Write-Host 'Renta Bot sin clave: copia gemini.env.example como gemini.env para activarlo.'
+    flutter run -d $serial
+  }
+} else {
+  Write-Host 'No se detecto un Android por USB. Conecta el telefono y activa Depuracion USB.'
+  flutter devices
+  throw 'Flutter necesita el dispositivo Android conectado para iniciar la app.'
+}
