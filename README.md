@@ -62,6 +62,33 @@ Interfaz adaptable con barra inferior animada: azul y blanco en modo claro, y co
   cambiar el nivel de batería (⋯ → Battery). Después de cambiar Kotlin o el
   Manifest, detener y volver a ejecutar `flutter run`.
 
+## Asistente Renta Bot
+
+Chat con Gemini (botón del robot en Inicio y Reservas) con respuesta en streaming,
+memoria de la conversación y sugerencias rápidas.
+
+- Busca vehículos en el catálogo real (agrupado por tipo y transmisión, ordenado
+  por precio) y muestra botones que abren el detalle para reservar.
+- Compara precios entre empresas y estima totales (precio por día × días).
+- Resume las reservas y su estado de pago. La app no cobra: el pago se coordina
+  con la empresa tras su confirmación.
+- Privacidad: no envía nombre, licencias, celulares ni datos de tarjetas.
+- Código en `lib/chatbot/` (HTTP + SSE, sin SDK); pruebas en `test/chatbot_test.dart`.
+
+Configuración:
+
+1. Crear una clave en [Google AI Studio](https://aistudio.google.com/api-keys).
+2. Copiar `gemini.env.example` como `gemini.env` y pegar la clave
+   (`gemini.env` está en `.gitignore`).
+3. Ejecutar con `--dart-define-from-file=gemini.env` (ya incluido en
+   `.vscode/launch.json` y en `run_phone.ps1`).
+
+El modelo predeterminado es `gemini-flash-lite-latest` (respuesta en ~1 s); se puede
+cambiar con `GEMINI_MODEL` en `gemini.env`. La clave queda dentro de la app
+compilada: es adecuado para la demostración académica, pero **no se debe publicar
+en Firebase Hosting una build web compilada con la clave**. Para producción, la
+llamada debe pasar por Firebase AI Logic o una Cloud Function.
+
 ## Datos locales y servicios de Firebase
 
 El proyecto de Firebase utilizado es **`vehiculogestoralquiler`**. El identificador
@@ -159,8 +186,11 @@ Consulta [la guía de autenticación y separación por usuario](docs/AUTHENTICAT
 ### Web
 
 ```powershell
-flutter run -d chrome --web-port=7357
+flutter run -d chrome --web-port=7357 --dart-define-from-file=gemini.env
 ```
+
+`--dart-define-from-file=gemini.env` activa Renta Bot (ver [Asistente Renta Bot](#asistente-renta-bot)).
+En VS Code, la configuración «Renta Autos · Web (Chrome)» de `.vscode/launch.json` ya lo incluye.
 
 Conserva el mismo origen y puerto para volver a usar los datos locales. Como alternativa:
 

@@ -1,0 +1,25 @@
+{
+  // Botón ▶ de VS Code (Run and Debug). Las dos opciones cargan la clave de
+  // Renta Bot desde gemini.env (archivo ignorado por git).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Renta Autos · Web (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "toolArgs": [
+        "--web-port=7357",
+        "--dart-define-from-file=gemini.env"
+      ]
+    },
+    {
+      "name": "Renta Autos · Celular / emulador",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=gemini.env"]
+    }
+  ]
+}

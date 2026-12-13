@@ -45,6 +45,8 @@ import 'services/device_auth.dart';
 import 'services/vehicle_inspection_store.dart';
 import 'screens/vehicle_inspection_screen.dart';
 import 'screens/pickup_route_screen.dart';
+import 'chatbot/assistant_context.dart';
+import 'chatbot/chat_sheet.dart';
 
 part 'widgets/vehicle_artwork.dart';
 part 'screens/home_screen.dart';
@@ -327,6 +329,15 @@ class _InicioScreenState extends State<InicioScreen> {
             ),
           ],
         ),
+        // Renta Bot: en Inicio y Reservas (el Mapa ya tiene sus controles).
+        floatingActionButton: _index == 0 || _index == 2
+            ? FloatingActionButton(
+                heroTag: 'renta-bot',
+                tooltip: tr(context, 'Asistente Renta Bot'),
+                onPressed: () => _openAssistant(context, app),
+                child: const Icon(Icons.smart_toy_outlined),
+              )
+            : null,
         bottomNavigationBar: BottomNav(
           selectedIndex: _index,
           onSelected: (value) => _ir(value),
@@ -334,6 +345,30 @@ class _InicioScreenState extends State<InicioScreen> {
       ),
     );
   }
+}
+
+void _openAssistant(BuildContext context, AppController app) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (sheetContext) => ChatSheet(
+      vehicles: app.vehiculos,
+      // Se recalcula en cada mensaje: catálogo y reservas siempre al día.
+      systemPrompt: () => AssistantContext(
+        vehicles: app.vehiculos,
+        reservations: app.reservas,
+      ).build(),
+      onOpenVehicle: (vehicle) {
+        Navigator.pop(sheetContext);
+        Navigator.push(
+          context,
+          premiumPageRoute(DetalleScreen(vehicle: vehicle)),
+        );
+      },
+    ),
+  );
 }
 
 class _OfflineNotice extends StatelessWidget {

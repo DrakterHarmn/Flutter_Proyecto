@@ -75,3 +75,6 @@ tmp/backup_preferences_*/
 tmp/preferences*.log
 
 tmp/preferences_qa/
+
+# Clave de Gemini (no subir)
+gemini.env
