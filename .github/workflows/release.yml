@@ -19,7 +19,7 @@ jobs:
   release:
     name: Compilar y publicar
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
 
@@ -27,6 +27,20 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle # reutiliza dependencias de Gradle entre ejecuciones
+
+      # El runner de un repo privado tiene 2 núcleos y 7 GB de RAM; el
+      # gradle.properties del proyecto pide 8 GB (pensado para la PC). Este
+      # archivo del usuario tiene prioridad y solo aplica en GitHub Actions.
+      - name: Memoria de Gradle para el runner
+        run: |
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'EOF2'
+          org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=256m -XX:+HeapDumpOnOutOfMemoryError
+          org.gradle.workers.max=2
+          kotlin.daemon.jvmargs=-Xmx1g
+          EOF2
+
 
       - uses: subosito/flutter-action@v2
         with:
