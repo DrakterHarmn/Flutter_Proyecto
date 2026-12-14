@@ -89,9 +89,23 @@ jobs:
           flutter build apk $ARGS
 
       - name: Verificar firma del APK
+        # apksigner entiende las firmas v2/v3 (keytool solo lee v1). Muestra
+        # todo el certificado en el log y falla solo si no se puede leer o si
+        # el APK quedó firmado con la llave de depuración.
         run: |
-          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -E "Signer #1 certificate DN"
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          echo "apksigner: $APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1 | tee "$RUNNER_TEMP/cert.txt"
+          if ! grep -q "CN=" "$RUNNER_TEMP/cert.txt"; then
+            echo "::error::No se pudo leer el certificado del APK."
+            exit 1
+          fi
+          if grep -q "CN=Android Debug" "$RUNNER_TEMP/cert.txt"; then
+            echo "::error::El APK quedó firmado con la llave de depuración, no con la de release."
+            exit 1
+          fi
+          echo "APK firmado con la llave de release."
 
       - uses: softprops/action-gh-release@v3
         with:
