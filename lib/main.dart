@@ -181,13 +181,45 @@ class _InicioScreenState extends State<InicioScreen> {
     });
   }
 
+  AppController? _app;
+  String? _highlight;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final app = AppScope.of(context);
+    if (identical(app, _app)) return;
+    _app?.reservationsRequest.removeListener(_onReservationsRequest);
+    _app = app..reservationsRequest.addListener(_onReservationsRequest);
+  }
+
+  @override
+  void dispose() {
+    _app?.reservationsRequest.removeListener(_onReservationsRequest);
+    super.dispose();
+  }
+
+  /// Al terminar una reserva se abre la pestaña Reservas (Próximas) con la
+  /// solicitud nueva resaltada, en lugar de volver al detalle del vehículo.
+  void _onReservationsRequest() {
+    final request = _app?.reservationsRequest.value;
+    if (request == null || !mounted) return;
+    setState(() {
+      _index = 2;
+      _highlight = request.isEmpty ? null : request;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final pages = [
       CatalogoScreen(onOpenMap: () => _ir(1)),
       const CompanyMapScreen(),
-      ReservasScreen(openHistoryRequest: _historyRequest),
+      ReservasScreen(
+        openHistoryRequest: _historyRequest,
+        highlightId: _highlight,
+      ),
       PerfilScreen(onOpenHistory: () => _ir(2, history: true)),
     ];
     return AnalyticsScreen(

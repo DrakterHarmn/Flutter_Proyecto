@@ -38,6 +38,11 @@ abstract interface class RentalRepository {
     RegisteredPayment? registeredPayment,
   });
   Future<SolicitudReserva> cancelReservation(String id);
+
+  /// Cierra el alquiler cuando se registra la devolución del vehículo.
+  /// La reserva pasa a `completed` y queda en el historial con su
+  /// comprobante; no se borra.
+  Future<SolicitudReserva> completeReservation(String id);
   Future<String> language();
   Future<void> setLanguage(String code);
   Future<String> theme();

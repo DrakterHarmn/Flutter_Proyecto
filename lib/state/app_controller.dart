@@ -457,6 +457,23 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Se llama al registrar la devolución: la reserva pasa al historial.
+  Future<void> completeReservation(String id) async {
+    final reading = _reservationRead;
+    if (reading != null) await reading;
+    final changed = await _repository.completeReservation(id);
+    reservas = reservas.map((item) => item.id == id ? changed : item).toList();
+    notifyListeners();
+  }
+
+  /// Pide a la pantalla principal mostrar la pestaña Reservas (por ejemplo,
+  /// al terminar una reserva) y resaltar la solicitud indicada.
+  final reservationsRequest = ValueNotifier<String?>(null);
+  void showReservations({String? highlight}) {
+    reservationsRequest.value = null;
+    reservationsRequest.value = highlight ?? '';
+  }
+
   Future<void> saveProfile(RentalProfile value) async {
     await _repository.saveProfile(value);
     perfil = value;
@@ -636,6 +653,7 @@ class AppController extends ChangeNotifier {
   @override
   void dispose() {
     unawaited(_repository.close());
+    reservationsRequest.dispose();
     super.dispose();
   }
 }

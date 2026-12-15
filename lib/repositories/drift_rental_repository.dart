@@ -778,6 +778,31 @@ class DriftRentalRepository implements RentalRepository {
   }
 
   @override
+  Future<SolicitudReserva> completeReservation(String id) async {
+    await _ready();
+    return database.transaction(() async {
+      final current =
+          await (database.select(database.reservations)
+                ..where((r) => r.ownerId.equals(ownerId) & r.id.equals(id)))
+              .getSingleOrNull();
+      if (current == null) throw StateError('La reserva no existe.');
+      if (current.status == 'cancelled') {
+        throw StateError('Una reserva cancelada no se puede finalizar.');
+      }
+      if (current.status != 'completed') {
+        await (database.update(database.reservations)
+              ..where((r) => r.ownerId.equals(ownerId) & r.id.equals(id)))
+            .write(const ReservationsCompanion(status: Value('completed')));
+      }
+      return _reservation(
+        await (database.select(database.reservations)
+              ..where((r) => r.ownerId.equals(ownerId) & r.id.equals(id)))
+            .getSingle(),
+      );
+    });
+  }
+
+  @override
   Future<String> language() async => (await _profileRow()).languageCode;
   @override
   Future<void> setLanguage(String code) async {

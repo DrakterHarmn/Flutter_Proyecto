@@ -30,12 +30,17 @@ class VehicleInspectionScreen extends StatefulWidget {
     required this.store,
     this.capturePhoto,
     this.readPosition,
+    this.onReturned,
   });
 
   final SolicitudReserva reservation;
   final VehicleInspectionStore store;
   final PhotoCapture? capturePhoto;
   final PositionReader? readPosition;
+
+  /// Se llama tras guardar la devolución para cerrar el alquiler (la
+  /// reserva pasa a "Finalizada" y se mueve al historial).
+  final Future<void> Function()? onReturned;
 
   @override
   State<VehicleInspectionScreen> createState() =>
@@ -138,6 +143,13 @@ class _VehicleInspectionScreenState extends State<VehicleInspectionScreen> {
         _loading = false;
         _error = null;
       });
+      // Devolución registrada antes de que existiera el cierre automático:
+      // se cierra la reserva al abrir sus actas.
+      if (widget.reservation.estado != 'completed' &&
+          widget.reservation.estado != 'cancelled' &&
+          items.any((i) => i.kind == InspectionKind.dropoff)) {
+        await widget.onReturned?.call();
+      }
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -148,6 +160,9 @@ class _VehicleInspectionScreenState extends State<VehicleInspectionScreen> {
   }
 
   bool get _hasPickup => _items.any((i) => i.kind == InspectionKind.pickup);
+  bool get _returned =>
+      widget.reservation.estado == 'completed' ||
+      _items.any((i) => i.kind == InspectionKind.dropoff);
 
   void _notify(String message, {bool openSettings = false}) {
     if (!mounted) return;
@@ -207,7 +222,22 @@ class _VehicleInspectionScreenState extends State<VehicleInspectionScreen> {
       );
       if (!mounted) return;
       setState(() => _items = [record, ..._items]);
-      _notify('${kind.label} registrada con foto, ubicación y hora.');
+      if (kind == InspectionKind.dropoff) {
+        // El acta ya quedó guardada; si cerrar la reserva falla se avisa,
+        // pero la evidencia no se pierde.
+        try {
+          await widget.onReturned?.call();
+          _notify(
+            'Devolución registrada. El alquiler quedó finalizado y su comprobante pasó al Historial.',
+          );
+        } catch (error) {
+          _notify(
+            'Devolución registrada, pero no se pudo cerrar la reserva: $error',
+          );
+        }
+      } else {
+        _notify('${kind.label} registrada con foto, ubicación y hora.');
+      }
     } on InspectionAbort catch (abort) {
       _notify(abort.message, openSettings: abort.openSettings);
     } on StateError catch (error) {
@@ -248,41 +278,60 @@ class _VehicleInspectionScreenState extends State<VehicleInspectionScreen> {
             style: text.bodySmall?.copyWith(height: 1.4),
           ),
           const SizedBox(height: 16),
-          _StepsIndicator(current: _step),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: busy
-                      ? null
-                      : () => _register(InspectionKind.pickup),
-                  icon: const Icon(Icons.key_rounded),
-                  label: Text(tr(context, 'Registrar entrega')),
+          if (_returned && !_loading)
+            Card(
+              color: scheme.secondaryContainer,
+              child: ListTile(
+                leading: const Icon(Icons.task_alt),
+                title: Text(tr(context, 'Alquiler finalizado')),
+                subtitle: Text(
+                  tr(
+                    context,
+                    'El vehículo ya fue devuelto. Las actas quedan como evidencia y el comprobante está en el Historial.',
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: busy || !_hasPickup
-                      ? null
-                      : () => _register(InspectionKind.dropoff),
-                  icon: const Icon(Icons.assignment_return_outlined),
-                  label: Text(tr(context, 'Registrar devolución')),
+            )
+          else ...[
+            _StepsIndicator(current: _step),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: busy
+                        ? null
+                        : () => _register(InspectionKind.pickup),
+                    icon: const Icon(Icons.key_rounded),
+                    label: Text(tr(context, 'Registrar entrega')),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          if (!_hasPickup && !_loading)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                tr(context, 'La devolución se habilita después de la entrega.'),
-                style: text.labelSmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: busy || !_hasPickup
+                        ? null
+                        : () => _register(InspectionKind.dropoff),
+                    icon: const Icon(Icons.assignment_return_outlined),
+                    label: Text(tr(context, 'Registrar devolución')),
+                  ),
                 ),
-              ),
+              ],
             ),
+            if (!_hasPickup && !_loading)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  tr(
+                    context,
+                    'La devolución se habilita después de la entrega.',
+                  ),
+                  style: text.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+          ],
           const SizedBox(height: 20),
           Text(
             tr(context, 'Actas registradas'),

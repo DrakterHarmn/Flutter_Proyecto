@@ -1,11 +1,23 @@
 part of '../main.dart';
 
 class ReservasScreen extends StatefulWidget {
-  const ReservasScreen({super.key, this.openHistoryRequest = 0});
+  const ReservasScreen({
+    super.key,
+    this.openHistoryRequest = 0,
+    this.highlightId,
+  });
   final int openHistoryRequest;
+
+  /// Solicitud recién enviada: se muestra en Próximas y se resalta.
+  final String? highlightId;
   @override
   State<ReservasScreen> createState() => _ReservasScreenState();
 }
+
+/// Una reserva está "en curso" mientras no se cancele, no se registre la
+/// devolución y no haya pasado su fecha de fin. Todo lo demás es historial.
+bool isActiveReservation(SolicitudReserva r, DateTime now) =>
+    r.estado != 'cancelled' && r.estado != 'completed' && r.fin.isAfter(now);
 
 class _ReservasScreenState extends State<ReservasScreen> {
   String _tab = 'active';
@@ -14,23 +26,25 @@ class _ReservasScreenState extends State<ReservasScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.openHistoryRequest != widget.openHistoryRequest) {
       setState(() => _tab = 'history');
+    } else if (widget.highlightId != null &&
+        oldWidget.highlightId != widget.highlightId) {
+      setState(() => _tab = 'active');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    final now = DateTime.now();
     final list = app.reservas
         .where(
-          (reservation) => _tab == 'active'
-              ? reservation.estado != 'cancelled' &&
-                    reservation.fin.isAfter(DateTime.now())
-              : reservation.estado == 'cancelled' ||
-                    !reservation.fin.isAfter(DateTime.now()),
+          (r) => _tab == 'active'
+              ? isActiveReservation(r, now)
+              : !isActiveReservation(r, now),
         )
         .toList();
     final upcoming = app.reservas
-        .where((r) => r.estado != 'cancelled' && r.fin.isAfter(DateTime.now()))
+        .where((r) => isActiveReservation(r, now))
         .length;
     return Column(
       children: [
@@ -126,6 +140,7 @@ class _ReservasScreenState extends State<ReservasScreen> {
                     itemCount: list.length,
                     itemBuilder: (context, index) => _ReservationCard(
                       reservation: list[index],
+                      highlighted: list[index].id == widget.highlightId,
                       onCancel: () => _cancel(context, app, list[index]),
                     ),
                   ),
@@ -211,14 +226,20 @@ void _openPickupRoute(BuildContext context, SolicitudReserva r) {
 }
 
 class _ReservationCard extends StatelessWidget {
-  const _ReservationCard({required this.reservation, required this.onCancel});
+  const _ReservationCard({
+    required this.reservation,
+    required this.onCancel,
+    this.highlighted = false,
+  });
   final SolicitudReserva reservation;
   final VoidCallback onCancel;
+  final bool highlighted;
   @override
   Widget build(BuildContext context) {
     final r = reservation, scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final pending = r.estado == 'request_pending';
+    final active = isActiveReservation(r, DateTime.now());
+    final pending = r.estado == 'request_pending' && active;
     final status = pending
         ? ReservationStatus.pending
         : r.estado == 'cancelled'
@@ -264,6 +285,12 @@ class _ReservationCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
       clipBehavior: Clip.antiAlias,
+      shape: highlighted
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: scheme.primary, width: 2),
+            )
+          : null,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -400,29 +427,37 @@ class _ReservationCard extends StatelessWidget {
                     icon: const Icon(Icons.location_on_outlined, size: 18),
                     label: Text(tr(context, 'Ubicación de la empresa')),
                   ),
-                if (r.estado != 'cancelled' &&
-                    r.fin.isAfter(DateTime.now()) &&
-                    r.empresaNombre?.isNotEmpty == true)
+                if (active && r.empresaNombre?.isNotEmpty == true)
                   TextButton.icon(
                     onPressed: () => _openPickupRoute(context, r),
                     icon: const Icon(Icons.navigation_outlined, size: 18),
                     label: Text(tr(context, 'Cómo llegar en vivo')),
                   ),
+                // En el historial sigue disponible para consultar las actas.
                 if (r.estado != 'cancelled' && VehicleInspectionStore.supported)
                   TextButton.icon(
-                    onPressed: () => Navigator.push<void>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => VehicleInspectionScreen(
-                          reservation: r,
-                          store: VehicleInspectionStore(
-                            ownerId: AppScope.of(context).ownerId,
+                    onPressed: () {
+                      final app = AppScope.of(context);
+                      Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => VehicleInspectionScreen(
+                            reservation: r,
+                            store: VehicleInspectionStore(ownerId: app.ownerId),
+                            onReturned: () => app.completeReservation(r.id),
                           ),
                         ),
+                      );
+                    },
+                    icon: const Icon(Icons.fact_check_outlined, size: 18),
+                    label: Text(
+                      tr(
+                        context,
+                        r.estado == 'completed'
+                            ? 'Ver actas'
+                            : 'Entrega y devolución',
                       ),
                     ),
-                    icon: const Icon(Icons.fact_check_outlined, size: 18),
-                    label: Text(tr(context, 'Entrega y devolución')),
                   ),
               ],
             ),

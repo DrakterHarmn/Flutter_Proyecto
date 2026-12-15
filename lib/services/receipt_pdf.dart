@@ -54,6 +54,8 @@ class ReceiptPdf {
         'Estado de la solicitud',
         r.estado == 'cancelled'
             ? 'Cancelada por el cliente'
+            : r.estado == 'completed'
+            ? 'Finalizada: vehículo devuelto'
             : 'Registrada por el cliente',
       ],
     ];
