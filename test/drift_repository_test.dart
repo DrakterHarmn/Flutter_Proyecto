@@ -7,6 +7,7 @@ import 'package:alquiler_vehiculos/database/legacy_snapshot.dart';
 import 'package:alquiler_vehiculos/models/payment_method.dart';
 import 'package:alquiler_vehiculos/models/driver_license.dart';
 import 'package:alquiler_vehiculos/models/rental_company.dart';
+import 'package:alquiler_vehiculos/models/solicitud_reserva.dart';
 import 'package:alquiler_vehiculos/models/support_record.dart';
 import 'package:alquiler_vehiculos/repositories/drift_rental_repository.dart';
 import 'package:alquiler_vehiculos/repositories/local_rental_repository.dart';
@@ -479,6 +480,55 @@ void main() {
         );
       }
       expect(await repository.reservations(), isEmpty);
+    } finally {
+      await repository.close();
+    }
+  });
+
+  test('la devolución finaliza la reserva y conserva su comprobante', () async {
+    final repository = DriftRentalRepository(
+      database: AppDatabase(NativeDatabase.memory()),
+      cipher: TestCipher(),
+      legacyLoader: () async => null,
+    );
+    try {
+      await repository.initialize(AppController.catalogoDemo);
+      await repository.saveDriverLicense(
+        DriverLicense(
+          number: 'Q12345678',
+          category: 'A-I',
+          issuer: 'MTC',
+          issuedAt: day(-365),
+          expiresAt: day(3650),
+        ),
+      );
+      Future<SolicitudReserva> book() => repository.createReservation(
+        vehicle: AppController.catalogoDemo.first,
+        start: day(1),
+        end: day(3),
+        company: company,
+        customerName: 'Cliente',
+        country: 'Perú',
+      );
+      final booking = await book();
+      final done = await repository.completeReservation(booking.id);
+      expect(done.estado, 'completed');
+      expect(done.facturaId, booking.facturaId);
+      // Repetir no falla (idempotente) y la reserva no se borra.
+      await repository.completeReservation(booking.id);
+      expect((await repository.reservations()).single.estado, 'completed');
+      // Ya no está pendiente: no se puede cancelar.
+      await expectLater(
+        repository.cancelReservation(booking.id),
+        throwsStateError,
+      );
+      // Una cancelada no se puede finalizar.
+      final other = await book();
+      await repository.cancelReservation(other.id);
+      await expectLater(
+        repository.completeReservation(other.id),
+        throwsStateError,
+      );
     } finally {
       await repository.close();
     }

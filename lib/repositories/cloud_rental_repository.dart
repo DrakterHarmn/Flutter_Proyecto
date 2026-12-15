@@ -132,6 +132,10 @@ class CloudRentalRepository implements RentalRepository {
   }
 
   @override
+  Future<SolicitudReserva> completeReservation(String id) =>
+      _change(() => local.completeReservation(id));
+
+  @override
   Future<String> language() => local.language();
   @override
   Future<void> setLanguage(String code) =>

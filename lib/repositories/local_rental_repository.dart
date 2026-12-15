@@ -440,6 +440,29 @@ class LocalRentalRepository implements RentalRepository {
     return _reservationFromRow(rows.single);
   }
 
+  @override
+  Future<SolicitudReserva> completeReservation(String id) async {
+    final db = await _db;
+    await db.update(
+      'reservations',
+      {'status': 'completed'},
+      where: 'id = ? AND status <> ?',
+      whereArgs: [id, 'cancelled'],
+    );
+    final rows = await db.query(
+      'reservations',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) throw StateError('La reserva no existe.');
+    final reservation = await _reservationFromRow(rows.single);
+    if (reservation.estado == 'cancelled') {
+      throw StateError('Una reserva cancelada no se puede finalizar.');
+    }
+    return reservation;
+  }
+
   Future<String> _setting(String key, String fallback) async {
     final rows = await (await _db).query(
       'app_settings',

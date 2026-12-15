@@ -80,6 +80,7 @@ Reglas de respuesta:
 
   String _statusLabel(SolicitudReserva r, DateTime now) {
     if (r.estado == 'cancelled') return 'cancelada';
+    if (r.estado == 'completed') return 'finalizada: vehículo devuelto';
     if (!r.fin.isAfter(now)) return 'finalizada';
     if (r.estado == 'request_pending') {
       return 'pendiente: la empresa aún no confirma; no se ha pagado nada';

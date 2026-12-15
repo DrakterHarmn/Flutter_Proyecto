@@ -978,263 +978,280 @@ class FacturaScreen extends StatelessWidget {
             .firstOrNull ??
         this.reserva;
     final scheme = Theme.of(context).colorScheme;
+    // Recién enviada: "Listo" y el botón atrás cierran todo el flujo de
+    // reserva y llevan a Reservas, no de vuelta al detalle del vehículo.
+    void finish() {
+      final app = AppScope.of(context);
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      app.showReservations(highlight: reserva.id);
+    }
+
     return AnalyticsScreen(
       analytics: AppScope.of(context).analytics,
       screen: AppScreen.receipt,
-      child: Scaffold(
-        appBar: CustomAppBar(
-          title: Text(tr(context, 'Comprobante de alquiler')),
-        ),
-        body: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Center(
-              child: Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: justSent ? AppTheme.amber : scheme.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  justSent ? Icons.check_rounded : Icons.receipt_long_rounded,
-                  size: 40,
-                  color: justSent ? AppTheme.ink : scheme.onPrimaryContainer,
+      child: PopScope(
+        canPop: !justSent,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && justSent) finish();
+        },
+        child: Scaffold(
+          appBar: CustomAppBar(
+            title: Text(tr(context, 'Comprobante de alquiler')),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              Center(
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: justSent ? AppTheme.amber : scheme.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    justSent ? Icons.check_rounded : Icons.receipt_long_rounded,
+                    size: 40,
+                    color: justSent ? AppTheme.ink : scheme.onPrimaryContainer,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              tr(
-                context,
-                justSent ? 'Solicitud enviada' : 'Solicitud registrada',
-              ),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            if (justSent) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 14),
               Text(
                 tr(
                   context,
-                  '${reserva.empresaNombre ?? 'La empresa'} revisará tu pedido del ${reserva.vehiculoNombre}. Te avisaremos cuando responda.',
+                  justSent ? 'Solicitud enviada' : 'Solicitud registrada',
                 ),
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: scheme.onSurfaceVariant),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 18),
-              RequestTimeline(
-                steps: [
-                  (
-                    'Solicitud enviada',
-                    reserva.approval == null
-                        ? null
-                        : approvalDate(reserva.approval!.acceptedAt),
-                  ),
-                  ('La empresa revisa disponibilidad', null),
-                  (
-                    'Confirmación y pago con ${reserva.paymentMethod?.label ?? 'la empresa'}',
-                    null,
-                  ),
-                  ('Recojo · ${_date(reserva.inicio)}', null),
-                ],
-                current: 1,
-              ),
-              const SizedBox(height: 6),
-            ],
-            const SizedBox(height: 4),
-            Text(
-              tr(context, reserva.facturaId),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: scheme.primary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            if (reserva.baseOnly)
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(
+              if (justSent) ...[
+                const SizedBox(height: 6),
+                Text(
                   tr(
                     context,
-                    'Solo tarifa base publicada en ${reserva.currency}. Adicionales, garantía y disponibilidad por confirmar. Fuente: ${reserva.quoteContext?['sourceUrl']} · consulta ${reserva.quoteContext?['observedOn']}.',
+                    '${reserva.empresaNombre ?? 'La empresa'} revisará tu pedido del ${reserva.vehiculoNombre}. Te avisaremos cuando responda.',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+                const SizedBox(height: 18),
+                RequestTimeline(
+                  steps: [
+                    (
+                      'Solicitud enviada',
+                      reserva.approval == null
+                          ? null
+                          : approvalDate(reserva.approval!.acceptedAt),
+                    ),
+                    ('La empresa revisa disponibilidad', null),
+                    (
+                      'Confirmación y pago con ${reserva.paymentMethod?.label ?? 'la empresa'}',
+                      null,
+                    ),
+                    ('Recojo · ${_date(reserva.inicio)}', null),
+                  ],
+                  current: 1,
+                ),
+                const SizedBox(height: 6),
+              ],
+              const SizedBox(height: 4),
+              Text(
+                tr(context, reserva.facturaId),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (reserva.baseOnly)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    tr(
+                      context,
+                      'Solo tarifa base publicada en ${reserva.currency}. Adicionales, garantía y disponibilidad por confirmar. Fuente: ${reserva.quoteContext?['sourceUrl']} · consulta ${reserva.quoteContext?['observedOn']}.',
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 18),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      _InvoiceLine(label: 'País', value: reserva.pais),
+                      _InvoiceLine(label: 'Cliente', value: reserva.cliente),
+                      _InvoiceLine(
+                        label: 'Fecha de salida',
+                        value: _date(reserva.inicio),
+                      ),
+                      _InvoiceLine(
+                        label: 'Fecha de entrega',
+                        value: _date(reserva.fin),
+                      ),
+                      _InvoiceLine(
+                        label: 'Vehículo',
+                        value: reserva.vehiculoNombre,
+                      ),
+                      _InvoiceLine(
+                        label: 'Tarifa al día',
+                        value:
+                            '${reserva.currencySymbol} ${reserva.tarifaDiaria.toStringAsFixed(2)}',
+                      ),
+                      _InvoiceLine(
+                        label: 'Días de renta',
+                        value: '${reserva.dias}',
+                      ),
+                      _InvoiceLine(
+                        label: 'Seguro',
+                        value: reserva.baseOnly
+                            ? 'Por confirmar'
+                            : '${reserva.currencySymbol} ${reserva.seguro.toStringAsFixed(2)}',
+                      ),
+                      _InvoiceLine(
+                        label: 'Tasa de servicio',
+                        value: reserva.baseOnly
+                            ? 'Por confirmar'
+                            : '${reserva.currencySymbol} ${reserva.tasaServicio.toStringAsFixed(2)}',
+                      ),
+                      if (reserva.empresaNombre != null)
+                        _InvoiceLine(
+                          label: 'Local de recojo',
+                          value: reserva.empresaNombre!,
+                        ),
+                      const Divider(height: 24),
+                      _InvoiceLine(
+                        label: 'Forma de pago',
+                        value:
+                            reserva.registeredPayment?.description ??
+                            reserva.paymentMethod?.label ??
+                            'Por coordinar',
+                      ),
+                      _InvoiceLine(
+                        label: 'Licencia declarada',
+                        value: reserva.driverLicense == null
+                            ? 'Solicitud anterior sin registro'
+                            : '${reserva.driverLicense!.category} · ${reserva.driverLicense!.maskedNumber}\nPendiente de revisión',
+                      ),
+                      _InvoiceLine(
+                        label: 'Total estimado',
+                        value:
+                            '${reserva.currencySymbol} ${reserva.total.toStringAsFixed(2)}',
+                        emphasize: true,
+                      ),
+                    ],
                   ),
                 ),
               ),
-            const SizedBox(height: 18),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    _InvoiceLine(label: 'País', value: reserva.pais),
-                    _InvoiceLine(label: 'Cliente', value: reserva.cliente),
-                    _InvoiceLine(
-                      label: 'Fecha de salida',
-                      value: _date(reserva.inicio),
-                    ),
-                    _InvoiceLine(
-                      label: 'Fecha de entrega',
-                      value: _date(reserva.fin),
-                    ),
-                    _InvoiceLine(
-                      label: 'Vehículo',
-                      value: reserva.vehiculoNombre,
-                    ),
-                    _InvoiceLine(
-                      label: 'Tarifa al día',
-                      value:
-                          '${reserva.currencySymbol} ${reserva.tarifaDiaria.toStringAsFixed(2)}',
-                    ),
-                    _InvoiceLine(
-                      label: 'Días de renta',
-                      value: '${reserva.dias}',
-                    ),
-                    _InvoiceLine(
-                      label: 'Seguro',
-                      value: reserva.baseOnly
-                          ? 'Por confirmar'
-                          : '${reserva.currencySymbol} ${reserva.seguro.toStringAsFixed(2)}',
-                    ),
-                    _InvoiceLine(
-                      label: 'Tasa de servicio',
-                      value: reserva.baseOnly
-                          ? 'Por confirmar'
-                          : '${reserva.currencySymbol} ${reserva.tasaServicio.toStringAsFixed(2)}',
-                    ),
-                    if (reserva.empresaNombre != null)
-                      _InvoiceLine(
-                        label: 'Local de recojo',
-                        value: reserva.empresaNombre!,
-                      ),
-                    const Divider(height: 24),
-                    _InvoiceLine(
-                      label: 'Forma de pago',
-                      value:
-                          reserva.registeredPayment?.description ??
-                          reserva.paymentMethod?.label ??
-                          'Por coordinar',
-                    ),
-                    _InvoiceLine(
-                      label: 'Licencia declarada',
-                      value: reserva.driverLicense == null
-                          ? 'Solicitud anterior sin registro'
-                          : '${reserva.driverLicense!.category} · ${reserva.driverLicense!.maskedNumber}\nPendiente de revisión',
-                    ),
-                    _InvoiceLine(
-                      label: 'Total estimado',
-                      value:
-                          '${reserva.currencySymbol} ${reserva.total.toStringAsFixed(2)}',
-                      emphasize: true,
-                    ),
-                  ],
+              if (reserva.paymentMethod case final method?) ...[
+                const SizedBox(height: 12),
+                PaymentCoordinationCard(
+                  currency: reserva.currency,
+                  method: method,
+                  companyName: reserva.empresaNombre,
+                  totalCents: (reserva.total * 100).round(),
+                  reference: reserva.id,
+                  cancelled: reserva.estado == 'cancelled',
                 ),
-              ),
-            ),
-            if (reserva.paymentMethod case final method?) ...[
+              ],
               const SizedBox(height: 12),
-              PaymentCoordinationCard(
-                currency: reserva.currency,
-                method: method,
-                companyName: reserva.empresaNombre,
-                totalCents: (reserva.total * 100).round(),
-                reference: reserva.id,
-                cancelled: reserva.estado == 'cancelled',
-              ),
-            ],
-            const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr(context, 'Aprobación del cliente'),
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 8),
-                    if (reserva.approval case final approval?) ...[
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        tr(
-                          context,
-                          'Resumen, condiciones e importe aceptados el ${approvalDate(approval.acceptedAt)}.',
-                        ),
+                        tr(context, 'Aprobación del cliente'),
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      if (approval.verifiedByDevice)
+                      const SizedBox(height: 8),
+                      if (reserva.approval case final approval?) ...[
                         Text(
                           tr(
                             context,
-                            'Confirmada con la huella o el PIN del dispositivo.',
+                            'Resumen, condiciones e importe aceptados el ${approvalDate(approval.acceptedAt)}.',
                           ),
                         ),
-                      Text(
-                        tr(
-                          context,
-                          'Importe aceptado: ${reserva.currencySymbol} ${(approval.totalCents / 100).toStringAsFixed(2)}',
-                        ),
-                      ),
-                      Text(
-                        tr(context, 'Condiciones: ${approval.termsVersion}'),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(tr(context, ReservationApproval.requestTerms)),
-                      const SizedBox(height: 8),
-                      Text(tr(context, approval.acceptedAmountTerms)),
-                    ] else
-                      Text(
-                        tr(
-                          context,
-                          'Solicitud anterior sin constancia de aceptación. No se ha marcado como aprobada.',
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              tr(
-                context,
-                'Comprobante interno de la solicitud aceptada por el cliente. La disponibilidad y el pago deben coordinarse directamente con la empresa. Este documento no acredita pago ni es una factura tributaria.',
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () async {
-                try {
-                  await ReceiptPdf.share(
-                    reserva,
-                    languageCode: Localizations.localeOf(context).languageCode,
-                  );
-                } catch (_) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
+                        if (approval.verifiedByDevice)
+                          Text(
+                            tr(
+                              context,
+                              'Confirmada con la huella o el PIN del dispositivo.',
+                            ),
+                          ),
+                        Text(
                           tr(
                             context,
-                            'No se pudo exportar el PDF. Inténtalo nuevamente.',
+                            'Importe aceptado: ${reserva.currencySymbol} ${(approval.totalCents / 100).toStringAsFixed(2)}',
                           ),
                         ),
-                      ),
+                        Text(
+                          tr(context, 'Condiciones: ${approval.termsVersion}'),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(tr(context, ReservationApproval.requestTerms)),
+                        const SizedBox(height: 8),
+                        Text(tr(context, approval.acceptedAmountTerms)),
+                      ] else
+                        Text(
+                          tr(
+                            context,
+                            'Solicitud anterior sin constancia de aceptación. No se ha marcado como aprobada.',
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                tr(
+                  context,
+                  'Comprobante interno de la solicitud aceptada por el cliente. La disponibilidad y el pago deben coordinarse directamente con la empresa. Este documento no acredita pago ni es una factura tributaria.',
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  try {
+                    await ReceiptPdf.share(
+                      reserva,
+                      languageCode: Localizations.localeOf(context)
+                          .languageCode,
                     );
+                  } catch (_) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            tr(
+                              context,
+                              'No se pudo exportar el PDF. Inténtalo nuevamente.',
+                            ),
+                          ),
+                        ),
+                      );
+                    }
                   }
-                }
-              },
-              icon: const Icon(Icons.picture_as_pdf_outlined),
-              label: Text(tr(context, 'Descargar o compartir PDF')),
-            ),
-            const SizedBox(height: 18),
-            FilledButton.icon(
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.check_circle_outline),
-              label: Text(tr(context, 'Listo')),
-            ),
-          ],
+                },
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: Text(tr(context, 'Descargar o compartir PDF')),
+              ),
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                onPressed: justSent ? finish : () => Navigator.pop(context),
+                icon: const Icon(Icons.check_circle_outline),
+                label: Text(
+                  tr(context, justSent ? 'Ver mis reservas' : 'Listo'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
